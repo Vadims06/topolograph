@@ -99,6 +99,8 @@ for sid_list in path.sid_lists or []:
 - **起点 + SID 列表**：Topolograph 按路由器转发的方式遍历该列表，并画出报文的
   去向。填写了 **终点** 时，还会检查列表是否在那里结束。
 
+![从 r1 到 r8 的 SR 路径类型，表格中为压缩的 SRv6 报头](../static/ui/sr-path-type.png)
+
 ### 压缩的 SID 列表（NEXT-CSID） { #compressed-sid-lists }
 
 使用 NEXT-CSID（RFC 9800，uSID：`uN`、`uA`）时，共享同一 locator 块的多个 SID
@@ -141,6 +143,8 @@ SID（End.DT4/DT6/DT46）在其路由器处结束遍历。
 | `not_an_address` | 某个条目不是 IPv6 地址 |
 | `ends_before_to` | 列表结束在 **终点** 以外的路由器上 |
 
+![在 r3 停止的 SID 列表：下一个 SID 没有路由器通告](../static/ui/sr-sid-list-stop.png)
+
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
@@ -161,3 +165,5 @@ MCP 的最短路径工具通过 `sid_list` 接收同样的列表。
 在带有 SRv6 的图上，网络评分会增加 **SRv6 压缩** 检查。当某台路由器没有通告
 压缩的 End SID、同一 locator 块的路由器通告了不同的 SID 结构，或者 NEXT-CSID
 与 REPLACE-CSID 路由器混用时，检查不通过。
+
+![网络评分中的 SRv6 压缩检查](../static/ui/sr-score.png)

@@ -112,6 +112,8 @@ header.
   draws where the packet goes. With **To** filled in, it also checks that the
   list ends there.
 
+![SR path type from r1 to r8 with the compressed SRv6 header in the table](../static/ui/sr-path-type.png)
+
 ### Compressed SID lists (NEXT-CSID) { #compressed-sid-lists }
 
 With NEXT-CSID (RFC 9800, uSID: `uN`, `uA`), several SIDs that share a locator
@@ -158,6 +160,8 @@ A list that stops early shows where and why:
 | `not_an_address` | An entry is not an IPv6 address |
 | `ends_before_to` | The list ends on another router than **To** |
 
+![A SID list that stops at r3 on a SID no router advertises](../static/ui/sr-sid-list-stop.png)
+
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
@@ -179,3 +183,5 @@ On a graph with SRv6 the network score adds the check **SRv6 compression**. It
 fails when a router advertises no compressed End SID, when routers of one
 locator block advertise different SID structures, or when NEXT-CSID and
 REPLACE-CSID routers are mixed.
+
+![The SRv6 compression check in the network score](../static/ui/sr-score.png)

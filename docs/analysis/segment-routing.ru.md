@@ -114,6 +114,8 @@ for sid_list in path.sid_lists or []:
   маршрутизаторы, и рисует, куда идёт пакет. Если заполнено поле **Куда**,
   проверяется и то, что список заканчивается там.
 
+![Тип пути SR от r1 до r8 со сжатым заголовком SRv6 в таблице](../static/ui/sr-path-type.png)
+
 ### Сжатые списки SID (NEXT-CSID) { #compressed-sid-lists }
 
 С NEXT-CSID (RFC 9800, uSID: `uN`, `uA`) несколько SID одного блока локатора
@@ -159,6 +161,8 @@ End.X затем проходит свой линк. SID декапсуляци�
 | `not_an_address` | Запись не является IPv6-адресом |
 | `ends_before_to` | Список заканчивается не на маршрутизаторе **Куда** |
 
+![Список SID, который обрывается на r3 на SID, не объявленном ни одним маршрутизатором](../static/ui/sr-sid-list-stop.png)
+
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
@@ -180,3 +184,5 @@ print(walk.cost, walk.failure)
 проходит, если маршрутизатор не объявляет сжатый SID End, если маршрутизаторы
 одного блока локатора объявляют разную структуру SID или если смешаны
 маршрутизаторы NEXT-CSID и REPLACE-CSID.
+
+![Проверка «Сжатие SRv6» в оценке сети](../static/ui/sr-score.png)

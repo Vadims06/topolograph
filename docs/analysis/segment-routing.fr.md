@@ -117,6 +117,8 @@ celui qui ajoute l'en-tête.
   transmettent et dessine où va le paquet. Avec **Vers** renseigné, il vérifie
   aussi que la liste se termine là.
 
+![Type de chemin SR de r1 à r8 avec l'en-tête SRv6 compressé dans le tableau](../static/ui/sr-path-type.png)
+
 ### Listes de SID compressées (NEXT-CSID) { #compressed-sid-lists }
 
 Avec NEXT-CSID (RFC 9800, uSID : `uN`, `uA`), plusieurs SID d'un même bloc de
@@ -164,6 +166,8 @@ Une liste qui s'arrête plus tôt indique où et pourquoi :
 | `not_an_address` | Une entrée n'est pas une adresse IPv6 |
 | `ends_before_to` | La liste se termine sur un autre routeur que **Vers** |
 
+![Une liste de SID qui s'arrête sur r3 sur un SID qu'aucun routeur n'annonce](../static/ui/sr-sid-list-stop.png)
+
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
@@ -185,3 +189,5 @@ Sur un graphe avec SRv6, le score du réseau ajoute la vérification **Compressi
 SRv6**. Elle échoue quand un routeur n'annonce aucun SID End compressé, quand
 des routeurs d'un même bloc de locator annoncent des structures de SID
 différentes ou quand des routeurs NEXT-CSID et REPLACE-CSID sont mélangés.
+
+![La vérification Compression SRv6 dans le score du réseau](../static/ui/sr-score.png)

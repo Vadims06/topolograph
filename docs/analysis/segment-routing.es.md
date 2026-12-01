@@ -116,6 +116,8 @@ cabecera.
   routers y dibuja adónde va el paquete. Con **Hasta** relleno, también
   comprueba que la lista termina allí.
 
+![Tipo de ruta SR de r1 a r8 con la cabecera SRv6 comprimida en la tabla](../static/ui/sr-path-type.png)
+
 ### Listas de SID comprimidas (NEXT-CSID) { #compressed-sid-lists }
 
 Con NEXT-CSID (RFC 9800, uSID: `uN`, `uA`), varios SID que comparten un bloque
@@ -162,6 +164,8 @@ Una lista que se detiene antes muestra dónde y por qué:
 | `not_an_address` | Una entrada no es una dirección IPv6 |
 | `ends_before_to` | La lista termina en otro router distinto de **Hasta** |
 
+![Una lista de SID que se detiene en r3 en un SID que ningún router anuncia](../static/ui/sr-sid-list-stop.png)
+
 ```bash
 curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
@@ -183,3 +187,5 @@ En un grafo con SRv6, la puntuación de red añade la comprobación **Compresió
 SRv6**. Falla cuando un router no anuncia un SID End comprimido, cuando routers
 de un mismo bloque de locator anuncian estructuras de SID distintas o cuando se
 mezclan routers NEXT-CSID y REPLACE-CSID.
+
+![La comprobación Compresión SRv6 en la puntuación de red](../static/ui/sr-score.png)
