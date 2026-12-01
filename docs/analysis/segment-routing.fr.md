@@ -31,7 +31,7 @@ La commande IS-IS habituelle de chaque fournisseur suffit, voir
 | --- | --- | --- |
 | Cisco IOS XR | Locators (les SID End ne sont pas affichés) | |
 | Nokia SR OS | | SRGB, algorithmes, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
-| FRRouting | Capacités, locators, SID End, End.X, LAN End.X | SRGB, SRLB, algorithmes, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
+| FRRouting | Capacités, locators, SID End, End.X, LAN End.X ; NEXT-CSID uN, uA, uDT4/DT6/DT46 (3.0.24) | SRGB, SRLB, algorithmes, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
 | Huawei | Capacités, locators, SID End, End.X | Adj-SID |
 | ZTE | Capacités, locators, SID End, End.X | |
 
@@ -101,3 +101,87 @@ path = graph.paths.shortest("router1", "router6")
 for sid_list in path.sid_lists or []:
     print([sid["sid"] for sid in sid_list["minimal"] or []])
 ```
+
+## Type de chemin SR { #sr-path-type }
+
+Nécessite Topolograph 3.0.24 ou plus récent. Sur un graphe avec SRv6,
+**Chemins** propose le type de chemin **SR**. **De** est le routeur de tête,
+celui qui ajoute l'en-tête.
+
+- **De + Vers** : le plus court chemin IGP avec ses listes de SID. La carte du
+  chemin indique la taille de l'en-tête ; le tableau **En-tête SRv6** a une
+  ligne par SID : l'adresse de l'en-tête qui le porte, son comportement et le
+  segment qu'il dirige. Le tableau bascule entre la liste minimale et la liste
+  stricte, compressée ou non.
+- **De + Liste de SID** : Topolograph parcourt la liste comme les routeurs la
+  transmettent et dessine où va le paquet. Avec **Vers** renseigné, il vérifie
+  aussi que la liste se termine là.
+
+### Listes de SID compressées (NEXT-CSID) { #compressed-sid-lists }
+
+Avec NEXT-CSID (RFC 9800, uSID : `uN`, `uA`), plusieurs SID d'un même bloc de
+locator tiennent dans une adresse de 128 bits : chaque SID n'occupe que ses bits
+de nœud et de fonction après le bloc. Une liste stricte de 8 SID sur 7 sauts
+tient dans 4 adresses :
+
+| | Adresses | SRH |
+| --- | --- | --- |
+| Non compressée | 8 | 136 o |
+| Compressée | 4 | 72 o |
+
+Le SRH coûte 8 + 16 o par adresse ; une seule adresse n'a pas besoin de SRH. Un
+SID d'un autre bloc, avec des bits d'argument ou sans comportement NEXT-CSID
+garde sa propre adresse.
+
+Dans l'API chaque entrée de `sid_lists` a `compressed`, un élément par adresse
+avec les SID qu'elle porte :
+
+```json
+"compressed": {
+  "strict": [
+    {"sid": "fc00:0:1:e000:2:e001:3:e001",
+     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+  ]
+}
+```
+
+### Parcourir une liste de SID { #walk-a-sid-list }
+
+Collez des SID et des adresses compressées séparés par des espaces, des virgules
+ou des retours à la ligne (jusqu'à 64). Chaque adresse est associée au SID End
+ou End.X dont les bits de locator, de nœud et de fonction concordent le plus
+longuement ; un SID NEXT-CSID avance le suivant. Entre les SID, le paquet suit
+les plus courts chemins IGP de la topologie du SID, et un SID End.X traverse
+ensuite son lien. Un SID de décapsulation (End.DT4/DT6/DT46) termine le parcours
+sur son routeur.
+
+Une liste qui s'arrête plus tôt indique où et pourquoi :
+
+| Raison | Quand |
+| --- | --- |
+| `unknown_sid` | Aucun routeur n'annonce le SID suivant |
+| `unreachable` | Le routeur du SID suivant n'est pas joignable depuis l'endroit où se trouve le paquet |
+| `not_an_address` | Une entrée n'est pas une adresse IPv6 |
+| `ends_before_to` | La liste se termine sur un autre routeur que **Vers** |
+
+```bash
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://topolograph.com/api/graph/<graph_time>/srv6-path \
+  -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
+```
+
+Avec le [SDK Python](../automation/python-sdk.md) :
+
+```python
+walk = graph.paths.srv6("r1", ["fc00:0:1:e000:2:e001:3:e001", "fc00:0:7::"], to="r8")
+print(walk.cost, walk.failure)
+```
+
+L'outil de plus court chemin du MCP accepte la même liste dans `sid_list`.
+
+### Vérification de la compression { #compression-check }
+
+Sur un graphe avec SRv6, le score du réseau ajoute la vérification **Compression
+SRv6**. Elle échoue quand un routeur n'annonce aucun SID End compressé, quand
+des routeurs d'un même bloc de locator annoncent des structures de SID
+différentes ou quand des routeurs NEXT-CSID et REPLACE-CSID sont mélangés.

@@ -31,7 +31,7 @@ Basta el comando IS-IS habitual de cada proveedor, vea
 | --- | --- | --- |
 | Cisco IOS XR | Locators (los SID End no se imprimen) | |
 | Nokia SR OS | | SRGB, algoritmos, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
-| FRRouting | Capacidades, locators, SID End, End.X, LAN End.X | SRGB, SRLB, algoritmos, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
+| FRRouting | Capacidades, locators, SID End, End.X, LAN End.X; NEXT-CSID uN, uA, uDT4/DT6/DT46 (3.0.24) | SRGB, SRLB, algoritmos, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
 | Huawei | Capacidades, locators, SID End, End.X | Adj-SID |
 | ZTE | Capacidades, locators, SID End, End.X | |
 
@@ -100,3 +100,86 @@ path = graph.paths.shortest("router1", "router6")
 for sid_list in path.sid_lists or []:
     print([sid["sid"] for sid in sid_list["minimal"] or []])
 ```
+
+## Tipo de ruta SR { #sr-path-type }
+
+Requiere Topolograph 3.0.24 o posterior. En un grafo con SRv6, **Rutas** ofrece
+el tipo de ruta **SR**. **Desde** es el router de cabecera, el que añade la
+cabecera.
+
+- **Desde + Hasta**: la ruta más corta de IGP con sus listas de SID. La tarjeta
+  de la ruta muestra el tamaño de la cabecera; la tabla **Cabecera SRv6** tiene
+  una fila por SID: la dirección de la cabecera que lo lleva, su comportamiento
+  y el segmento que dirige. La tabla cambia entre la lista mínima y la estricta,
+  comprimida o no.
+- **Desde + Lista de SID**: Topolograph recorre la lista como la reenvían los
+  routers y dibuja adónde va el paquete. Con **Hasta** relleno, también
+  comprueba que la lista termina allí.
+
+### Listas de SID comprimidas (NEXT-CSID) { #compressed-sid-lists }
+
+Con NEXT-CSID (RFC 9800, uSID: `uN`, `uA`), varios SID que comparten un bloque
+de locator caben en una dirección de 128 bits: cada SID ocupa solo sus bits de
+nodo y de función tras el bloque. Una lista estricta de 8 SID en 7 saltos cabe
+en 4 direcciones:
+
+| | Direcciones | SRH |
+| --- | --- | --- |
+| Sin comprimir | 8 | 136 B |
+| Comprimida | 4 | 72 B |
+
+El SRH cuesta 8 + 16 B por dirección; una sola dirección no necesita SRH. Un SID
+de otro bloque, con bits de argumento o sin comportamiento NEXT-CSID conserva su
+propia dirección.
+
+En la API cada entrada de `sid_lists` tiene `compressed`, un elemento por
+dirección con los SID que lleva:
+
+```json
+"compressed": {
+  "strict": [
+    {"sid": "fc00:0:1:e000:2:e001:3:e001",
+     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+  ]
+}
+```
+
+### Recorrer una lista de SID { #walk-a-sid-list }
+
+Pegue SID y direcciones comprimidas separados por espacios, comas o saltos de
+línea (hasta 64). Cada dirección se asocia al SID End o End.X con la
+coincidencia más larga de bits de locator, nodo y función; un SID NEXT-CSID
+adelanta el siguiente. Entre SID el paquete sigue las rutas más cortas de IGP
+de la topología del SID, y un SID End.X cruza después su enlace. Un SID de
+desencapsulación (End.DT4/DT6/DT46) termina el recorrido en su router.
+
+Una lista que se detiene antes muestra dónde y por qué:
+
+| Motivo | Cuándo |
+| --- | --- |
+| `unknown_sid` | Ningún router anuncia el siguiente SID |
+| `unreachable` | No se llega al router del siguiente SID desde donde está el paquete |
+| `not_an_address` | Una entrada no es una dirección IPv6 |
+| `ends_before_to` | La lista termina en otro router distinto de **Hasta** |
+
+```bash
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://topolograph.com/api/graph/<graph_time>/srv6-path \
+  -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
+```
+
+Con el [SDK de Python](../automation/python-sdk.md):
+
+```python
+walk = graph.paths.srv6("r1", ["fc00:0:1:e000:2:e001:3:e001", "fc00:0:7::"], to="r8")
+print(walk.cost, walk.failure)
+```
+
+La herramienta de ruta más corta de MCP acepta la misma lista en `sid_list`.
+
+### Comprobación de compresión { #compression-check }
+
+En un grafo con SRv6, la puntuación de red añade la comprobación **Compresión
+SRv6**. Falla cuando un router no anuncia un SID End comprimido, cuando routers
+de un mismo bloque de locator anuncian estructuras de SID distintas o cuando se
+mezclan routers NEXT-CSID y REPLACE-CSID.

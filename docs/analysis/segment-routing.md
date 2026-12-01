@@ -31,7 +31,7 @@ The usual IS-IS command of each vendor is enough, see
 | --- | --- | --- |
 | Cisco IOS XR | Locators (End SIDs are not printed) | |
 | Nokia SR OS | | SRGB, algorithms, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
-| FRRouting | Capabilities, locators, End SIDs, End.X, LAN End.X | SRGB, SRLB, algorithms, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
+| FRRouting | Capabilities, locators, End SIDs, End.X, LAN End.X; NEXT-CSID uN, uA, uDT4/DT6/DT46 (3.0.24) | SRGB, SRLB, algorithms, Node MSD, Prefix-SID, Adj-SID, LAN Adj-SID |
 | Huawei | Capabilities, locators, End SIDs, End.X | Adj-SID |
 | ZTE | Capabilities, locators, End SIDs, End.X | |
 
@@ -97,3 +97,85 @@ path = graph.paths.shortest("router1", "router6")
 for sid_list in path.sid_lists or []:
     print([sid["sid"] for sid in sid_list["minimal"] or []])
 ```
+
+## SR path type { #sr-path-type }
+
+Requires Topolograph 3.0.24 or later. On a graph with SRv6, **Paths** gets the
+**SR** path type. **From** is the head router, the router that pushes the
+header.
+
+- **From + To**: the IGP shortest path with its SID lists. The path card shows
+  the size of the header; the **SRv6 header** table lists one row per SID: the
+  address in the header that carries it, its behavior and the segment it steers.
+  The table switches between the minimal and the strict list, compressed or not.
+- **From + SID list**: Topolograph walks the list as the routers forward it and
+  draws where the packet goes. With **To** filled in, it also checks that the
+  list ends there.
+
+### Compressed SID lists (NEXT-CSID) { #compressed-sid-lists }
+
+With NEXT-CSID (RFC 9800, uSID: `uN`, `uA`), several SIDs that share a locator
+block fit in one 128-bit address: each SID takes only its locator node and
+function bits after the block. A strict list of 8 SIDs over 7 hops packs into
+4 addresses:
+
+| | Addresses | SRH |
+| --- | --- | --- |
+| Uncompressed | 8 | 136 B |
+| Compressed | 4 | 72 B |
+
+The SRH costs 8 + 16 B per address; a single address needs no SRH. A SID of
+another block, with argument bits, or without a NEXT-CSID behavior keeps its own
+address.
+
+In the API every `sid_lists` entry has `compressed`, one item per address and
+the SIDs it carries:
+
+```json
+"compressed": {
+  "strict": [
+    {"sid": "fc00:0:1:e000:2:e001:3:e001",
+     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+  ]
+}
+```
+
+### Walk a SID list { #walk-a-sid-list }
+
+Paste SIDs and compressed addresses, separated by spaces, commas or new lines
+(up to 64). Each address is matched to the End or End.X SID with the longest
+agreeing locator, node and function bits; a NEXT-CSID SID moves the next one up.
+Between SIDs the packet takes the IGP shortest paths of the SID's topology, and
+an End.X SID then crosses its link. A decapsulation SID (End.DT4/DT6/DT46) ends
+the walk at its router.
+
+A list that stops early shows where and why:
+
+| Reason | When |
+| --- | --- |
+| `unknown_sid` | No router advertises the next SID |
+| `unreachable` | The router of the next SID cannot be reached from where the packet is |
+| `not_an_address` | An entry is not an IPv6 address |
+| `ends_before_to` | The list ends on another router than **To** |
+
+```bash
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://topolograph.com/api/graph/<graph_time>/srv6-path \
+  -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
+```
+
+With the [Python SDK](../automation/python-sdk.md):
+
+```python
+walk = graph.paths.srv6("r1", ["fc00:0:1:e000:2:e001:3:e001", "fc00:0:7::"], to="r8")
+print(walk.cost, walk.failure)
+```
+
+The MCP shortest-path tool takes the same list as `sid_list`.
+
+### Compression check { #compression-check }
+
+On a graph with SRv6 the network score adds the check **SRv6 compression**. It
+fails when a router advertises no compressed End SID, when routers of one
+locator block advertise different SID structures, or when NEXT-CSID and
+REPLACE-CSID routers are mixed.

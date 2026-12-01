@@ -30,7 +30,7 @@ SRv6 SID 列表。需要 Topolograph 3.0.23 或更高版本。
 | --- | --- | --- |
 | Cisco IOS XR | Locator（不输出 End SID） | |
 | Nokia SR OS | | SRGB、算法、Node MSD、Prefix-SID、Adj-SID、LAN Adj-SID |
-| FRRouting | 能力、locator、End SID、End.X、LAN End.X | SRGB、SRLB、算法、Node MSD、Prefix-SID、Adj-SID、LAN Adj-SID |
+| FRRouting | 能力、locator、End SID、End.X、LAN End.X；NEXT-CSID uN、uA、uDT4/DT6/DT46（3.0.24） | SRGB、SRLB、算法、Node MSD、Prefix-SID、Adj-SID、LAN Adj-SID |
 | Huawei | 能力、locator、End SID、End.X | Adj-SID |
 | ZTE | 能力、locator、End SID、End.X | |
 
@@ -87,3 +87,77 @@ path = graph.paths.shortest("router1", "router6")
 for sid_list in path.sid_lists or []:
     print([sid["sid"] for sid in sid_list["minimal"] or []])
 ```
+
+## SR 路径类型 { #sr-path-type }
+
+需要 Topolograph 3.0.24 或更高版本。在带有 SRv6 的图上，**路径** 中会出现
+**SR** 路径类型。**起点** 是头端路由器，即压入报头的路由器。
+
+- **起点 + 终点**：IGP 最短路径及其 SID 列表。路径卡片显示报头大小；
+  **SRv6 头** 表格每个 SID 一行：承载它的报头地址、它的行为以及它引导的段。
+  表格可在最小列表和严格列表之间切换，压缩或不压缩。
+- **起点 + SID 列表**：Topolograph 按路由器转发的方式遍历该列表，并画出报文的
+  去向。填写了 **终点** 时，还会检查列表是否在那里结束。
+
+### 压缩的 SID 列表（NEXT-CSID） { #compressed-sid-lists }
+
+使用 NEXT-CSID（RFC 9800，uSID：`uN`、`uA`）时，共享同一 locator 块的多个 SID
+可以放进一个 128 位地址：每个 SID 只占块之后的节点位和功能位。7 跳的 8 个 SID
+严格列表可以压缩成 4 个地址：
+
+| | 地址数 | SRH |
+| --- | --- | --- |
+| 不压缩 | 8 | 136 B |
+| 压缩 | 4 | 72 B |
+
+SRH 每个地址 8 + 16 B；只有一个地址时不需要 SRH。属于其他块、带参数位或没有
+NEXT-CSID 行为的 SID 保留自己的地址。
+
+在 API 中，每个 `sid_lists` 条目都有 `compressed`：每个地址一项，以及它承载的
+SID：
+
+```json
+"compressed": {
+  "strict": [
+    {"sid": "fc00:0:1:e000:2:e001:3:e001",
+     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+  ]
+}
+```
+
+### 遍历 SID 列表 { #walk-a-sid-list }
+
+粘贴 SID 和压缩地址，用空格、逗号或换行分隔（最多 64 个）。每个地址与 locator、
+节点和功能位匹配最长的 End 或 End.X SID 对应；NEXT-CSID SID 会把下一个前移。
+SID 之间报文走该 SID 拓扑中的 IGP 最短路径，End.X SID 随后经过其链路。解封装
+SID（End.DT4/DT6/DT46）在其路由器处结束遍历。
+
+列表提前停止时会显示位置和原因：
+
+| 原因 | 何时 |
+| --- | --- |
+| `unknown_sid` | 没有路由器通告下一个 SID |
+| `unreachable` | 从报文所在位置无法到达下一个 SID 的路由器 |
+| `not_an_address` | 某个条目不是 IPv6 地址 |
+| `ends_before_to` | 列表结束在 **终点** 以外的路由器上 |
+
+```bash
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://topolograph.com/api/graph/<graph_time>/srv6-path \
+  -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
+```
+
+使用 [Python SDK](../automation/python-sdk.md)：
+
+```python
+walk = graph.paths.srv6("r1", ["fc00:0:1:e000:2:e001:3:e001", "fc00:0:7::"], to="r8")
+print(walk.cost, walk.failure)
+```
+
+MCP 的最短路径工具通过 `sid_list` 接收同样的列表。
+
+### 压缩检查 { #compression-check }
+
+在带有 SRv6 的图上，网络评分会增加 **SRv6 压缩** 检查。当某台路由器没有通告
+压缩的 End SID、同一 locator 块的路由器通告了不同的 SID 结构，或者 NEXT-CSID
+与 REPLACE-CSID 路由器混用时，检查不通过。
