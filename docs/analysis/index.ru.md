@@ -42,4 +42,13 @@
 
     [:octicons-arrow-right-24: Работа с атрибутами TE](traffic-engineering.md)
 
+-   :material-sign-direction:{ .lg .middle } __Segment Routing (SR)__
+
+    ---
+
+    Локаторы SRv6, SID End и End.X, Prefix-SID и Adj-SID SR-MPLS и список SID SRv6
+    для пути.
+
+    [:octicons-arrow-right-24: Чтение SR из LSDB](segment-routing.md)
+
 </div>

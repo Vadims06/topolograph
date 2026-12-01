@@ -91,9 +91,14 @@ IS-IS 解析器（被 Topolograph 和 [IS-IS Watcher](../monitoring/isis-watcher
 | IPv4 External Reachability (old) | 130 | RFC 1195 |  |  |  |  |  |  |  |
 | Extended IPv4 Reachability (new) | 135 | RFC 5305 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | IPv6 Reachability | 236 | RFC 5308 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Router Capability：SR 和 SRv6 sub-TLV | 242 | RFC 8667, RFC 8491, RFC 9352 |  |  | SR-MPLS | ✅ | SRv6 | SRv6 |  |
+| Adj-SID、SRv6 End.X（TLV 22 的 sub-TLV） | 22 | RFC 8667, RFC 9352 |  |  | Adj-SID | ✅ | ✅ | End.X |  |
+| Prefix-SID（TLV 135、236 的 sub-TLV 3） | 135 | RFC 8667 |  |  | ✅ | ✅ |  |  |  |
+| SRv6 Locator、End SID | 27 | RFC 9352 | Locator |  |  | ✅ | ✅ | ✅ |  |
 
 **narrow**（旧式）和 **wide**（新式）度量都会被解析。Wide 度量携带 TE 属性——
 参见[流量工程](../analysis/traffic-engineering.md)。
+Segment Routing 各行的说明见 [Segment Routing](../analysis/segment-routing.md#sr-by-vendor)。
 
 ## 各厂商的 TE 属性 { #te-attributes-by-vendor }
 
@@ -147,6 +152,11 @@ Topolograph 的解析器和计算中已实现的 RFC。
 | IS-IS | RFC 5305 | Extended IS 与 IPv4 Reachability（TLV 22、135）以及 TE sub-TLV |
 | IS-IS | RFC 5307 | 共享风险链路组（TLV 138）以及链路本地 / 远端标识 |
 | IS-IS | RFC 5308 | IPv6 Reachability（TLV 236） |
+| IS-IS | RFC 5120 | 多拓扑：按拓扑的链路度量，IPv6 拓扑（MT 2） |
+| IS-IS | RFC 8667 | SR-MPLS：SR 能力、SRLB、Prefix-SID、Adj-SID |
+| IS-IS | RFC 8491 | Node MSD |
+| IS-IS | RFC 9352 | SRv6：能力、locator、End 和 End.X SID |
+| SRv6 | RFC 8986 | SID 行为：End、End.X、End.DT4、End.DT6、End.DT46 |
 | MPLS TE | RFC 3209 | LSP 隧道 CSPF 放置中的 setup 与 holding 优先级 |
 | BGP | RFC 4271, RFC 4456, RFC 4364 | 最佳路径选择、路由反射和 VPN 路由 |
 | BGP | RFC 7854, RFC 8671, RFC 9069 | BMP：Adj-RIB-In / Adj-RIB-Out 与 Loc-RIB |

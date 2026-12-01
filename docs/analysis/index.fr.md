@@ -43,4 +43,13 @@ sur votre instantané, jamais sur le réseau en production.
 
     [:octicons-arrow-right-24: Travailler avec les attributs TE](traffic-engineering.md)
 
+-   :material-sign-direction:{ .lg .middle } __Segment Routing (SR)__
+
+    ---
+
+    Locators SRv6, SID End et End.X, Prefix-SID et Adj-SID SR-MPLS, et liste de SID
+    SRv6 d'un chemin.
+
+    [:octicons-arrow-right-24: Lire le SR depuis la LSDB](segment-routing.md)
+
 </div>

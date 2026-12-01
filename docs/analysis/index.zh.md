@@ -37,4 +37,13 @@
 
     [:octicons-arrow-right-24: 使用 TE 属性](traffic-engineering.md)
 
+-   :material-sign-direction:{ .lg .middle } __Segment Routing (SR)__
+
+    ---
+
+    SRv6 locator、End 和 End.X SID、SR-MPLS Prefix-SID 和 Adj-SID，以及路径的
+    SRv6 SID 列表。
+
+    [:octicons-arrow-right-24: 从 LSDB 读取 SR](segment-routing.md)
+
 </div>

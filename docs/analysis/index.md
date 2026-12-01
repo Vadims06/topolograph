@@ -42,4 +42,13 @@ network.
 
     [:octicons-arrow-right-24: Work with TE attributes](traffic-engineering.md)
 
+-   :material-sign-direction:{ .lg .middle } __Segment Routing (SR)__
+
+    ---
+
+    SRv6 locators, End and End.X SIDs, SR-MPLS Prefix-SID and Adj-SID, and the
+    SRv6 SID list of a path.
+
+    [:octicons-arrow-right-24: Read SR from the LSDB](segment-routing.md)
+
 </div>
