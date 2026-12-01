@@ -42,4 +42,13 @@ snapshot, nunca na rede em produção.
 
     [:octicons-arrow-right-24: Trabalhe com atributos de TE](traffic-engineering.md)
 
+-   :material-sign-direction:{ .lg .middle } __Segment Routing (SR)__
+
+    ---
+
+    Locators SRv6, SIDs End e End.X, Prefix-SID e Adj-SID do SR-MPLS e a lista de
+    SIDs SRv6 de um caminho.
+
+    [:octicons-arrow-right-24: Leia o SR a partir da LSDB](segment-routing.md)
+
 </div>

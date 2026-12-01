@@ -42,4 +42,13 @@ segura, sobre su instantánea, nunca sobre la red en vivo.
 
     [:octicons-arrow-right-24: Trabaje con atributos de TE](traffic-engineering.md)
 
+-   :material-sign-direction:{ .lg .middle } __Segment Routing (SR)__
+
+    ---
+
+    Locators SRv6, SID End y End.X, Prefix-SID y Adj-SID de SR-MPLS y la lista de
+    SID SRv6 de una ruta.
+
+    [:octicons-arrow-right-24: Lea SR desde la LSDB](segment-routing.md)
+
 </div>

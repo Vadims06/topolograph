@@ -98,10 +98,15 @@ suivants :
 | IPv4 External Reachability (old) | 130 | RFC 1195 |  |  |  |  |  |  |  |
 | Extended IPv4 Reachability (new) | 135 | RFC 5305 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | IPv6 Reachability | 236 | RFC 5308 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Router Capability : sous-TLV SR et SRv6 | 242 | RFC 8667, RFC 8491, RFC 9352 |  |  | SR-MPLS | ✅ | SRv6 | SRv6 |  |
+| Adj-SID, SRv6 End.X (sous-TLV de 22) | 22 | RFC 8667, RFC 9352 |  |  | Adj-SID | ✅ | ✅ | End.X |  |
+| Prefix-SID (sous-TLV 3 de 135, 236) | 135 | RFC 8667 |  |  | ✅ | ✅ |  |  |  |
+| Locator SRv6, SID End | 27 | RFC 9352 | Locator |  |  | ✅ | ✅ | ✅ |  |
 
 Les métriques **narrow** (ancien style) et **wide** (nouveau style) sont
 toutes deux analysées. Les métriques wide portent des attributs TE — voir
 [Ingénierie de trafic](../analysis/traffic-engineering.md).
+Les lignes Segment Routing sont expliquées dans [Segment Routing](../analysis/segment-routing.md#sr-by-vendor).
 
 ## Attributs TE par fournisseur { #te-attributes-by-vendor }
 
@@ -155,6 +160,11 @@ RFC implémentés dans les analyseurs et les calculs de Topolograph.
 | IS-IS | RFC 5305 | Extended IS et IPv4 Reachability (TLV 22, 135) et sous-TLV TE |
 | IS-IS | RFC 5307 | Groupe de liens à risque partagé (TLV 138) et identifiants local / distant du lien |
 | IS-IS | RFC 5308 | IPv6 Reachability (TLV 236) |
+| IS-IS | RFC 5120 | Multi-topologie : métriques de lien par topologie, topologie IPv6 (MT 2) |
+| IS-IS | RFC 8667 | SR-MPLS : capacités SR, SRLB, Prefix-SID, Adj-SID |
+| IS-IS | RFC 8491 | Node MSD |
+| IS-IS | RFC 9352 | SRv6 : capacités, locators, SID End et End.X |
+| SRv6 | RFC 8986 | Comportements de SID : End, End.X, End.DT4, End.DT6, End.DT46 |
 | MPLS TE | RFC 3209 | Priorités setup et holding dans le placement CSPF des tunnels LSP |
 | BGP | RFC 4271, RFC 4456, RFC 4364 | Sélection du meilleur chemin, route reflection et routes VPN |
 | BGP | RFC 7854, RFC 8671, RFC 9069 | BMP : Adj-RIB-In / Adj-RIB-Out et Loc-RIB |

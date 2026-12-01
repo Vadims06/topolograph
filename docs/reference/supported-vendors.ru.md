@@ -94,10 +94,15 @@ LSDB, а затем [загрузите её](../ingestion/text-file.md).
 | IPv4 External Reachability (old) | 130 | RFC 1195 |  |  |  |  |  |  |  |
 | Extended IPv4 Reachability (new) | 135 | RFC 5305 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | IPv6 Reachability | 236 | RFC 5308 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Router Capability: sub-TLV SR и SRv6 | 242 | RFC 8667, RFC 8491, RFC 9352 |  |  | SR-MPLS | ✅ | SRv6 | SRv6 |  |
+| Adj-SID, SRv6 End.X (sub-TLV 22) | 22 | RFC 8667, RFC 9352 |  |  | Adj-SID | ✅ | ✅ | End.X |  |
+| Prefix-SID (sub-TLV 3 для 135, 236) | 135 | RFC 8667 |  |  | ✅ | ✅ |  |  |  |
+| Локатор SRv6, SID End | 27 | RFC 9352 | Locator |  |  | ✅ | ✅ | ✅ |  |
 
 Разбираются как **narrow** (метрики старого стиля), так и **wide** (метрики
 нового стиля). Wide-метрики несут атрибуты TE - см.
 [Traffic Engineering](../analysis/traffic-engineering.md).
+Строки Segment Routing описаны в разделе [Segment Routing](../analysis/segment-routing.md#sr-by-vendor).
 
 ## Атрибуты TE по производителям { #te-attributes-by-vendor }
 
@@ -151,6 +156,11 @@ RFC, реализованные в парсерах и расчётах Topologr
 | IS-IS | RFC 5305 | Extended IS и IPv4 Reachability (TLV 22, 135) и sub-TLV TE |
 | IS-IS | RFC 5307 | Shared risk link group (TLV 138) и идентификаторы local / remote линка |
 | IS-IS | RFC 5308 | IPv6 Reachability (TLV 236) |
+| IS-IS | RFC 5120 | Мультитопология: метрики линков по топологиям, топология IPv6 (MT 2) |
+| IS-IS | RFC 8667 | SR-MPLS: возможности SR, SRLB, Prefix-SID, Adj-SID |
+| IS-IS | RFC 8491 | Node MSD |
+| IS-IS | RFC 9352 | SRv6: возможности, локаторы, SID End и End.X |
+| SRv6 | RFC 8986 | Поведения SID: End, End.X, End.DT4, End.DT6, End.DT46 |
 | MPLS TE | RFC 3209 | Приоритеты setup и holding при CSPF-размещении LSP-туннелей |
 | BGP | RFC 4271, RFC 4456, RFC 4364 | Выбор лучшего пути, route reflection и VPN-маршруты |
 | BGP | RFC 7854, RFC 8671, RFC 9069 | BMP: Adj-RIB-In / Adj-RIB-Out и Loc-RIB |
