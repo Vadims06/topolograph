@@ -5,7 +5,9 @@ Il écoute passivement le plan de contrôle IS-IS — via une
 [adjacence GRE](../ingestion/gre.md) ou [BGP-LS](../ingestion/bgp-ls.md) —
 et enregistre ou exporte chaque changement vers **ELK**, **Zabbix**, les
 **WebHooks**, et le tableau de bord de surveillance de **Topolograph**.
-Comme l'OSPF Watcher, il est livré sous forme de conteneurs.
+Il prend en charge un bundle installable en une commande et les déploiements containerlab.
+
+Pour une installation en une commande, ouvrez **Monitoring → + Add watcher** dans Topolograph et exécutez la commande proposée sur l'hôte du watcher. Elle télécharge le bundle contenant le watcher, FRR et le filtre d'annonces, vérifie son SHA-256 et démarre le watcher.
 
 [:simple-github: vadims06/isiswatcher](https://github.com/Vadims06/isiswatcher){ .md-button }
 

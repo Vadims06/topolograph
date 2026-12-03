@@ -3,7 +3,9 @@
 **IS-IS Watcher** 是 [OSPF Watcher](ospf-watcher.md) 的 IS-IS 对应版本。它通过
 [GRE 邻接关系](../ingestion/gre.md)或 [BGP-LS](../ingestion/bgp-ls.md)被动监听
 IS-IS 控制平面——记录并/或导出每一次变化到 **ELK**、**Zabbix**、**WebHooks**，
-以及 **Topolograph** 监控仪表盘。与 OSPF Watcher 一样，它以容器形式提供。
+以及 **Topolograph** 监控仪表盘。支持单命令安装包和 containerlab 部署。
+
+要使用单命令安装，请在 Topolograph 中打开 **Monitoring → + Add watcher**，并在 watcher 主机上执行所提供的命令。该命令下载安装包（包含 watcher、FRR 和通告过滤器），验证 SHA-256，然后启动 watcher。
 
 [:simple-github: vadims06/isiswatcher](https://github.com/Vadims06/isiswatcher){ .md-button }
 
