@@ -4,8 +4,9 @@
 It passively listens to the IS-IS control plane — over a
 [GRE adjacency](../ingestion/gre.md) or [BGP-LS](../ingestion/bgp-ls.md) — and logs
 or exports every change to **ELK**, **Zabbix**, **WebHooks**, and the
-**Topolograph** monitoring dashboard. Like the OSPF Watcher, it ships as
-containers.
+**Topolograph** monitoring dashboard. It supports a one-command bundle and containerlab deployments.
+
+For a one-command installation, open **Monitoring → + Add watcher** in Topolograph and run its command on the watcher host. The command downloads the bundle containing the watcher, FRR and the announcement filter, checks its SHA-256 and starts the watcher.
 
 [:simple-github: vadims06/isiswatcher](https://github.com/Vadims06/isiswatcher){ .md-button }
 
@@ -36,11 +37,12 @@ Everything is grouped by **IS-IS level (L1/L2)** on the timeline:
 
 Connection setup lives under [Getting Topology In](../ingestion/index.md):
 
-- [**GRE mode**](../ingestion/gre.md) — FRR forms an IS-IS adjacency over a GRE
-  tunnel; an **XDP IS-IS filter** keeps the Watcher listen-only by dropping any
-  LSP that advertises more than the Watcher's own network.
+- [**GRE mode**](../ingestion/gre.md) - FRR forms an IS-IS adjacency over a GRE tunnel. The optional **TC announcement filter** allows only the watcher's own LSP with the link subnet and one point-to-point neighbor.
+- **Macvlan mode** - FRR connects directly through a physical or VLAN parent interface. Configure point-to-point IS-IS on the router too: only one router on the segment is supported. The TC filter is mandatory.
 - [**BGP-LS mode**](../ingestion/bgp-ls.md) — the router exports IS-IS topology
   over BGP-LS; GoBGP + the forwarder feed the Watcher.
+
+In v4.2.1, filter v2.1.0 rejects unknown TLVs and reachability/router-capability sub-TLVs. Hello, CSNP and PSNP pass counters help check adjacency traffic. FRR starts only after the filter attaches; a failed attachment stops startup. The watcher still advertises its permitted link subnet. The Python client retains the `Enable XDP? [Y/n]` prompt, which now controls the TC filter. Recreate older Python configurations without a `netns` node before switching the filter, following the [upgrade instructions](https://github.com/Vadims06/isiswatcher/blob/main/releases/RELEASE_NOTES_v4.2.1.md).
 
 ![GRE FRR individual instances per area](../assets/gre_frr_instances.png)
 

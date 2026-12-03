@@ -4,8 +4,9 @@ O **IS-IS Watcher** é a contraparte para IS-IS do [OSPF Watcher](ospf-watcher.m
 Ele escuta passivamente o plano de controle do IS-IS — via
 [adjacência GRE](../ingestion/gre.md) ou [BGP-LS](../ingestion/bgp-ls.md) — e
 registra ou exporta cada mudança para o **ELK**, o **Zabbix**, **WebHooks**
-e o painel de monitoramento do **Topolograph**. Assim como o OSPF Watcher,
-ele é distribuído como contêineres.
+e o painel de monitoramento do **Topolograph**. Oferece um bundle de instalação com um único comando e implantação com containerlab.
+
+Para instalar com um único comando, abra **Monitoring → + Add watcher** no Topolograph e execute o comando indicado no host do watcher. Ele baixa o bundle com o watcher, FRR e o filtro de anúncios, verifica o SHA-256 e inicia o watcher.
 
 [:simple-github: vadims06/isiswatcher](https://github.com/Vadims06/isiswatcher){ .md-button }
 
@@ -38,13 +39,13 @@ Tudo é agrupado por **nível do IS-IS (L1/L2)** na linha do tempo:
 
 A configuração da conexão está em [Obtendo a topologia](../ingestion/index.md):
 
-- [**Modo GRE**](../ingestion/gre.md) — o FRR forma uma adjacência IS-IS
-  via um túnel GRE; um **filtro XDP para IS-IS** mantém o Watcher
-  somente-escuta descartando qualquer LSP que anuncie mais do que a
-  própria rede do Watcher.
+- [**Modo GRE**](../ingestion/gre.md) - O FRR forma uma adjacência IS-IS via GRE. O **filtro de anúncios TC**, opcional, permite apenas o LSP do próprio watcher com a sub-rede do enlace e um vizinho ponto a ponto.
+- **Modo macvlan** - O FRR conecta-se diretamente por uma interface física ou VLAN do host. Configure também IS-IS ponto a ponto no roteador: apenas um roteador por segmento é suportado. O filtro TC é obrigatório.
 - [**Modo BGP-LS**](../ingestion/bgp-ls.md) — o roteador exporta a
   topologia IS-IS via BGP-LS; o GoBGP + o encaminhador alimentam o
   Watcher.
+
+Na v4.2.1, o filtro v2.1.0 rejeita TLVs desconhecidos e sub-TLVs de alcançabilidade e capacidade do roteador. Conta os Hello, CSNP e PSNP permitidos. O FRR inicia após a instalação do filtro; uma falha interrompe a inicialização. O watcher continua anunciando a sub-rede permitida do enlace. A pergunta Python `Enable XDP? [Y/n]` agora controla o filtro TC. Recrie configurações Python antigas sem nó `netns` antes de mudar o filtro: [atualização](https://github.com/Vadims06/isiswatcher/blob/main/releases/RELEASE_NOTES_v4.2.1.md).
 
 ![GRE FRR individual instances per area](../assets/gre_frr_instances.png)
 
