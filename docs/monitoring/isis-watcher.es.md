@@ -38,12 +38,12 @@ Todo se agrupa por **nivel de IS-IS (L1/L2)** en la línea de tiempo:
 La configuración de la conexión está en
 [Cómo Obtener la Topología](../ingestion/index.md):
 
-- [**Modo GRE**](../ingestion/gre.md) — FRR forma una adyacencia IS-IS
-  mediante un túnel GRE; un **filtro IS-IS XDP** mantiene al Watcher en
-  modo de solo escucha descartando cualquier LSP que anuncie más que la
-  propia red del Watcher.
+- [**Modo GRE**](../ingestion/gre.md) - FRR forma una adyacencia IS-IS mediante GRE. El **filtro de anuncios TC**, opcional, permite únicamente el LSP propio del watcher con la subred del enlace y un vecino punto a punto.
+- **Modo macvlan** - FRR se conecta directamente mediante una interfaz física o VLAN del host. Configure también IS-IS punto a punto en el router: solo se admite un router en el segmento. El filtro TC es obligatorio.
 - [**Modo BGP-LS**](../ingestion/bgp-ls.md) — el router exporta la topología
   IS-IS mediante BGP-LS; GoBGP + el reenviador alimentan al Watcher.
+
+En v4.2.1, el filtro v2.1.0 rechaza los TLV desconocidos y los sub-TLV de alcanzabilidad y capacidad del router. Cuenta los Hello, CSNP y PSNP permitidos. FRR arranca después de instalar el filtro; un fallo detiene el arranque. El watcher sigue anunciando la subred permitida del enlace. La pregunta Python `Enable XDP? [Y/n]` ahora controla el filtro TC. Recree las configuraciones Python antiguas sin nodo `netns` antes de cambiar el filtro: [actualización](https://github.com/Vadims06/isiswatcher/blob/main/releases/RELEASE_NOTES_v4.2.1.md).
 
 ![Instancias FRR individuales por área mediante GRE](../assets/gre_frr_instances.png)
 

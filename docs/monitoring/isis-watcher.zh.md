@@ -33,11 +33,12 @@ IS-IS 控制平面——记录并/或导出每一次变化到 **ELK**、**Zabbix
 
 连接的建立方式记录在[获取拓扑数据](../ingestion/index.md)中：
 
-- [**GRE 模式**](../ingestion/gre.md) —— FRR 通过 GRE 隧道建立 IS-IS 邻接
-  关系；**XDP IS-IS 过滤器**通过丢弃任何通告了超出 Watcher 自身网络范围的
-  LSP，来保证 Watcher 始终保持仅监听状态。
+- [**GRE 模式**](../ingestion/gre.md) - FRR 通过 GRE 建立 IS-IS 邻接。可选的 **TC 通告过滤器**只允许 watcher 自身的 LSP，其中仅包含链路子网和一个点到点邻居。
+- **Macvlan 模式** - FRR 通过主机的物理或 VLAN 接口直接连接。路由器上也必须配置点到点 IS-IS；每个网段只支持一台路由器。此模式必须启用 TC 过滤器。
 - [**BGP-LS 模式**](../ingestion/bgp-ls.md) —— 路由器通过 BGP-LS 导出 IS-IS
   拓扑；GoBGP + 转发器为 Watcher 提供数据。
+
+v4.2.1 使用过滤器 v2.1.0，拒绝未知 TLV 以及可达性和路由器能力中的 sub-TLV，并统计允许通过的 Hello、CSNP 和 PSNP。过滤器挂载成功后才启动 FRR；挂载失败会停止启动。Watcher 仍会通告允许的链路子网。Python 客户端保留 `Enable XDP? [Y/n]` 提示，但现在控制的是 TC 过滤器。切换过滤器前，须按[升级说明](https://github.com/Vadims06/isiswatcher/blob/main/releases/RELEASE_NOTES_v4.2.1.md)重新创建没有 `netns` 节点的旧 Python 配置。
 
 ![每个区域独立的 GRE FRR 实例](../assets/gre_frr_instances.png)
 
