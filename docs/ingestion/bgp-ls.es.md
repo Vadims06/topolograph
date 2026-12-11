@@ -1,3 +1,7 @@
+---
+description: "Modo BGP-LS de los Watchers OSPF e IS-IS (RFC 7752): una sesión GoBGP recibe actualizaciones link-state sin túnel GRE ni adyacencia IGP, en varias áreas y niveles."
+---
+
 # Sesión BGP-LS
 
 **BGP-LS** (BGP Link-State, [RFC 7752](https://datatracker.ietf.org/doc/html/rfc7752))

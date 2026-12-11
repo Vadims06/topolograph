@@ -1,3 +1,7 @@
+---
+description: 借助 OSPF、IS-IS 与 BMP Watcher 实时监控：可检测的事件、GRE 与 BGP-LS 连接模式、部署规模、心跳及事件导出。
+---
+
 # 实时监控
 
 文本文件快照能告诉您网络*现在*是什么样子。**Watcher** 则会告诉您网络*正在

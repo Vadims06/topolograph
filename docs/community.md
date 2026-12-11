@@ -1,3 +1,7 @@
+---
+description: "Where to get help with Topolograph: the Telegram group, GitHub issues and source for every component, the hosted instance and how to contribute."
+---
+
 # Community & Support
 
 Topolograph is built in the open. Use the channels below if you need help, found

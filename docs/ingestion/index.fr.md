@@ -1,3 +1,7 @@
+---
+description: "Les trois façons d'alimenter Topolograph en base d'états de liens OSPF ou IS-IS : fichier texte, adjacence GRE en direct ou session BGP-LS, avec comparatif."
+---
+
 # Importer la topologie
 
 Tout ce que fait Topolograph part de votre base de données d'état de liens. Il

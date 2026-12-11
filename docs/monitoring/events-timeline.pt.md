@@ -1,3 +1,7 @@
+---
+description: "Referência da API de monitoramento do Topolograph: linha do tempo de eventos de adjacência agrupada em ondas, padrões de onda, status do grafo e object_status do evento."
+---
+
 # API de monitoramento: eventos, linha do tempo e status
 
 Esta página é a referência para os **campos derivados** que a API REST do

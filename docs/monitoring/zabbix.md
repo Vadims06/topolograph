@@ -1,3 +1,7 @@
+---
+description: "Raise Zabbix alarms from OSPF Watcher events: neighbor up/down, network up/down and cost changes, using the ready-made Zabbix items and the Logstash profile."
+---
+
 # Zabbix Integration
 
 If Zabbix is your alerting system of record, the Watchers can raise **alarms** on

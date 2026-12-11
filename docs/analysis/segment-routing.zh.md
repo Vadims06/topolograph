@@ -1,8 +1,15 @@
+---
+description: 从 LSDB 读取 IS-IS Segment Routing：SRv6 定位符、End.X 与 End.DT4/DT6/DT46 SID（RFC 9352）、SR-MPLS（RFC 8667）以及路径的 SRv6 SID 列表。
+---
+
 # Segment Routing (SR)
 
 Topolograph 从上传的 LSDB 中读取 IS-IS Segment Routing：**SRv6**
 （RFC 9352）和 **SR-MPLS**（RFC 8667）。它显示每台路由器和每条链路通告的 SID，并构建路径的
 SRv6 SID 列表。需要 Topolograph 3.0.23 或更高版本。
+
+!!! tip "使用说明"
+    [SRv6 使用说明](https://topolograph.com/zh/docs/rb-srv6)：在 containerlab 实验环境中每次只做一项变更，并在 Topolograph 中验证。
 
 !!! tip "在演示中试用"
     首次访问时打开的演示包含一个带 SRv6 的 IS-IS 图：locator、End.X SID 和

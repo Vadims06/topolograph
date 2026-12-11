@@ -1,3 +1,7 @@
+---
+description: Descreva uma rede em YAML com nós e arestas, exporte uma LSDB enviada para YAML, edite enlaces e custos pela API REST e verifique a reação da rede.
+---
+
 # Topologias baseadas em YAML
 
 O Topolograph normalmente constrói um grafo a partir de uma LSDB do

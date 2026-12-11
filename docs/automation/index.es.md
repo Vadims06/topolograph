@@ -1,3 +1,7 @@
+---
+description: "Formas de automatizar Topolograph: SDK de Python y CLI topo, servidor MCP para agentes LLM, agente de IA en lenguaje natural y API REST."
+---
+
 # Automatización y APIs
 
 Todo lo que puede hacer en la interfaz de Topolograph, puede hacerlo mediante

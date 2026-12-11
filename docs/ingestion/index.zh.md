@@ -1,3 +1,7 @@
+---
+description: 向 Topolograph 导入 OSPF 或 IS-IS 链路状态数据库的三种方式：文本文件、实时 GRE 邻接或 BGP-LS 会话，并附对比。
+---
+
 # 获取拓扑数据
 
 Topolograph 的一切都始于您的链路状态数据库（LSDB）。有三种方式可以导入它——

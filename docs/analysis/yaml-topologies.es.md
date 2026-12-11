@@ -1,3 +1,7 @@
+---
+description: Describe una red en YAML con nodos y aristas, exporta una LSDB cargada a YAML, edita enlaces y costes por la API REST y comprueba la reacción de la red.
+---
+
 # Topologías Basadas en YAML
 
 Topolograph normalmente construye un grafo a partir de una LSDB de

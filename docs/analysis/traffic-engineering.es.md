@@ -1,3 +1,7 @@
+---
+description: "Atributos de Traffic Engineering leídos de OSPF e IS-IS: métrica TE, admin group, ancho de banda del enlace y SRLG, con nombres en la API, RFC y filtrado de enlaces."
+---
+
 # Traffic Engineering (TE)
 
 Más allá del costo básico de IGP, OSPF e IS-IS pueden transportar atributos
@@ -5,6 +9,9 @@ de **Traffic Engineering** — ancho de banda, una métrica de TE separada y
 grupos/afinidades administrativos. Topolograph los analiza y los pone a
 disposición para una visualización y filtrado más completos, tanto para
 **OSPF** como para **IS-IS**.
+
+!!! tip "Runbook práctico"
+    [Runbook de cálculo de rutas](https://topolograph.com/es/docs/rb-path): rutas IGP, BGP/VPN, MPLS TE y CSPF, paso a paso en el grafo de demostración integrado.
 
 !!! info "TE es opcional"
     Su grafo se construye bien solo con LSA 1/2/5 (OSPF) o la LSDB estándar

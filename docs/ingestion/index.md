@@ -1,3 +1,7 @@
+---
+description: "The three ways to feed an OSPF or IS-IS link-state database into Topolograph: a text file, a live GRE adjacency, or a BGP-LS session, with a comparison."
+---
+
 # Getting Topology In
 
 Everything Topolograph does starts with your link-state database. There are three

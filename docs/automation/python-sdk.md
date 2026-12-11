@@ -1,3 +1,7 @@
+---
+description: "Topolograph Python SDK: install from PyPI, upload and query graphs, compute paths and failure reactions, read events, collect LSDBs over SSH, use the topo CLI."
+---
+
 # Python SDK
 
 The **Topolograph Python SDK** is a REST API client for Topolograph, written in

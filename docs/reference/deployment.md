@@ -1,3 +1,7 @@
+---
+description: "Deployment of a self-hosted Topolograph: install with Docker Compose, environment variables, default credentials, stack services and the hosted option."
+---
+
 # Deployment & Configuration
 
 This page collects the deployment knobs for a self-hosted Topolograph. For a

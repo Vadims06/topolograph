@@ -1,3 +1,7 @@
+---
+description: "Modo GRE dos Watchers OSPF e IS-IS: uma adjacência FRR sobre túnel GRE envia mudanças de estado de enlace ao Topolograph em tempo real, com filtro XDP."
+---
+
 # Sessão GRE
 
 No **modo GRE**, um Watcher forma uma adjacência OSPF/IS-IS real com um dos

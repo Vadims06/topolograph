@@ -1,3 +1,7 @@
+---
+description: OSPF 与 IS-IS Watcher 的 GRE 模式：通过 GRE 隧道建立 FRR 邻接，并借助 XDP 过滤器将链路状态变化实时送入 Topolograph。
+---
+
 # GRE 会话
 
 在 **GRE 模式**下，Watcher 通过 **GRE 隧道**与您的某台路由器建立真实的

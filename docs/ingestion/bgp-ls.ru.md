@@ -1,3 +1,7 @@
+---
+description: "Режим BGP-LS у OSPF и IS-IS watcher-ов (RFC 7752): сессия GoBGP принимает обновления link-state без GRE-туннеля и IGP-соседства, в том числе для нескольких областей и уровней."
+---
+
 # Сессия BGP-LS
 
 **BGP-LS** (BGP Link-State, [RFC 7752](https://datatracker.ietf.org/doc/html/rfc7752))

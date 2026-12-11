@@ -1,3 +1,7 @@
+---
+description: 自动化 Topolograph 的方式：Python SDK 与 topo CLI、面向 LLM 智能体的 MCP 服务器、自然语言 AI 智能体以及 REST API。
+---
+
 # 自动化与 API
 
 您在 Topolograph 界面中能做的一切，都可以通过编程方式完成。选择适合您工作流程的接口：

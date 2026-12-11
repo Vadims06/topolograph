@@ -1,3 +1,7 @@
+---
+description: "Analyse d'un instantané OSPF ou IS-IS : chemins les plus courts et ECMP, chemins de secours, simulation de pannes de lien et de nœud, coûts, carte thermique, chemins asymétriques."
+---
+
 # Visualisation et analyse
 
 C'est le cœur de Topolograph : un graphe OSPF/IS-IS interactif que vous

@@ -1,4 +1,5 @@
 ---
+description: Monte a topologia OSPF e IS-IS a partir da LSDB de um roteador, calcule caminhos mínimos e de backup, simule falhas, planeje custos e acompanhe mudanças.
 title: Topolograph — visualização e análise de topologia OSPF e IS-IS
 hide:
   - navigation

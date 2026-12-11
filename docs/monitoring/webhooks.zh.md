@@ -1,3 +1,7 @@
+---
+description: 将 OSPF 与 IS-IS Watcher 事件发送到 WebHook，四步配置 Slack Incoming Webhook，Logstash 与 Fluent Bit 两种配置均适用。
+---
+
 # Webhooks & Slack
 
 若需要即时的、面向人的通知，Watcher 可以将每一个事件 `POST` 到一个

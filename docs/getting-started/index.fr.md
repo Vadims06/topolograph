@@ -1,3 +1,7 @@
+---
+description: "Point d'entrée des nouveaux utilisateurs de Topolograph : présentation, installation Docker, topologie de démonstration et première analyse depuis un fichier LSDB."
+---
+
 # Bien démarrer
 
 Nouveau sur Topolograph ? Commencez ici.

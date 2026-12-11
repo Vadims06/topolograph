@@ -1,3 +1,7 @@
+---
+description: 在 YAML 图中声明 MPLS TE 隧道（RSVP-TE 或 SR-TE 风格），按带宽、亲和性和 SRLG 约束进行 CSPF 计算，并评估故障影响。
+---
+
 # MPLS TE 隧道
 
 在[基于 YAML 的拓扑](yaml-topologies.md)和[流量工程属性](traffic-engineering.md)
@@ -5,6 +9,9 @@
 SR-TE 风格）。Topolograph 会对它们运行 CSPF（Constrained Shortest Path First，
 约束最短路径优先）放置计算——与真实路由器相同的带宽/affinity/SRLG 约束，
 无需任何信令——并将结果可视化。
+
+!!! tip "使用说明"
+    [路径计算 使用说明](https://topolograph.com/zh/docs/rb-path)：在内置演示图上逐步演示 IGP、BGP/VPN、MPLS TE 和 CSPF 路径。
 
 ![MPLS TE 隧道：LSP 表格与图上已放置的路径](../static/ui/lsp-tunnels.png)
 

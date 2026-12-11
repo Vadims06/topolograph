@@ -1,3 +1,7 @@
+---
+description: "Primer grafo paso a paso: obtén la base OSPF o IS-IS de un router, sube el archivo de texto a Topolograph y revisa la topología resultante."
+---
+
 # Su Primera Topología
 
 Este recorrido lo lleva desde una instancia de Topolograph recién iniciada

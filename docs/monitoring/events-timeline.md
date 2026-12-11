@@ -1,3 +1,7 @@
+---
+description: "Reference for the Topolograph monitoring API: the adjacency events timeline grouped into waves, wave patterns, graph status and per-event object_status."
+---
+
 # Monitoring API: events, timeline & status
 
 This page is the reference for the **derived fields** the Topolograph REST API

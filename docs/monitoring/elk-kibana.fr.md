@@ -1,3 +1,7 @@
+---
+description: Envoyer les événements des Watchers OSPF et IS-IS vers Elasticsearch via Logstash ou Fluent Bit et explorer historique, recherches et tableaux de bord dans Kibana.
+---
+
 # Intégration ELK / Kibana
 
 Pour la recherche full-text, les tableaux de bord et l'historique de long

@@ -1,3 +1,7 @@
+---
+description: The OSPF and IS-IS AI Agent answers plain-language questions about snapshots and live Watcher state through the MCP server, with a hosted demo instance.
+---
+
 # AI Agent
 
 The **OSPF & IS-IS AI Agent** is a natural-language assistant for your IGP. It

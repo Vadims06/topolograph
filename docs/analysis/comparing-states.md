@@ -1,3 +1,7 @@
+---
+description: Compare two snapshots of an OSPF or IS-IS network taken before and after a change, such as a metric edit or redistribution, and see exactly what differs.
+---
+
 # Comparing Network States
 
 Each topology you upload is a **snapshot** — the network frozen at the moment you

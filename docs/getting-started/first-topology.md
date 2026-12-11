@@ -1,3 +1,7 @@
+---
+description: "Step-by-step first graph: collect the OSPF or IS-IS database from one router, upload the text file to Topolograph and read the resulting topology."
+---
+
 # Your First Topology
 
 This walkthrough takes you from a freshly-running Topolograph to your first

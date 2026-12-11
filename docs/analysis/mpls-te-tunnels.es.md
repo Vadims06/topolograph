@@ -1,3 +1,7 @@
+---
+description: Declara túneles MPLS TE (estilo RSVP-TE o SR-TE) en un diagrama YAML y obtén la colocación CSPF con restricciones de ancho de banda, afinidad y SRLG, más el impacto de fallos.
+---
+
 # Túneles MPLS TE
 
 Además de las [topologías basadas en YAML](yaml-topologies.md) y los
@@ -7,6 +11,9 @@ de nivel superior `lsps:`. Topolograph ejecuta la colocación CSPF
 (Constrained Shortest Path First) sobre ellos — las mismas restricciones de
 ancho de banda/afinidad/SRLG que un router real, sin ninguna señalización —
 y visualiza el resultado.
+
+!!! tip "Runbook práctico"
+    [Runbook de cálculo de rutas](https://topolograph.com/es/docs/rb-path): rutas IGP, BGP/VPN, MPLS TE y CSPF, paso a paso en el grafo de demostración integrado.
 
 ![Túneles MPLS TE: tabla de LSP y rutas colocadas en el grafo](../static/ui/lsp-tunnels.png)
 

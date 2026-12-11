@@ -1,3 +1,7 @@
+---
+description: "Supervision en temps réel avec les Watchers OSPF, IS-IS et BMP : événements détectés, modes GRE et BGP-LS, tailles de déploiement, heartbeats et export des événements."
+---
+
 # Surveillance en temps réel
 
 Un instantané de fichier texte vous montre à quoi ressemble le réseau

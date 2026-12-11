@@ -1,3 +1,7 @@
+---
+description: "Analiza una instantánea OSPF o IS-IS: rutas mínimas y ECMP, rutas de respaldo, simulación de fallos de enlace y nodo, planificación de costes, mapa de calor y rutas asimétricas."
+---
+
 # Visualización y Análisis
 
 Este es el corazón de Topolograph: un grafo interactivo OSPF/IS-IS que puede

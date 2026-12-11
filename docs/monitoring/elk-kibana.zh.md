@@ -1,3 +1,7 @@
+---
+description: 通过 Logstash 或 Fluent Bit 将 OSPF 与 IS-IS Watcher 事件送入 Elasticsearch，并在 Kibana 中检索拓扑历史、构建仪表盘。
+---
+
 # ELK / Kibana 集成
 
 若需要对拓扑事件进行全文搜索、构建仪表盘并保留长期历史记录，请将 Watcher

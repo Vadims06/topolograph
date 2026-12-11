@@ -1,3 +1,7 @@
+---
+description: Ссылки на заметки о выпусках Topolograph, OSPF Watcher, IS-IS Watcher, Python SDK и MCP-сервера с минимальной версией Topolograph для каждого watcher-а.
+---
+
 # История изменений
 
 Topolograph и его Watcher-ы публикуют release notes на GitHub. Ниже

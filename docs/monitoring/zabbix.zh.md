@@ -1,3 +1,7 @@
+---
+description: 基于 OSPF Watcher 事件触发 Zabbix 告警：邻居上下线、网络通告与撤销、开销变化，使用现成的 Zabbix 监控项和 Logstash 配置。
+---
+
 # Zabbix 集成
 
 如果 Zabbix 是您的告警权威系统，Watcher 可以针对拓扑变化——邻居丢失、

@@ -1,3 +1,7 @@
+---
+description: OSPF Watcher слушает плоскость управления OSPF через GRE или BGP-LS и пишет изменения соседств, стоимостей и сетей в ELK, Zabbix, WebHooks и Topolograph.
+---
+
 # OSPF Watcher
 
 **OSPF Watcher** - инструмент для мониторинга изменений топологии OSPF. Он
@@ -6,6 +10,9 @@
 экспортирует его (через Logstash или Fluent Bit) в **ELK**, **Zabbix**,
 **WebHooks** и на дашборд мониторинга **Topolograph**. Всё поставляется в
 виде контейнеров, поэтому запускается быстро.
+
+!!! tip "Практикум"
+    [Практикум по OSPF Watcher](https://topolograph.com/ru/docs/rb-ospf) — по одному изменению за раз на лаборатории containerlab с проверкой в Topolograph.
 
 [:simple-github: vadims06/ospfwatcher](https://github.com/Vadims06/ospfwatcher){ .md-button }
 

@@ -1,3 +1,7 @@
+---
+description: "Execute o Topolograph auto-hospedado com Docker Compose: clone o topolograph-docker, inicie a aplicação web e o banco de dados, com MCP server e Watchers opcionais."
+---
+
 # Início Rápido com Docker
 
 A forma mais rápida de executar o Topolograph é a imagem Docker auto-hospedada.

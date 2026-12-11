@@ -1,3 +1,7 @@
+---
+description: Ship OSPF and IS-IS Watcher events to Elasticsearch through Logstash or Fluent Bit and explore topology history, searches and dashboards in Kibana.
+---
+
 # ELK / Kibana Integration
 
 For full-text search, dashboards and long-term history of topology events, ship

@@ -1,3 +1,7 @@
+---
+description: OSPF 与 IS-IS AI 智能体通过 MCP 服务器，用自然语言回答有关快照和 Watcher 实时状态的问题，并提供托管演示实例。
+---
+
 # AI Agent
 
 **OSPF & IS-IS AI Agent** 是面向您的 IGP 的自然语言助手。它与真实的

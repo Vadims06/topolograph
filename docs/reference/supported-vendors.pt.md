@@ -1,3 +1,7 @@
+---
+description: Comandos de coleta de LSDB por fabricante para OSPFv2, OSPFv3 e IS-IS (Cisco, Juniper, Nokia, Huawei, FRR e outros) e a matriz de suporte a TLVs IS-IS.
+---
+
 # Fornecedores suportados
 
 O Topolograph constrói um grafo a partir da Link-State Database de um único

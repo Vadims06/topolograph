@@ -1,3 +1,7 @@
+---
+description: IS-IS Watcher listens to the IS-IS control plane over GRE or BGP-LS and exports adjacency, cost, network and TE changes to ELK, Zabbix, WebHooks, Topolograph.
+---
+
 # IS-IS Watcher
 
 **IS-IS Watcher** is the IS-IS counterpart of the [OSPF Watcher](ospf-watcher.md).
@@ -6,6 +10,9 @@ It passively listens to the IS-IS control plane — over a
 or exports every change to **ELK**, **Zabbix**, **WebHooks**, and the
 **Topolograph** monitoring dashboard. Like the OSPF Watcher, it ships as
 containers.
+
+!!! tip "Hands-on runbook"
+    [IS-IS Watcher runbook](https://topolograph.com/docs/rb-isis): one change at a time on a containerlab lab, checked in Topolograph.
 
 [:simple-github: vadims06/isiswatcher](https://github.com/Vadims06/isiswatcher){ .md-button }
 

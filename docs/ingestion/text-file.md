@@ -1,3 +1,7 @@
+---
+description: "Upload an OSPF or IS-IS LSDB as a text file: why one router is enough, which database commands to run, and how an ABR exposes several areas."
+---
+
 # Text File Upload
 
 The simplest way to get a topology into Topolograph: copy the Link-State

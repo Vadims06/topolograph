@@ -1,3 +1,7 @@
+---
+description: 自托管 Topolograph 的部署：使用 Docker Compose 安装、环境变量、默认凭据、组成栈的各项服务以及托管版本选项。
+---
+
 # 部署与配置
 
 本页汇总了自托管 Topolograph 的各项部署配置。想要循序渐进的初次运行指南，

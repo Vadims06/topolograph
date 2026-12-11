@@ -1,3 +1,7 @@
+---
+description: "BGP-LS mode of the OSPF and IS-IS Watchers (RFC 7752): a GoBGP session receives link-state updates with no GRE tunnel or IGP adjacency, across areas and levels."
+---
+
 # BGP-LS Session
 
 **BGP-LS** (BGP Link-State, [RFC 7752](https://datatracker.ietf.org/doc/html/rfc7752))

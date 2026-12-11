@@ -1,3 +1,7 @@
+---
+description: Describe a network as YAML nodes and edges, export an uploaded LSDB to YAML, edit links and costs via the REST API and check how the network reacts.
+---
+
 # YAML-based Topologies
 
 Topolograph usually builds a graph from an OSPF/IS-IS LSDB — but since **v2.32**
