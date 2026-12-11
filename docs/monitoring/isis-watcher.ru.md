@@ -8,7 +8,9 @@ description: IS-IS Watcher слушает плоскость управлени�
 пассивно слушает control plane IS-IS - через [соседство по GRE](../ingestion/gre.md)
 или [BGP-LS](../ingestion/bgp-ls.md) - и логирует или экспортирует каждое
 изменение в **ELK**, **Zabbix**, **WebHooks** и на дашборд мониторинга
-**Topolograph**. Как и OSPF Watcher, он поставляется в виде контейнеров.
+**Topolograph**. Доступны bundle для установки одной командой и запуск через containerlab.
+
+Для установки одной командой откройте **Monitoring → + Add watcher** в Topolograph и выполните предложенную команду на хосте watcher. Она скачивает bundle с watcher, FRR и фильтром объявлений, проверяет SHA-256 и запускает watcher.
 
 !!! tip "Практикум"
     [Практикум по IS-IS Watcher](https://topolograph.com/ru/docs/rb-isis) — по одному изменению за раз на лаборатории containerlab с проверкой в Topolograph.
@@ -45,13 +47,13 @@ description: IS-IS Watcher слушает плоскость управлени�
 
 Настройка подключения описана в разделе [Получение топологии](../ingestion/index.md):
 
-- [**Режим GRE**](../ingestion/gre.md) - FRR устанавливает соседство IS-IS
-  через туннель GRE; **XDP-фильтр IS-IS** сохраняет Watcher только
-  слушателем, отбрасывая любой LSP, который анонсирует больше, чем
-  собственная сеть Watcher-а.
+- [**Режим GRE**](../ingestion/gre.md) - FRR устанавливает соседство IS-IS через GRE. Необязательный **TC-фильтр объявлений** пропускает только собственный LSP watcher с сетью линка и одним соседом point-to-point.
+- **Режим macvlan** - FRR подключается напрямую через физический или VLAN-интерфейс хоста. На маршрутизаторе тоже настройте IS-IS point-to-point: поддерживается только один маршрутизатор на сегменте. TC-фильтр обязателен.
 - [**Режим BGP-LS**](../ingestion/bgp-ls.md) - маршрутизатор экспортирует
   топологию IS-IS через BGP-LS; GoBGP + BGP-LS Watcher передают данные
   Watcher-у.
+
+В v4.2.1 фильтр v2.1.0 блокирует неизвестные TLV и sub-TLV в reachability и router capability. Счётчики пропущенных Hello, CSNP и PSNP помогают проверить трафик соседства. FRR запускается после подключения фильтра; ошибка подключения останавливает запуск. Watcher по-прежнему объявляет разрешённую сеть линка. В Python-клиенте вопрос `Enable XDP? [Y/n]` теперь управляет TC-фильтром. Старые Python-конфигурации без узла `netns` нужно пересоздать перед переключением фильтра по [инструкции обновления](https://github.com/Vadims06/isiswatcher/blob/main/releases/RELEASE_NOTES_v4.2.1.md).
 
 ![Отдельные экземпляры GRE FRR на каждую область](../assets/gre_frr_instances.png)
 
