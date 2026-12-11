@@ -1,3 +1,7 @@
+---
+description: "Monitoramento em tempo real com os Watchers OSPF, IS-IS e BMP: eventos detectados, modos GRE e BGP-LS, tamanhos de implantação, heartbeats e exportação de eventos."
+---
+
 # Monitoramento em tempo real
 
 Um snapshot de arquivo de texto mostra como a rede está *agora*. Os

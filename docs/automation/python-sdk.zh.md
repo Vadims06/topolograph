@@ -1,3 +1,7 @@
+---
+description: Topolograph Python SDK：从 PyPI 安装，上传并查询拓扑图，计算路径与故障反应，读取事件，通过 SSH 收集 LSDB，并使用 topo CLI。
+---
+
 # Python SDK
 
 **Topolograph Python SDK** 是一个 Pythonic、面向对象的 REST API 客户端——此外还内置了从设备采集

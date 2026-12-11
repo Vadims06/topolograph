@@ -1,3 +1,7 @@
+---
+description: 获取 Topolograph 帮助的渠道：Telegram 群组、各组件的 GitHub Issues 与源码、托管实例以及参与贡献的方式。
+---
+
 # 社区与支持
 
 Topolograph 是公开开发的。无论您想寻求帮助、发现了一个 bug，还是想参与

@@ -1,4 +1,5 @@
 ---
+description: Construye la topología OSPF e IS-IS a partir de la LSDB de un router, calcula rutas mínimas y de respaldo, simula fallos, planifica costes y vigila cambios.
 title: Topolograph — visualización y análisis de topología OSPF e IS-IS
 hide:
   - navigation

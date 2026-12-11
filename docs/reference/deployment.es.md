@@ -1,3 +1,7 @@
+---
+description: "Despliegue de Topolograph autoalojado: instalación con Docker Compose, variables de entorno, credenciales por defecto, servicios de la pila y la opción alojada."
+---
+
 # Implementación y configuración
 
 Esta página reúne los parámetros de implementación de un Topolograph

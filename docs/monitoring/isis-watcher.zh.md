@@ -1,9 +1,16 @@
+---
+description: IS-IS Watcher 通过 GRE 或 BGP-LS 监听 IS-IS 控制平面，并将邻接、开销、网络及 TE 变化导出到 ELK、Zabbix、WebHooks 和 Topolograph。
+---
+
 # IS-IS Watcher
 
 **IS-IS Watcher** 是 [OSPF Watcher](ospf-watcher.md) 的 IS-IS 对应版本。它通过
 [GRE 邻接关系](../ingestion/gre.md)或 [BGP-LS](../ingestion/bgp-ls.md)被动监听
 IS-IS 控制平面——记录并/或导出每一次变化到 **ELK**、**Zabbix**、**WebHooks**，
 以及 **Topolograph** 监控仪表盘。与 OSPF Watcher 一样，它以容器形式提供。
+
+!!! tip "使用说明"
+    [IS-IS Watcher 使用说明](https://topolograph.com/zh/docs/rb-isis)：在 containerlab 实验环境中每次只做一项变更，并在 Topolograph 中验证。
 
 [:simple-github: vadims06/isiswatcher](https://github.com/Vadims06/isiswatcher){ .md-button }
 

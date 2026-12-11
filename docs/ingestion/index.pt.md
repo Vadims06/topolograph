@@ -1,3 +1,7 @@
+---
+description: "As três formas de enviar o banco de estado de enlace OSPF ou IS-IS ao Topolograph: arquivo de texto, adjacência GRE em tempo real ou sessão BGP-LS, com comparação."
+---
+
 # Obtendo a topologia
 
 Tudo o que o Topolograph faz começa com o seu banco de dados de estado de

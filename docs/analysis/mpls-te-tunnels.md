@@ -1,3 +1,7 @@
+---
+description: Declare MPLS TE tunnels (RSVP-TE or SR-TE style) in a YAML diagram and get CSPF placement with bandwidth, affinity and SRLG constraints, plus failure impact.
+---
+
 # MPLS TE Tunnels
 
 On top of [YAML-based topologies](yaml-topologies.md) and
@@ -6,6 +10,9 @@ On top of [YAML-based topologies](yaml-topologies.md) and
 Topolograph runs CSPF (Constrained Shortest Path First) placement over them —
 same bandwidth/affinity/SRLG constraints as a real router, without any
 signaling — and visualizes the result.
+
+!!! tip "Hands-on runbook"
+    [Path calculation runbook](https://topolograph.com/docs/rb-path): IGP, BGP/VPN, MPLS TE and CSPF paths, step by step on the built-in demo graph.
 
 ![MPLS TE tunnels: LSP table and placed paths on the graph](../static/ui/lsp-tunnels.png)
 

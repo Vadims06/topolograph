@@ -1,7 +1,14 @@
+---
+description: BMP Watcher 是被动的 BMP 接收端，收集 BGP 会话、路由、VPN 与 EVPN 上下文及其变化，并与 OSPF、IS-IS 图关联。
+---
+
 # BMP Watcher
 
 **BMP Watcher** 把 BGP 控制平面引入 Topolograph：对等会话、会话上承载的路由、
 VPN 上下文，以及两者的每一次变化。
+
+!!! tip "使用说明"
+    [BGP 使用说明](https://topolograph.com/zh/docs/rb-bgp)：在内置演示图上逐步演示最优路径、路由变化、VPN/EVPN 以及 OSPF 之上的 BGP 下一跳。
 
 它是一个被动的 [BMP](https://datatracker.ietf.org/doc/html/rfc7854) 站点。
 路由器主动向它发起 TCP 会话并推送自己的 Adj-RIB-In。Watcher 不讲 BGP、不建立

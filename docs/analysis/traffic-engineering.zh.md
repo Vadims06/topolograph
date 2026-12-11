@@ -1,8 +1,15 @@
+---
+description: 从 OSPF 与 IS-IS 解析的流量工程属性：TE 度量值、管理组、链路带宽和 SRLG，含 API 名称、RFC 来源及链路过滤。
+---
+
 # 流量工程（TE）
 
 除了基本的 IGP 开销之外，OSPF 和 IS-IS 还可以携带**流量工程**属性——带宽、
 独立的 TE 度量，以及管理组/affinity。Topolograph 会解析这些属性，并为
 **OSPF** 和 **IS-IS** 提供更丰富的可视化和筛选能力。
+
+!!! tip "使用说明"
+    [路径计算 使用说明](https://topolograph.com/zh/docs/rb-path)：在内置演示图上逐步演示 IGP、BGP/VPN、MPLS TE 和 CSPF 路径。
 
 !!! info "TE 是可选的"
     仅凭普通的 LSA 1/2/5（OSPF）或标准的 IS-IS LSDB，您的图就能正常构建。

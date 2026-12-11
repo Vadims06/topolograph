@@ -1,3 +1,7 @@
+---
+description: Команды сбора LSDB по вендорам для OSPFv2, OSPFv3 и IS-IS (Cisco, Juniper, Nokia, Huawei, FRR и другие) и матрица поддержки TLV IS-IS.
+---
+
 # Поддерживаемые производители
 
 Topolograph строит граф по LSDB одного устройства. Используйте команды ниже, чтобы получить

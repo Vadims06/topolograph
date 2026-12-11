@@ -1,3 +1,7 @@
+---
+description: "Déclencher des alarmes Zabbix depuis les événements d'OSPF Watcher : voisin up/down, réseau up/down et changements de coût, avec items Zabbix prêts et profil Logstash."
+---
+
 # Intégration Zabbix
 
 Si Zabbix est votre système d'alerte de référence, les Watchers peuvent

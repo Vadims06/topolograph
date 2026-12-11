@@ -1,3 +1,7 @@
+---
+description: "Carga de la LSDB OSPF o IS-IS como archivo de texto: por qué basta un router, qué comandos de base ejecutar y cómo un ABR muestra varias áreas."
+---
+
 # Carga de Archivo de Texto
 
 La forma más simple de introducir una topología en Topolograph: copie la

@@ -1,3 +1,7 @@
+---
+description: "Déploiement de Topolograph auto-hébergé : installation avec Docker Compose, variables d'environnement, identifiants par défaut, services de la pile et offre hébergée."
+---
+
 # Déploiement et configuration
 
 Cette page rassemble les réglages de déploiement d'un Topolograph

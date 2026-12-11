@@ -1,3 +1,7 @@
+---
+description: "What Topolograph is: an offline, self-hosted visualizer for OSPF and IS-IS that rebuilds the whole topology from one router's link-state database."
+---
+
 # What is Topolograph?
 
 **Topolograph** is a web-based tool for visualizing and analyzing **OSPF** and

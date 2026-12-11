@@ -1,3 +1,7 @@
+---
+description: Comparaison de deux instantanés d'un réseau OSPF ou IS-IS avant et après un changement, comme une métrique ou une redistribution, pour voir précisément les écarts.
+---
+
 # Comparaison des états du réseau
 
 Chaque topologie que vous importez est un **instantané** — le réseau figé

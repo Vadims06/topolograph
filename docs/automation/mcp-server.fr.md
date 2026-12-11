@@ -1,3 +1,7 @@
+---
+description: Le serveur MCP de Topolograph expose l'API Topolograph via Model Context Protocol pour que des agents LLM interrogent topologies, événements et chemins ; lancé avec Docker.
+---
+
 # Serveur MCP
 
 Le **serveur MCP Topolograph** expose l'API Topolograph via le

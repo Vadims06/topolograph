@@ -1,3 +1,7 @@
+---
+description: Topolograph MCP 服务器通过 Model Context Protocol 开放 Topolograph API，使 LLM 智能体可查询拓扑、事件与路径，并可用 Docker 运行。
+---
+
 # MCP Server
 
 **Topolograph MCP Server** 通过 [Model Context Protocol](https://modelcontextprotocol.io/)

@@ -1,3 +1,7 @@
+---
+description: Compara dos instantáneas de una red OSPF o IS-IS antes y después de un cambio, como editar una métrica o redistribuir rutas, y ve exactamente qué difiere.
+---
+
 # Comparación de Estados de Red
 
 Cada topología que sube es una **instantánea** — la red congelada en el

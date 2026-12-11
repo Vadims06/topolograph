@@ -1,3 +1,7 @@
+---
+description: "Ways to automate Topolograph: the Python SDK and topo CLI, the MCP server for LLM agents, the natural-language AI agent and the REST API."
+---
+
 # Automation & APIs
 
 Everything you can do in the Topolograph UI, you can do programmatically. Pick

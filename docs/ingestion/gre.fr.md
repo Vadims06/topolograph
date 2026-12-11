@@ -1,3 +1,7 @@
+---
+description: "Mode GRE des Watchers OSPF et IS-IS : une adjacence FRR sur tunnel GRE transmet en direct les changements d'états de liens à Topolograph, avec filtre XDP."
+---
+
 # Session GRE
 
 En **mode GRE**, un Watcher établit une véritable adjacence OSPF/IS-IS avec

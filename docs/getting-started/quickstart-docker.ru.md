@@ -1,3 +1,7 @@
+---
+description: "Запуск self-hosted Topolograph через Docker Compose: клонирование topolograph-docker, старт веб-приложения и базы данных, опционально MCP-сервер и watcher-ы."
+---
+
 # Быстрый старт с Docker
 
 Самый быстрый способ запустить Topolograph - использовать self-hosted образ

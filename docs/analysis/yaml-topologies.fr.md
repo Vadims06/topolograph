@@ -1,3 +1,7 @@
+---
+description: Décrire un réseau en YAML avec nœuds et arêtes, exporter une LSDB importée en YAML, modifier liens et coûts par l'API REST et vérifier la réaction du réseau.
+---
+
 # Topologies basées sur YAML
 
 Topolograph construit généralement un graphe à partir d'une LSDB OSPF/IS-IS

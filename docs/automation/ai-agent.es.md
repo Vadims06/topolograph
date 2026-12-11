@@ -1,3 +1,7 @@
+---
+description: El agente de IA para OSPF e IS-IS responde en lenguaje natural sobre instantáneas y el estado en vivo de los Watchers mediante el servidor MCP, con instancia de demostración.
+---
+
 # AI Agent
 
 El **agente de IA OSPF & IS-IS** es un asistente en lenguaje natural para su

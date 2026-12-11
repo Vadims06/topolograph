@@ -1,3 +1,7 @@
+---
+description: "Visão geral das ferramentas de análise do Topolograph sobre um snapshot: visualização de caminhos, comparação de estados, topologias YAML, engenharia de tráfego e Segment Routing."
+---
+
 # Análise e visualização
 
 Uma vez que uma topologia está no Topolograph, ela se torna um modelo

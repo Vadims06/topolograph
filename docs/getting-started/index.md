@@ -1,3 +1,7 @@
+---
+description: "Entry point for new Topolograph users: product overview, Docker installation, the built-in demo topology and a first analysis from a router's LSDB text file."
+---
+
 # Getting Started
 
 New to Topolograph? Start here.

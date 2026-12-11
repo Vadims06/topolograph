@@ -1,3 +1,7 @@
+---
+description: "SDK de Python de Topolograph: instalación desde PyPI, carga y consulta de grafos, cálculo de rutas y reacción a fallos, lectura de eventos, LSDB por SSH y CLI topo."
+---
+
 # Python SDK
 
 El **SDK de Python de Topolograph** es un cliente Pythonic y orientado a

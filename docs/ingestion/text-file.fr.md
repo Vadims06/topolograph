@@ -1,3 +1,7 @@
+---
+description: "Import de la LSDB OSPF ou IS-IS en fichier texte : pourquoi un seul routeur suffit, quelles commandes de base lancer et comment un ABR expose plusieurs aires."
+---
+
 # Import de fichier texte
 
 La façon la plus simple d'importer une topologie dans Topolograph : copiez la

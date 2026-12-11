@@ -1,3 +1,7 @@
+---
+description: "Envio da LSDB OSPF ou IS-IS como arquivo de texto: por que um roteador basta, quais comandos de banco executar e como um ABR expõe várias áreas."
+---
+
 # Envio de arquivo de texto
 
 A forma mais simples de trazer uma topologia para o Topolograph: copie o

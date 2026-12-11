@@ -1,3 +1,7 @@
+---
+description: "Référence de l'API de supervision de Topolograph : chronologie des événements d'adjacence regroupés en vagues, motifs de vagues, statut du graphe et object_status."
+---
+
 # API de supervision : événements, chronologie et statut
 
 Cette page est la référence des **champs dérivés** que l'API REST de

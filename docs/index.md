@@ -1,4 +1,5 @@
 ---
+description: Build an OSPF and IS-IS topology from one router's LSDB, trace shortest and backup paths, simulate failures, plan link costs and watch changes live.
 title: Topolograph — OSPF & IS-IS topology visualization and analysis
 hide:
   - navigation

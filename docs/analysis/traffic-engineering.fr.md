@@ -1,3 +1,7 @@
+---
+description: "Attributs de Traffic Engineering lus dans OSPF et IS-IS : métrique TE, groupe administratif, bande passante du lien et SRLG, avec noms d'API, RFC et filtrage."
+---
+
 # Ingénierie de trafic (TE)
 
 Au-delà du coût IGP de base, OSPF et IS-IS peuvent transporter des
@@ -5,6 +9,9 @@ attributs d'**ingénierie de trafic** — bande passante, une métrique TE
 distincte, et des groupes/affinités administratifs. Topolograph les analyse
 et les rend disponibles pour une visualisation et un filtrage plus riches,
 aussi bien pour **OSPF** que pour **IS-IS**.
+
+!!! tip "Runbook pratique"
+    [Runbook sur le calcul de chemins](https://topolograph.com/fr/docs/rb-path) : chemins IGP, BGP/VPN, MPLS TE et CSPF, pas à pas sur le graphe de démonstration intégré.
 
 !!! info "Le TE est optionnel"
     Votre graphe se construit très bien à partir des simples LSA 1/2/5

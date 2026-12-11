@@ -1,3 +1,7 @@
+---
+description: "Analise um snapshot OSPF ou IS-IS: caminhos mínimos e ECMP, caminhos de backup, simulação de falhas de enlace e nó, planejamento de custos, mapa de calor e caminhos assimétricos."
+---
+
 # Visualizando e analisando
 
 Este é o coração do Topolograph: um grafo interativo OSPF/IS-IS que você

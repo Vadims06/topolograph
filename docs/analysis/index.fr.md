@@ -1,3 +1,7 @@
+---
+description: "Aperçu des outils d'analyse de Topolograph sur un instantané : visualisation des chemins, comparaison d'états, topologies YAML, ingénierie de trafic et Segment Routing."
+---
+
 # Analyse et visualisation
 
 Une fois une topologie dans Topolograph, elle devient un modèle interactif

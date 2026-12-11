@@ -1,3 +1,7 @@
+---
+description: OSPF 与 IS-IS Watcher 的 BGP-LS 模式（RFC 7752）：通过 GoBGP 会话接收链路状态更新，无需 GRE 隧道或 IGP 邻接，可覆盖多个区域和层级。
+---
+
 # BGP-LS 会话
 
 **BGP-LS**（BGP Link-State，[RFC 7752](https://datatracker.ietf.org/doc/html/rfc7752)）

@@ -1,4 +1,5 @@
 ---
+description: 根据单台路由器的 LSDB 构建 OSPF 和 IS-IS 拓扑，计算最短路径与备份路径，模拟故障，规划链路开销，并实时监控拓扑变化。
 title: Topolograph — OSPF 与 IS-IS 拓扑可视化与分析
 hide:
   - navigation

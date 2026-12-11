@@ -1,3 +1,7 @@
+---
+description: Liens vers les notes de version de Topolograph, OSPF Watcher, IS-IS Watcher, du SDK Python et du serveur MCP, avec la version minimale de Topolograph requise par chaque Watcher.
+---
+
 # Journal des modifications
 
 Topolograph et ses Watchers publient chacun des notes de version sur

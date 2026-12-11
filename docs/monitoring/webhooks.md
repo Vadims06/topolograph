@@ -1,3 +1,7 @@
+---
+description: Send OSPF and IS-IS Watcher events to a WebHook, with Slack Incoming Webhooks set up in four steps; works with both Logstash and Fluent Bit profiles.
+---
+
 # Webhooks & Slack
 
 For instant, human-facing notifications, the Watchers can `POST` each event to a

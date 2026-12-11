@@ -1,9 +1,16 @@
+---
+description: "Segment Routing IS-IS leído de la LSDB: localizadores SRv6, SID End.X y End.DT4/DT6/DT46 (RFC 9352), SR-MPLS (RFC 8667) y la lista de SID SRv6 de una ruta."
+---
+
 # Segment Routing (SR)
 
 Topolograph lee el Segment Routing de IS-IS a partir de una LSDB cargada:
 **SRv6** (RFC 9352) y **SR-MPLS** (RFC 8667). Muestra qué SID anuncia cada
 router y cada enlace, y construye la lista de SID SRv6 de una ruta. Requiere
 Topolograph 3.0.23 o posterior.
+
+!!! tip "Runbook práctico"
+    [Runbook de SRv6](https://topolograph.com/es/docs/rb-srv6): un cambio cada vez en un laboratorio containerlab, comprobado en Topolograph.
 
 !!! tip "Pruébelo en la demo"
     La demo que se abre en la primera visita incluye un grafo IS-IS con SRv6:

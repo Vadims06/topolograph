@@ -1,3 +1,7 @@
+---
+description: "Qué es Topolograph: visualizador autoalojado y sin conexión de OSPF e IS-IS que reconstruye toda la topología desde la base de estado de enlace de un router."
+---
+
 # ¿Qué es Topolograph?
 
 **Topolograph** es una herramienta web para visualizar y analizar topologías

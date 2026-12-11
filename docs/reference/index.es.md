@@ -1,3 +1,7 @@
+---
+description: "Páginas de consulta de Topolograph: comandos de LSDB por fabricante y matriz de TLV IS-IS, despliegue con Docker y variables de entorno, y enlaces a notas de versión."
+---
+
 # Referencia
 
 Material de consulta para el uso diario.

@@ -1,3 +1,7 @@
+---
+description: Topolograph 监控 API 参考：按波次分组的邻接事件时间线、波次模式、图状态以及各事件的 object_status。
+---
+
 # 监控 API：事件、时间线与状态
 
 本页是 Topolograph REST API 为受监控的图计算的**衍生字段**的参考文档：

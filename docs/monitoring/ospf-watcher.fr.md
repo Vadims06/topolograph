@@ -1,3 +1,7 @@
+---
+description: OSPF Watcher écoute le plan de contrôle OSPF via GRE ou BGP-LS et consigne les changements d'adjacence, de coût et de réseau vers ELK, Zabbix, WebHooks et Topolograph.
+---
+
 # OSPF Watcher
 
 **OSPF Watcher** est un outil de surveillance des changements de topologie
@@ -7,6 +11,9 @@ et enregistre chaque changement et/ou l'exporte (via Logstash ou Fluent
 Bit) vers **ELK**, **Zabbix**, les **WebHooks**, et le tableau de bord de
 surveillance de **Topolograph**. Tout est livré sous forme de conteneurs,
 donc le démarrage est rapide.
+
+!!! tip "Runbook pratique"
+    [Runbook sur OSPF Watcher](https://topolograph.com/fr/docs/rb-ospf) : un changement à la fois sur un lab containerlab, vérifié dans Topolograph.
 
 [:simple-github: vadims06/ospfwatcher](https://github.com/Vadims06/ospfwatcher){ .md-button }
 

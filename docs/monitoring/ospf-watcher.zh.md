@@ -1,3 +1,7 @@
+---
+description: OSPF Watcher 通过 GRE 或 BGP-LS 监听 OSPF 控制平面，并将邻接、开销和网络变化记录到 ELK、Zabbix、WebHooks 及 Topolograph。
+---
+
 # OSPF Watcher
 
 **OSPF Watcher** 是一款用于监控 OSPF 拓扑变化的工具。它通过
@@ -5,6 +9,9 @@
 OSPF 控制平面——记录每一次变化，并/或（通过 Logstash 或 Fluent Bit）将其导出到
 **ELK**、**Zabbix**、**WebHooks**，以及 **Topolograph** 监控仪表盘。一切都以
 容器形式提供，因此启动速度很快。
+
+!!! tip "使用说明"
+    [OSPF Watcher 使用说明](https://topolograph.com/zh/docs/rb-ospf)：在 containerlab 实验环境中每次只做一项变更，并在 Topolograph 中验证。
 
 [:simple-github: vadims06/ospfwatcher](https://github.com/Vadims06/ospfwatcher){ .md-button }
 

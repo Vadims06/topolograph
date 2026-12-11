@@ -1,3 +1,7 @@
+---
+description: 用 YAML 的节点与边描述网络，将已上传的 LSDB 导出为 YAML，通过 REST API 修改链路和开销，并检验网络的反应。
+---
+
 # 基于 YAML 的拓扑
 
 Topolograph 通常从 OSPF/IS-IS LSDB 构建图——但从 **v2.32** 开始，它也可以从

@@ -1,3 +1,7 @@
+---
+description: IS-IS Watcher слушает плоскость управления IS-IS через GRE или BGP-LS и экспортирует изменения соседств, стоимостей, сетей и TE в ELK, Zabbix, WebHooks и Topolograph.
+---
+
 # IS-IS Watcher
 
 **IS-IS Watcher** - аналог [OSPF Watcher](ospf-watcher.md) для IS-IS. Он
@@ -5,6 +9,9 @@
 или [BGP-LS](../ingestion/bgp-ls.md) - и логирует или экспортирует каждое
 изменение в **ELK**, **Zabbix**, **WebHooks** и на дашборд мониторинга
 **Topolograph**. Как и OSPF Watcher, он поставляется в виде контейнеров.
+
+!!! tip "Практикум"
+    [Практикум по IS-IS Watcher](https://topolograph.com/ru/docs/rb-isis) — по одному изменению за раз на лаборатории containerlab с проверкой в Topolograph.
 
 [:simple-github: vadims06/isiswatcher](https://github.com/Vadims06/isiswatcher){ .md-button }
 

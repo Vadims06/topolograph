@@ -1,3 +1,7 @@
+---
+description: 使用 Docker Compose 运行自托管 Topolograph：克隆 topolograph-docker，启动 Web 应用与数据库，可选添加 MCP 服务器和 Watcher。
+---
+
 # 使用 Docker 快速开始
 
 运行 Topolograph 最快的方式是使用自托管的 Docker 镜像。它打包了 Web 应用、

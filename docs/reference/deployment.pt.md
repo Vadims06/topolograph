@@ -1,3 +1,7 @@
+---
+description: "Implantação do Topolograph auto-hospedado: instalação com Docker Compose, variáveis de ambiente, credenciais padrão, serviços da stack e a opção hospedada."
+---
+
 # Implantação e configuração
 
 Esta página reúne os parâmetros de implantação de um Topolograph

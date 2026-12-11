@@ -1,3 +1,7 @@
+---
+description: "Overview of Topolograph analysis tools on an uploaded snapshot: path visualization, state comparison, YAML topologies, traffic engineering and Segment Routing."
+---
+
 # Analysis & Visualization
 
 Once a topology is in Topolograph, it becomes an interactive model you can

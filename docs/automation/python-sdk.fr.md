@@ -1,3 +1,7 @@
+---
+description: "SDK Python de Topolograph : installation depuis PyPI, import et requêtes de graphes, calcul de chemins et réaction aux pannes, événements, collecte LSDB en SSH, CLI topo."
+---
+
 # SDK Python
 
 Le **SDK Python Topolograph** est un client Python orienté objet pour l'API

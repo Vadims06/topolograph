@@ -1,3 +1,7 @@
+---
+description: "Analyze an OSPF or IS-IS snapshot: shortest and ECMP paths, backup paths, link and node failure simulation, cost planning, heatmap and asymmetric paths."
+---
+
 # Visualizing & Analyzing
 
 This is the heart of Topolograph: an interactive OSPF/IS-IS graph you can probe

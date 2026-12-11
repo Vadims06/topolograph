@@ -1,3 +1,7 @@
+---
+description: "Où obtenir de l'aide sur Topolograph : groupe Telegram, tickets et code source de chaque composant sur GitHub, instance hébergée et façon de contribuer."
+---
+
 # Communauté et support
 
 Topolograph est développé en open source. Que vous ayez besoin d'aide, que

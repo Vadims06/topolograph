@@ -1,3 +1,7 @@
+---
+description: "Premier graphe pas à pas : collecter la base OSPF ou IS-IS d'un routeur, importer le fichier texte dans Topolograph et lire la topologie obtenue."
+---
+
 # Votre première topologie
 
 Ce guide vous emmène d'une instance Topolograph fraîchement démarrée jusqu'à

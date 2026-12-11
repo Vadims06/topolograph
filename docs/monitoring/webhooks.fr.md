@@ -1,3 +1,7 @@
+---
+description: Envoyer les événements des Watchers OSPF et IS-IS vers un WebHook, avec Slack Incoming Webhooks en quatre étapes ; compatible avec les profils Logstash et Fluent Bit.
+---
+
 # Webhooks et Slack
 
 Pour des notifications instantanées et lisibles par un humain, les

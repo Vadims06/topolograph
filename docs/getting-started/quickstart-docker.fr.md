@@ -1,3 +1,7 @@
+---
+description: "Lancer Topolograph auto-hébergé avec Docker Compose : cloner topolograph-docker, démarrer l'application web et la base, avec serveur MCP et Watchers en option."
+---
+
 # Démarrage rapide avec Docker
 
 La façon la plus rapide d'exécuter Topolograph est l'image Docker

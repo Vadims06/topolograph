@@ -1,8 +1,15 @@
+---
+description: O BMP Watcher é uma estação BMP passiva que coleta sessões BGP, rotas, contexto VPN e EVPN e suas mudanças, vinculados aos grafos OSPF e IS-IS.
+---
+
 # BMP Watcher
 
 O **BMP Watcher** traz o plano de controle BGP para o Topolograph: sessões de
 peering, as rotas transportadas por elas, o contexto de VPN e cada mudança em
 ambos.
+
+!!! tip "Runbook prático"
+    [Runbook de BGP](https://topolograph.com/pt/docs/rb-bgp): melhor caminho, mudanças de rotas, VPN/EVPN e o next hop BGP sobre OSPF, passo a passo no grafo de demonstração integrado.
 
 Ele é uma estação [BMP](https://datatracker.ietf.org/doc/html/rfc7854) passiva.
 Os roteadores abrem uma sessão TCP em direção a ele e enviam a sua Adj-RIB-In.

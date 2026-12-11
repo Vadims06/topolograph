@@ -1,3 +1,7 @@
+---
+description: "Real-time monitoring with the OSPF, IS-IS and BMP Watchers: detected events, GRE and BGP-LS connection modes, deployment sizes, heartbeats and event export."
+---
+
 # Real-Time Monitoring
 
 A text-file snapshot tells you what the network looks like *now*. The **Watchers**

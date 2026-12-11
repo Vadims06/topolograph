@@ -1,4 +1,5 @@
 ---
+description: "Construit la topologie OSPF et IS-IS depuis la LSDB d'un routeur : chemins les plus courts et de secours, simulation de pannes, coûts de liens, suivi en direct."
 title: Topolograph — visualisation et analyse de topologie OSPF et IS-IS
 hide:
   - navigation

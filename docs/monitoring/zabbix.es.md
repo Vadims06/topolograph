@@ -1,3 +1,7 @@
+---
+description: "Genera alarmas en Zabbix con eventos del OSPF Watcher: vecino up/down, red up/down y cambios de coste, con elementos Zabbix listos y el perfil Logstash."
+---
+
 # Integración con Zabbix
 
 Si Zabbix es su sistema de referencia para alertas, los Watchers pueden

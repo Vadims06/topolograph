@@ -1,3 +1,7 @@
+---
+description: Compare dois snapshots de uma rede OSPF ou IS-IS antes e depois de uma mudança, como ajuste de métrica ou redistribuição, e veja exatamente o que mudou.
+---
+
 # Comparando estados da rede
 
 Cada topologia que você envia é um **snapshot** — a rede congelada no

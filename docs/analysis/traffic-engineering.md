@@ -1,9 +1,16 @@
+---
+description: "Traffic Engineering attributes parsed from OSPF and IS-IS: TE metric, admin group, link bandwidth and SRLG, with API names, RFC sources and link filtering."
+---
+
 # Traffic Engineering (TE)
 
 Beyond the basic IGP cost, OSPF and IS-IS can carry **Traffic Engineering**
 attributes — bandwidth, a separate TE metric, and administrative
 groups/affinities. Topolograph parses these and makes them available for richer
 visualization and filtering, for both **OSPF** and **IS-IS**.
+
+!!! tip "Hands-on runbook"
+    [Path calculation runbook](https://topolograph.com/docs/rb-path): IGP, BGP/VPN, MPLS TE and CSPF paths, step by step on the built-in demo graph.
 
 !!! info "TE is optional"
     Your graph builds fine from plain LSA 1/2/5 (OSPF) or the standard IS-IS

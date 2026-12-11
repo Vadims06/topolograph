@@ -1,3 +1,7 @@
+---
+description: "Onde obter ajuda com o Topolograph: grupo no Telegram, issues e código-fonte de cada componente no GitHub, instância hospedada e como contribuir."
+---
+
 # Comunidade e suporte
 
 O Topolograph é desenvolvido em código aberto. Se você precisa de ajuda,

@@ -1,3 +1,7 @@
+---
+description: "Run a self-hosted Topolograph with Docker Compose: clone topolograph-docker, start the web app and database, optionally add the MCP server and Watchers."
+---
+
 # Quick Start with Docker
 
 The fastest way to run Topolograph is the self-hosted Docker image. It bundles
