@@ -104,6 +104,10 @@ IS-IS 解析器（被 Topolograph 和 [IS-IS Watcher](../monitoring/isis-watcher
 参见[流量工程](../analysis/traffic-engineering.md)。
 Segment Routing 各行的说明见 [Segment Routing](../analysis/segment-routing.md#sr-by-vendor)。
 
+## 各厂商的 Segment Routing { #segment-routing-by-vendor }
+
+Topolograph 从各厂商 LSDB 输出（Cisco IOS XR、Nokia SR OS、FRRouting、Huawei、ZTE）中读取哪些 SR-MPLS 和 SRv6 信息，见 [Segment Routing：按厂商](../analysis/segment-routing.md#sr-by-vendor)；TLV 各行见 [IS-IS TLV 表](#is-is-tlv-support)。
+
 ## 各厂商的 TE 属性 { #te-attributes-by-vendor }
 
 各厂商解析器会把哪些内容转换为链路属性。空单元格表示该属性不会从对应输出中读取，即使路由器已通告它。[Watcher](../monitoring/isis-watcher.md) 或 BGP-LS 会话会携带路由器通告的全部属性。
@@ -161,6 +165,8 @@ Topolograph 的解析器和计算中已实现的 RFC。
 | IS-IS | RFC 8491 | Node MSD |
 | IS-IS | RFC 9352 | SRv6：能力、locator、End 和 End.X SID |
 | SRv6 | RFC 8986 | SID 行为：End、End.X、End.DT4、End.DT6、End.DT46 |
+| SRv6 | RFC 9800 | 压缩的 SID 列表：NEXT-CSID 与 REPLACE-CSID flavor |
+| SRv6 | RFC 8754 | Segment Routing 报头：Segment List、Segments Left、Last Entry、大小 |
 | MPLS TE | RFC 3209 | LSP 隧道 CSPF 放置中的 setup 与 holding 优先级 |
 | BGP | RFC 4271, RFC 4456, RFC 4364 | 最佳路径选择、路由反射和 VPN 路由 |
 | BGP | RFC 7854, RFC 8671, RFC 9069 | BMP：Adj-RIB-In / Adj-RIB-Out 与 Loc-RIB |

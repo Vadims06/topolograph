@@ -111,6 +111,10 @@ interpretadas. Métricas wide carregam atributos de TE — veja
 [Traffic Engineering](../analysis/traffic-engineering.md).
 As linhas de Segment Routing são explicadas em [Segment Routing](../analysis/segment-routing.md#sr-by-vendor).
 
+## Segment Routing por fornecedor { #segment-routing-by-vendor }
+
+O que o Topolograph lê de SR-MPLS e SRv6 na saída de LSDB de cada fornecedor (Cisco IOS XR, Nokia SR OS, FRRouting, Huawei, ZTE) está listado em [Segment Routing: por fornecedor](../analysis/segment-routing.md#sr-by-vendor); as linhas de TLV estão na [tabela de TLV do IS-IS](#is-is-tlv-support).
+
 ## Atributos de TE por fornecedor { #te-attributes-by-vendor }
 
 O que o parser de cada fornecedor converte em atributos de enlace. Uma célula em branco significa que o atributo não é lido dessa saída, mesmo que o roteador o anuncie. Uma sessão de [Watcher](../monitoring/isis-watcher.md) ou BGP-LS transporta todos os atributos que o roteador anuncia.
@@ -168,6 +172,8 @@ RFCs implementados nos parsers e nos cálculos do Topolograph.
 | IS-IS | RFC 8491 | Node MSD |
 | IS-IS | RFC 9352 | SRv6: capacidades, locators, SIDs End e End.X |
 | SRv6 | RFC 8986 | Comportamentos de SID: End, End.X, End.DT4, End.DT6, End.DT46 |
+| SRv6 | RFC 9800 | Listas de SIDs comprimidas: flavors NEXT-CSID e REPLACE-CSID |
+| SRv6 | RFC 8754 | Cabeçalho Segment Routing: Segment List, Segments Left, Last Entry, tamanho |
 | MPLS TE | RFC 3209 | Prioridades de setup e holding no posicionamento CSPF de túneis LSP |
 | BGP | RFC 4271, RFC 4456, RFC 4364 | Seleção do melhor caminho, route reflection e rotas VPN |
 | BGP | RFC 7854, RFC 8671, RFC 9069 | BMP: Adj-RIB-In / Adj-RIB-Out e Loc-RIB |

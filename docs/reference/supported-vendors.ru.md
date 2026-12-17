@@ -108,6 +108,10 @@ LSDB, а затем [загрузите её](../ingestion/text-file.md).
 [Traffic Engineering](../analysis/traffic-engineering.md).
 Строки Segment Routing описаны в разделе [Segment Routing](../analysis/segment-routing.md#sr-by-vendor).
 
+## Segment Routing по производителям { #segment-routing-by-vendor }
+
+Что Topolograph читает из SR-MPLS и SRv6 в выводе LSDB каждого производителя (Cisco IOS XR, Nokia SR OS, FRRouting, Huawei, ZTE), перечислено в разделе [Segment Routing: по производителям](../analysis/segment-routing.md#sr-by-vendor); строки TLV - в [таблице TLV IS-IS](#is-is-tlv-support).
+
 ## Атрибуты TE по производителям { #te-attributes-by-vendor }
 
 Что разбирает парсер каждого производителя. Пустая ячейка означает, что атрибут не считывается из этого вывода, даже если маршрутизатор его анонсирует. Сессия [Watcher](../monitoring/isis-watcher.md) или BGP-LS передаёт все атрибуты, которые анонсирует маршрутизатор.
@@ -165,6 +169,8 @@ RFC, реализованные в парсерах и расчётах Topologr
 | IS-IS | RFC 8491 | Node MSD |
 | IS-IS | RFC 9352 | SRv6: возможности, локаторы, SID End и End.X |
 | SRv6 | RFC 8986 | Поведения SID: End, End.X, End.DT4, End.DT6, End.DT46 |
+| SRv6 | RFC 9800 | Сжатые списки SID: флаворы NEXT-CSID и REPLACE-CSID |
+| SRv6 | RFC 8754 | Заголовок Segment Routing: Segment List, Segments Left, Last Entry, размер |
 | MPLS TE | RFC 3209 | Приоритеты setup и holding при CSPF-размещении LSP-туннелей |
 | BGP | RFC 4271, RFC 4456, RFC 4364 | Выбор лучшего пути, route reflection и VPN-маршруты |
 | BGP | RFC 7854, RFC 8671, RFC 9069 | BMP: Adj-RIB-In / Adj-RIB-Out и Loc-RIB |
