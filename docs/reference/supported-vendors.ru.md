@@ -108,6 +108,10 @@ LSDB, а затем [загрузите её](../ingestion/text-file.md).
 [Traffic Engineering](../analysis/traffic-engineering.md).
 Строки Segment Routing описаны в разделе [Segment Routing](../analysis/segment-routing.md#sr-by-vendor).
 
+## Segment Routing по производителям { #segment-routing-by-vendor }
+
+Что Topolograph читает из SR-MPLS и SRv6 в выводе LSDB каждого производителя (Cisco IOS XR, Nokia SR OS, FRRouting, Huawei, ZTE), перечислено в разделе [Segment Routing: по производителям](../analysis/segment-routing.md#sr-by-vendor); строки TLV - в [таблице TLV IS-IS](#is-is-tlv-support).
+
 ## Атрибуты TE по производителям { #te-attributes-by-vendor }
 
 Что разбирает парсер каждого производителя. Пустая ячейка означает, что атрибут не считывается из этого вывода, даже если маршрутизатор его анонсирует. Сессия [Watcher](../monitoring/isis-watcher.md) или BGP-LS передаёт все атрибуты, которые анонсирует маршрутизатор.

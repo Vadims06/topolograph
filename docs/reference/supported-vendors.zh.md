@@ -104,6 +104,10 @@ IS-IS 解析器（被 Topolograph 和 [IS-IS Watcher](../monitoring/isis-watcher
 参见[流量工程](../analysis/traffic-engineering.md)。
 Segment Routing 各行的说明见 [Segment Routing](../analysis/segment-routing.md#sr-by-vendor)。
 
+## 各厂商的 Segment Routing { #segment-routing-by-vendor }
+
+Topolograph 从各厂商 LSDB 输出（Cisco IOS XR、Nokia SR OS、FRRouting、Huawei、ZTE）中读取哪些 SR-MPLS 和 SRv6 信息，见 [Segment Routing：按厂商](../analysis/segment-routing.md#sr-by-vendor)；TLV 各行见 [IS-IS TLV 表](#is-is-tlv-support)。
+
 ## 各厂商的 TE 属性 { #te-attributes-by-vendor }
 
 各厂商解析器会把哪些内容转换为链路属性。空单元格表示该属性不会从对应输出中读取，即使路由器已通告它。[Watcher](../monitoring/isis-watcher.md) 或 BGP-LS 会话会携带路由器通告的全部属性。

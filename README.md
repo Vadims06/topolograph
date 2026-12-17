@@ -36,7 +36,7 @@ Run the commands for your vendor on one router per area or level, save the outpu
 | Ubiquiti | `show ip ospf database {router\|network\|external}` |  |  |
 | ZTE |  |  | `show isis database verbose` |
 
-For TE attributes (bandwidth, TE metric, admin groups), append `show ip ospf database opaque-area` (OSPF) or use the detail/verbose IS-IS output. Notes per vendor, TE attributes and supported RFCs: [supported vendors](https://docs.topolograph.com/reference/supported-vendors/).
+For TE attributes (bandwidth, TE metric, admin groups), append `show ip ospf database opaque-area` (OSPF) or use the detail/verbose IS-IS output. Notes per vendor, TE attributes and supported RFCs: [supported vendors](https://docs.topolograph.com/reference/supported-vendors/). What each vendor's output gives for SR-MPLS and SRv6: [Segment Routing by vendor](https://docs.topolograph.com/analysis/segment-routing/#sr-by-vendor).
 
 ## Snapshot and analysis
 

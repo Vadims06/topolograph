@@ -111,6 +111,10 @@ Se interpretan tanto las métricas **narrow** (estilo antiguo) como las
 [Traffic Engineering](../analysis/traffic-engineering.md).
 Las filas de Segment Routing se explican en [Segment Routing](../analysis/segment-routing.md#sr-by-vendor).
 
+## Segment Routing por proveedor { #segment-routing-by-vendor }
+
+Lo que Topolograph lee de SR-MPLS y SRv6 en la salida de LSDB de cada proveedor (Cisco IOS XR, Nokia SR OS, FRRouting, Huawei, ZTE) se enumera en [Segment Routing: por proveedor](../analysis/segment-routing.md#sr-by-vendor); las filas de TLV están en la [tabla de TLV de IS-IS](#is-is-tlv-support).
+
 ## Atributos de TE por proveedor { #te-attributes-by-vendor }
 
 Qué convierte en atributos de enlace el parser de cada proveedor. Una celda vacía significa que el atributo no se lee de esa salida, aunque el router lo anuncie. Una sesión de [Watcher](../monitoring/isis-watcher.md) o BGP-LS transporta todos los atributos que anuncia el router.

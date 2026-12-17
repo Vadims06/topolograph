@@ -111,6 +111,10 @@ interpretadas. Métricas wide carregam atributos de TE — veja
 [Traffic Engineering](../analysis/traffic-engineering.md).
 As linhas de Segment Routing são explicadas em [Segment Routing](../analysis/segment-routing.md#sr-by-vendor).
 
+## Segment Routing por fornecedor { #segment-routing-by-vendor }
+
+O que o Topolograph lê de SR-MPLS e SRv6 na saída de LSDB de cada fornecedor (Cisco IOS XR, Nokia SR OS, FRRouting, Huawei, ZTE) está listado em [Segment Routing: por fornecedor](../analysis/segment-routing.md#sr-by-vendor); as linhas de TLV estão na [tabela de TLV do IS-IS](#is-is-tlv-support).
+
 ## Atributos de TE por fornecedor { #te-attributes-by-vendor }
 
 O que o parser de cada fornecedor converte em atributos de enlace. Uma célula em branco significa que o atributo não é lido dessa saída, mesmo que o roteador o anuncie. Uma sessão de [Watcher](../monitoring/isis-watcher.md) ou BGP-LS transporta todos os atributos que o roteador anuncia.

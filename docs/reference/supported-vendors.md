@@ -112,6 +112,10 @@ Both **narrow** (old-style) and **wide** (new-style) metrics are parsed. Wide
 metrics carry TE attributes — see [Traffic Engineering](../analysis/traffic-engineering.md).
 Segment Routing rows are explained in [Segment Routing](../analysis/segment-routing.md#sr-by-vendor).
 
+## Segment Routing by vendor { #segment-routing-by-vendor }
+
+What Topolograph reads of SR-MPLS and SRv6 in the LSDB output of each vendor (Cisco IOS XR, Nokia SR OS, FRRouting, Huawei, ZTE) is listed in [Segment Routing: by vendor](../analysis/segment-routing.md#sr-by-vendor); the TLV rows are in the [IS-IS TLV table](#is-is-tlv-support).
+
 ## TE attributes by vendor { #te-attributes-by-vendor }
 
 What each vendor's parser turns into link attributes. A blank cell means the attribute is not read from that output, even when the router advertises it. A [Watcher](../monitoring/isis-watcher.md) or BGP-LS session carries every attribute the router advertises.
