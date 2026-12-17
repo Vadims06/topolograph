@@ -169,6 +169,8 @@ RFC implémentés dans les analyseurs et les calculs de Topolograph.
 | IS-IS | RFC 8491 | Node MSD |
 | IS-IS | RFC 9352 | SRv6 : capacités, locators, SID End et End.X |
 | SRv6 | RFC 8986 | Comportements de SID : End, End.X, End.DT4, End.DT6, End.DT46 |
+| SRv6 | RFC 9800 | Listes de SID compressées : flavors NEXT-CSID et REPLACE-CSID |
+| SRv6 | RFC 8754 | En-tête Segment Routing : Segment List, Segments Left, Last Entry, taille |
 | MPLS TE | RFC 3209 | Priorités setup et holding dans le placement CSPF des tunnels LSP |
 | BGP | RFC 4271, RFC 4456, RFC 4364 | Sélection du meilleur chemin, route reflection et routes VPN |
 | BGP | RFC 7854, RFC 8671, RFC 9069 | BMP : Adj-RIB-In / Adj-RIB-Out et Loc-RIB |

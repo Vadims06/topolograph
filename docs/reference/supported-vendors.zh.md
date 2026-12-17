@@ -161,6 +161,8 @@ Topolograph 的解析器和计算中已实现的 RFC。
 | IS-IS | RFC 8491 | Node MSD |
 | IS-IS | RFC 9352 | SRv6：能力、locator、End 和 End.X SID |
 | SRv6 | RFC 8986 | SID 行为：End、End.X、End.DT4、End.DT6、End.DT46 |
+| SRv6 | RFC 9800 | 压缩的 SID 列表：NEXT-CSID 与 REPLACE-CSID flavor |
+| SRv6 | RFC 8754 | Segment Routing 报头：Segment List、Segments Left、Last Entry、大小 |
 | MPLS TE | RFC 3209 | LSP 隧道 CSPF 放置中的 setup 与 holding 优先级 |
 | BGP | RFC 4271, RFC 4456, RFC 4364 | 最佳路径选择、路由反射和 VPN 路由 |
 | BGP | RFC 7854, RFC 8671, RFC 9069 | BMP：Adj-RIB-In / Adj-RIB-Out 与 Loc-RIB |
