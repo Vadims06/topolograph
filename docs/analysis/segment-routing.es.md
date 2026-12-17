@@ -180,6 +180,8 @@ en lugar de escribirla:
 La lista compuesta pasa al campo, y **Calcular ruta** la recorre como se
 describe más abajo.
 
+![Compositor de listas de SID: tres secuencias CSID desde r2](../static/ui/sr-composer.png)
+
 ### Listas de SID comprimidas (NEXT-CSID y REPLACE-CSID) { #compressed-sid-lists }
 
 Dos flavors de [RFC 9800](https://www.rfc-editor.org/rfc/rfc9800) empaquetan varios
@@ -300,6 +302,10 @@ Requiere Topolograph 3.2.2 o posterior.
 - Una lista más larga de lo que cabe en la tarjeta termina con **↓ N más**, que
   abre la tabla con el resto.
 
+![Tarjeta del router: localizadores SRv6 y End SID](../static/ui/sr-router-card.png)
+
+![Tarjeta del enlace: End.X SID de ambas direcciones](../static/ui/sr-link-card.png)
+
 ## Eventos SR { #sr-events }
 
 Requiere Topolograph 3.2.2 o posterior. Los eventos de Segment Routing que
@@ -332,3 +338,5 @@ sentido. Un grupo se ofrece cuando hay un router o un enlace en él:
 **Sin formato común entre los dos lados** marca los enlaces cuyos dos sentidos no
 se pueden escribir en un mismo formato. La leyenda nombra el grupo de cada router
 y enlace, y la sugerencia de un router lista los formatos y flavors de sus SID End.
+
+![Resaltado: routers y enlaces por compresión SRv6](../static/ui/sr-highlight.png)

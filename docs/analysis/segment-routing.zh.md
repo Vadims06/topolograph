@@ -151,6 +151,8 @@ locator 的路由器都通告它的拓扑开始（演示中为 MT 2）。在 **S
 
 编排好的列表进入输入框，**构建路径** 按下文所述遍历它。
 
+![SID 列表编排器：从 r2 出发的三个 CSID 序列](../static/ui/sr-composer.png)
+
 ### 压缩的 SID 列表（NEXT-CSID 与 REPLACE-CSID） { #compressed-sid-lists }
 
 [RFC 9800](https://www.rfc-editor.org/rfc/rfc9800) 的两种 flavor 把同一 locator 块的
@@ -257,6 +259,10 @@ MCP 的最短路径工具通过 `sid_list` 接收同样的列表。
   LAN 邻居，以及非 0 的拓扑。
 - 比卡片能容纳的更长的列表以 **↓ 还有 N 项** 结尾，点击后打开包含其余内容的表格。
 
+![路由器卡片：SRv6 定位符和 End SID](../static/ui/sr-router-card.png)
+
+![链路卡片：两个方向的 End.X SID](../static/ui/sr-link-card.png)
+
 ## SR 事件 { #sr-events }
 
 需要 Topolograph 3.2.2 或更高版本。IS-IS watcher 上报的 Segment Routing 事件构成
@@ -284,3 +290,5 @@ SR 事件卡片列出 **时间**，locator 事件的 **路由器** 和 **Locator
 
 **两侧没有共同格式** 标出两个方向无法用同一种格式书写的链路。图例给出每台路由器和
 每条链路所在的组，路由器的提示框列出其 End SID 的格式和 flavor。
+
+![高亮：按 SRv6 压缩着色的路由器和链路](../static/ui/sr-highlight.png)
