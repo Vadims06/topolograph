@@ -181,6 +181,8 @@ routeurs et de liens au lieu de la saisir :
 La liste composée va dans le champ, et **Construire le chemin** la parcourt comme
 décrit plus bas.
 
+![Compositeur de listes de SID : trois séquences CSID depuis r2](../static/ui/sr-composer.png)
+
 ### Listes de SID compressées (NEXT-CSID et REPLACE-CSID) { #compressed-sid-lists }
 
 Deux flavors de la [RFC 9800](https://www.rfc-editor.org/rfc/rfc9800) empaquettent
@@ -301,6 +303,10 @@ Nécessite Topolograph 3.2.2 ou plus récent.
 - Une liste plus longue que ce que la carte peut contenir se termine par **↓ N de
   plus**, qui ouvre le tableau avec le reste.
 
+![Carte du routeur : localisateurs SRv6 et End SID](../static/ui/sr-router-card.png)
+
+![Carte du lien : End.X SID des deux sens](../static/ui/sr-link-card.png)
+
 ## Événements SR { #sr-events }
 
 Nécessite Topolograph 3.2.2 ou plus récent. Les événements de Segment Routing
@@ -335,3 +341,5 @@ sens. Un groupe est proposé lorsqu'un routeur ou un lien en fait partie :
 peuvent pas s'écrire dans un même format. La légende nomme le groupe de chaque
 routeur et de chaque lien, et l'info-bulle d'un routeur liste les formats et les
 flavors de ses SID End.
+
+![Surlignage : routeurs et liens par compression SRv6](../static/ui/sr-highlight.png)

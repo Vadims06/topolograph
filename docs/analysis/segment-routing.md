@@ -175,6 +175,8 @@ instead of typing it:
 The composed list goes into the field, and **Build path** walks it as described
 below.
 
+![SID list composer: three CSID sequences from r2](../static/ui/sr-composer.png)
+
 ### Compressed SID lists (NEXT-CSID and REPLACE-CSID) { #compressed-sid-lists }
 
 Two flavors of [RFC 9800](https://www.rfc-editor.org/rfc/rfc9800) pack several
@@ -293,6 +295,10 @@ Requires Topolograph 3.2.2 or later.
 - A list longer than the card holds ends with **↓ N more**, which opens the table
   with the rest.
 
+![Router card: SRv6 locators and End SIDs](../static/ui/sr-router-card.png)
+
+![Link card: End.X SIDs of both directions](../static/ui/sr-link-card.png)
+
 ## SR events { #sr-events }
 
 Requires Topolograph 3.2.2 or later. Events reported by an IS-IS watcher about
@@ -324,3 +330,5 @@ each direction. A group is offered when a router or link is in it:
 **No format shared by the two sides** marks links whose two directions cannot
 be written in one format. The legend names the group of each router and link,
 and a router tooltip lists its End SID formats and flavors.
+
+![Highlight: routers and links by SRv6 compression](../static/ui/sr-highlight.png)
