@@ -74,9 +74,8 @@ Make sure you are still in the **Failure** mode. Right-click a link and choose *
 
 ## Network Heatmap { #network-heatmap }
 
-The **Network Heatmap** (under **Analysis**) reveals structural properties of the
-topology at a glance — which links and nodes carry the most paths, where your
-single points of failure are, and which networks have **no backup path**.
+The **Network Heatmap** (under **Analysis**) shows, per router, which networks
+have **no backup path**.
 
 ![Network heatmap with networks](../static/ui/network-heatmap.png)
 
@@ -95,7 +94,7 @@ firewalls, QoS and troubleshooting. Topolograph's **Analysis → Asymmetric path
 
 ## ECMP backup paths
 
-If several links are bundled into an ECMP set and the main link of the set goes down, the backup path is expected to go through the second link of the same set. **Analysis → Backup in ECMP** lists the router pairs where this holds.
+If several links are bundled into an ECMP set and the main link of the set goes down, the backup path is expected to go through the second link of the same set. **Analysis → Backup in ECMP** lists the router pairs where this does **not** hold.
 
 ![Backup in ECMP report](../static/ui/backup-in-ecmp.png)
 

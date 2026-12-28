@@ -86,8 +86,7 @@ Desde aquí puede de inmediato:
 
 - Revelar la **ruta de respaldo** que la red usaría si la primaria fallara.
 - **Apagar un enlace o nodo** y observar cómo se redirige el tráfico.
-- Abrir el **Mapa de calor de red** para encontrar sus enlaces más cargados y
-  menos protegidos.
+- Abrir el **Mapa de calor de red** para encontrar las redes sin respaldo.
 
 Todo esto se cubre en [Análisis y visualización](../analysis/index.md).
 

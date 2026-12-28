@@ -36,6 +36,7 @@ identifiants ni mots de passe.
 <span>Huawei</span> <span>FRRouting</span> <span>Arista</span> <span>MikroTik</span>
 <span>Palo Alto</span> <span>Fortinet</span> <span>Extreme</span> <span>Bird</span>
 <span>Ruckus</span> <span>Allied Telesis</span> <span>Ericsson</span> <span>Ubiquiti</span>
+<span>IP Infusion OcNOS</span> <span>ZTE</span> <span>Quagga</span>
 </div>
 
 ---
@@ -84,8 +85,9 @@ identifiants ni mots de passe.
 
     ---
 
-    Utilisez la carte de chaleur du réseau et les analyses pour repérer les liens les
-    plus chargés, les points de défaillance uniques et les réseaux sans secours.
+    La carte de chaleur du réseau montre, par routeur, les réseaux sans secours.
+    D'autres rapports listent les liens les plus chargés et les points de
+    défaillance uniques.
 
     [:octicons-arrow-right-24: Carte de chaleur du réseau](analysis/visualizing.md#network-heatmap)
 
@@ -100,7 +102,7 @@ identifiants ni mots de passe.
 
 </div>
 
-## Trois façons d'importer votre topologie
+## Quatre façons d'importer votre topologie
 
 <div class="grid cards" markdown>
 
@@ -118,6 +120,13 @@ identifiants ni mots de passe.
 
     [:octicons-arrow-right-24: Session GRE](ingestion/gre.md)
 
+-   __:material-ethernet: Session Pure L2__
+
+    Un Watcher rejoint le segment L2 d'un routeur avec une seconde adresse MAC sur
+    une interface de l'hôte. Aucun tunnel.
+
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+
 -   __:material-transit-connection-variant: Session BGP-LS__
 
     Transportez l'état de liens OSPF ou IS-IS nativement via BGP-LS — sans tunnel GRE —
@@ -132,8 +141,8 @@ identifiants ni mots de passe.
 | Composant | Description | Docs |
 | --- | --- | --- |
 | **Topolograph** | L'application web : visualiser, analyser, simuler, comparer | [Analyse et visualisation](analysis/index.md) |
-| **OSPF Watcher** | Surveillance en direct des changements OSPF (GRE ou BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
-| **IS-IS Watcher** | Surveillance en direct des changements IS-IS (GRE ou BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
+| **OSPF Watcher** | Surveillance en direct des changements OSPF (GRE, Pure L2 ou BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
+| **IS-IS Watcher** | Surveillance en direct des changements IS-IS (GRE, Pure L2 ou BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
 | **BMP Watcher** | Sessions BGP, routes et contexte VPN en direct (BMP) | [BMP Watcher](monitoring/bmp-watcher.md) |
 | **Python SDK** | Client API orienté objet + collecteur SSH + CLI `topo` | [Python SDK](automation/python-sdk.md) |
 | **MCP Server** | Wrapper Model Context Protocol pour agents LLM | [MCP Server](automation/mcp-server.md) |

@@ -5,8 +5,8 @@ description: "Ejecuta Topolograph autoalojado con Docker Compose: clona topologr
 # Inicio Rápido con Docker
 
 La forma más rápida de ejecutar Topolograph es la imagen Docker autoalojada.
-Incluye la aplicación web, su base de datos y (opcionalmente) el servidor
-MCP y los Watchers.
+Incluye la aplicación web, su base de datos y el
+servidor MCP.
 
 !!! tip "Requisitos previos"
     Instale **Docker** y **Docker Compose**. En Windows/macOS, Docker Desktop
@@ -17,6 +17,7 @@ MCP y los Watchers.
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
 ```
@@ -54,8 +55,9 @@ variables más útiles:
 | `DNS_LOOKUP_DEADLINE_SEC` | Segundos máximos que una carga espera los nombres DNS (por defecto `5`). Los nodos no resueltos a tiempo conservan su IP como etiqueta. |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Credenciales para las solicitudes a la API REST. |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Lista de permitidos de rangos de IP de origen autorizados a llamar a la API. |
-| `TOPOLOGRAPH_API_TOKEN` | Token para autenticar solicitudes a la API REST en lugar de un par usuario/contraseña. |
 | `MCP_PORT` | Puerto del [servidor MCP](../automation/mcp-server.md) incluido (por defecto `8000`). |
+
+Para usar un token en lugar de una contraseña, se crea en **API → Token**.
 
 Después de cambiar un puerto u otro valor, vuelva a aplicarlo:
 
@@ -85,14 +87,12 @@ Verifique que funcionó:
 
 ## Qué incluye
 
-El `docker-compose.yml` de `topolograph-docker` puede ejecutar más que solo
+El `docker-compose.yml` de `topolograph-docker` ejecuta más que solo
 la aplicación web:
 
 - **Topolograph** aplicación web + base de datos.
 - **Servidor MCP** en `http://localhost:8000/mcp` para
   [acceso de LLM/agentes](../automation/mcp-server.md).
-- **OSPF/IS-IS Watchers** opcionales y una pila **ELK** para
-  [monitoreo en tiempo real](../monitoring/index.md).
 
 !!! note "Opción alojada"
     ¿No quiere autoalojar? Hay una instancia alojada disponible en

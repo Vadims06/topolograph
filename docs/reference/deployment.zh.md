@@ -12,13 +12,14 @@ description: 自托管 Topolograph 的部署：使用 Docker Compose 安装、�
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
+# or: sudo ./install.sh   (can also bring up the Watchers)
+```
 
 !!! info "不含第三方统计"
     Docker 镜像不会加载 topolograph.com 使用的 Google Analytics 和 Yandex Metrika 计数器。
-# or: sudo ./install.sh   (can also bring up the Watchers)
-```
 
 打开 `http://localhost:8080/`。
 
@@ -34,7 +35,8 @@ docker-compose up -d
 | `DNS_LOOKUP_DEADLINE_SEC` | 上传时等待 DNS 名称的最长秒数（默认 `5`）。未及时解析的节点仍以 IP 作为标签。 |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`、`TOPOLOGRAPH_WEB_API_PASSWORD` | REST API 凭据。 |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | 允许调用 API 的源 IP 范围白名单。 |
-| `TOPOLOGRAPH_API_TOKEN` | 用于对 REST API 请求进行身份验证的令牌，可替代用户名/密码。 |
+
+如需使用令牌代替密码，请在 **API → Token** 中创建。
 
 更改任何值之后，使用 `docker-compose up -d` 重新应用。
 
@@ -68,12 +70,10 @@ print(requests.post('http://localhost:8080/create-default-credentials').json())
 
 ## 技术栈包含哪些内容
 
-`topolograph-docker` 的 compose 可以任意组合运行以下内容：
+`topolograph-docker` 的 compose 运行以下内容：
 
 - **Topolograph** Web 应用 + 数据库
 - **MCP server**（`MCP_PORT` 上的 `/mcp`）
-- **OSPF / IS-IS Watcher**
-- 用于事件搜索的 **ELK** 技术栈
 
 ## 托管替代方案
 

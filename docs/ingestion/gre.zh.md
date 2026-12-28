@@ -91,6 +91,8 @@ show isis neighbor         # IS-IS
 GRE 模式每个接入点都需要一条隧道和一个 IGP 邻接关系。如果您的路由器能够通过
 **BGP-LS** 导出拓扑，该模式可以完全避免隧道，并且更容易跨区域/级别扩展。
 
+如果 Watcher 主机有接口位于路由器的 L2 网段内，Pure L2 (macvlan) 模式同样无需隧道。
+
 [:octicons-arrow-right-24: 与 BGP-LS 对比](bgp-ls.md)
 
 ---

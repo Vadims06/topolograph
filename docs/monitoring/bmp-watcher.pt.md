@@ -80,37 +80,19 @@ se conectam em TCP 11019; ele nunca se conecta a um roteador. Ele separa a carga
 da tabela das mudanças que vêm depois. O README dele cobre a configuração BMP do lado do
 roteador para FRR, IOS-XR, Junos e SR OS.
 
-Você precisa de uma conta no Topolograph: cadastre-se em topolograph.com ou, em uma
-instância self-hosted, entre com o usuário definido no `.env` dela (`TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `TOPOLOGRAPH_WEB_API_PASSWORD`).
-Crie um token de API: **API → Token → Create Token**. O workspace é resolvido a partir
-do token no servidor e nunca vem do payload.
+Você precisa de uma conta no Topolograph. O token do watcher vem com um watcher
+adicionado na página Monitoring.
 
-### Executar com Docker Compose
+### Adicionar o watcher
 
-O arquivo compose do repositório bmpwatcher executa juntos o coletor e o remetente de eventos Fluent Bit:
+Em topolograph.com:
 
-```bash
-git clone https://github.com/Vadims06/bmpwatcher.git && cd bmpwatcher
-cp .env.example .env
-docker compose --profile collector up -d
-```
+1. Entre, abra **Monitoring** e pressione **+ Add watcher**.
+2. Escolha **BMP Watcher** e o modo: **Topology + events** ou **Topology only**.
+3. Execute o comando que a página mostra.
+4. Aponte o BMP dos seus roteadores para `<host-ip>:11019`.
 
-Defina no `.env`:
-
-- `TOPOLOGRAPH_HOST`: o endereço IP do host Docker, não `localhost`, porque o Topolograph e o BMP Watcher rodam em suas próprias redes de contêineres; `topolograph.com` para a instância pública.
-- `TOPOLOGRAPH_PORT`: `8080` por padrão, `443` para topolograph.com.
-- `WEBHOOK_TLS_ON`: `off` para um Topolograph self-hosted, `on` para topolograph.com.
-- `TOPOLOGRAPH_API_TOKEN`: o token `sk-...`.
-- `SOURCE_ID`: o nome deste coletor no Topolograph, por exemplo `dc1-rr`. Mantenha-o estável: um contêiner recriado com o mesmo nome mantém seus dados juntos.
-- `BMPWATCHER_LOG_DIR`: onde o coletor grava seus arquivos, `/var/log/bmpwatcher` por padrão.
-
-Pare-o com o mesmo perfil: `docker compose --profile collector down`. Habilite o Docker na inicialização (`systemctl enable docker`): os contêineres voltam após uma falha e um reboot.
-
-O primeiro snapshot sai quando cada roteador terminou de enviar sua tabela: cerca de 30 segundos depois que suas rotas param de chegar, no máximo 5 minutos após a primeira. Verifique se foi enviado:
-
-```bash
-docker logs bmpwatcher 2>&1 | grep 'topology posted'
-```
+O primeiro snapshot sai quando cada roteador terminou de enviar sua tabela: cerca de 30 segundos depois que suas rotas param de chegar, no máximo 5 minutos após a primeira. O watcher então imprime `topology posted`.
 
 ### EVPN: primeiras mensagens
 

@@ -1,10 +1,10 @@
 ---
-description: "The three ways to feed an OSPF or IS-IS link-state database into Topolograph: a text file, a live GRE adjacency, or a BGP-LS session, with a comparison."
+description: "The four ways to feed an OSPF or IS-IS link-state database into Topolograph: a text file, a live GRE or Pure L2 adjacency, or a BGP-LS session, with a comparison."
 ---
 
 # Getting Topology In
 
-Everything Topolograph does starts with your link-state database. There are three
+Everything Topolograph does starts with your link-state database. There are four
 ways to get it in — pick the one that matches how hands-on you want to be.
 
 ```mermaid
@@ -14,9 +14,11 @@ flowchart LR
     end
     R -->|copy/paste<br/>show ... database| F[Text file]
     R -->|OSPF/IS-IS adjacency<br/>over GRE| W1[Watcher]
+    R -->|OSPF/IS-IS adjacency<br/>in the L2 segment| W3[Watcher]
     R -->|BGP-LS update| GB[GoBGP + forwarder] --> W2[Watcher]
     F --> T[Topolograph]
     W1 --> T
+    W3 --> T
     W2 --> T
 ```
 
@@ -46,6 +48,14 @@ flowchart LR
 
     [:octicons-arrow-right-24: GRE session](gre.md)
 
+-   :material-ethernet:{ .lg .middle } __Pure L2 (macvlan) session__
+
+    ---
+
+    A Watcher joins an existing host interface with a second MAC address and forms
+    an OSPF/IS-IS adjacency on that segment. **No tunnel.** It is set up from the
+    Monitoring page on topolograph.com.
+
 -   :material-transit-connection-variant:{ .lg .middle } __BGP-LS session__
 
     ---
@@ -61,17 +71,17 @@ flowchart LR
 
 ## At a glance
 
-| | Text file | GRE session | BGP-LS session |
-| --- | --- | --- | --- |
-| Live updates | ❌ snapshot only | ✅ | ✅ |
-| Deploy a Watcher | ❌ | ✅ | ✅ |
-| Tunnel required | — | ✅ GRE | ❌ |
-| Router config | none | GRE tunnel + OSPF/IS-IS | BGP-LS export |
-| Carries TE attributes | ✅ (opaque LSA) | ✅ | ✅ |
-| Good for monitoring/alerting | ❌ | ✅ | ✅ |
+| | Text file | GRE session | Pure L2 session | BGP-LS session |
+| --- | --- | --- | --- | --- |
+| Live updates | ❌ snapshot only | ✅ | ✅ | ✅ |
+| Deploy a Watcher | ❌ | ✅ | ✅ | ✅ |
+| Tunnel required | — | ✅ GRE | ❌ | ❌ |
+| Router config | none | GRE tunnel + OSPF/IS-IS | point-to-point OSPF/IS-IS on the interface | BGP-LS export |
+| Carries TE attributes | ✅ (opaque LSA) | ✅ | ✅ | ✅ |
+| Good for monitoring/alerting | ❌ | ✅ | ✅ | ✅ |
 
 !!! tip "Programmatic upload"
-    All three methods put a topology snapshot into the same place. You can also
+    All methods put a topology snapshot into the same place. You can also
     push LSDB text through the [REST API and Python SDK](../automation/python-sdk.md) —
     including collecting it from devices over SSH automatically.
 

@@ -22,10 +22,9 @@ motivo de fallo, ancho de banda y prioridades; seleccionar un nodo muestra
 los túneles que son de ingreso, tránsito o egreso en él, y las rutas
 colocadas se dibujan en el lienzo.
 
-!!! info "Por ahora, solo diagramas YAML"
-    `lsps:` está disponible en diagramas basados en YAML. El soporte para
-    túneles reportados en vivo por un watcher está planificado para una
-    versión posterior.
+!!! info "De dónde vienen los túneles"
+    Los túneles se declaran en un diagrama YAML o se añaden con la API o el SDK
+    a cualquier grafo propio.
 
 ## Un túnel en YAML
 
@@ -142,21 +141,22 @@ declarada:
 
 ```json
 {
+  "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": "10.10.10.1",
-  "dst": "10.10.10.3",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20,
-      "path": ["10.10.10.1", "10.10.10.2", "10.10.10.3"]
+      "cost": 20
     },
     "secondary": {
       "placed": false,
-      "reason": "insufficient bandwidth",
-      "cost": null,
-      "path": []
+      "reason": "...",
+      "reason_code": "constraints_unsatisfiable",
+      "binding_constraints": ["bandwidth"],
+      "cost": null
     }
   }
 }
@@ -209,8 +209,8 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'path': [...], 'cost': 42, 'reason': ''}
-# or, if nothing fits: {'path': [], 'cost': None, 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 42, 'paths': [...], 'reason': '', ...}
+# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
 ```
 
 La respuesta tiene en cuenta el ancho de banda que **ya retienen los
@@ -222,12 +222,10 @@ prioridad de establecimiento, así que un enlace puede estar lleno en una
 prioridad y aun así tener espacio en una más fuerte.
 
 Las restricciones de afinidad (`admin_exclude_any`, `admin_include_any`,
-`admin_include_all`) coinciden con los **nombres** de afinidad en el
-enlace. Las topologías obtenidas de una red en vivo anuncian el grupo
-administrativo como una máscara de bits, así que un `include-any`/
-`include-all` basado en nombres en esos grafos no coincide con nada y la
-respuesta es "no path" — use `exclude-any` o una topología YAML con
-afinidades nombradas en ese caso.
+`admin_include_all`) coinciden con los **nombres** de afinidad en un diagrama
+YAML. En un grafo construido a partir de una LSDB se indica el número de bit
+(0-31) de la máscara del grupo administrativo; el bit 0 es el menos
+significativo.
 
 ## Ruta extremo a extremo mediante túneles (`with_lsps`)
 
@@ -248,7 +246,7 @@ enlaces fallen — conectividad, y qué enlaces ganan o pierden tráfico:
 
 ```python
 graph.paths.edge_failure_reaction([("10.10.10.1", "10.10.10.2")])
-# {'isGraphStillConnected': True, 'affectedLinks': {...}, 'disjointedNodes': []}
+# {'result': {'connected': True, 'subgraphs': [], 'links': [...], ...}, 'pagination': {...}}
 ```
 
 Para una vista por túnel de la misma pregunta, combínelo con

@@ -56,12 +56,12 @@ description: OSPF Watcher слушает плоскость управления
 
 ## Быстрая лаборатория (containerlab) { #quick-lab-containerlab }
 
-Готовая лаборатория в `containerlab/frr01` позволяет наблюдать изменения
+Готовая лаборатория в `containerlab/ospf01` позволяет наблюдать изменения
 OSPF без реального оборудования:
 
 ```bash
-./containerlab/frr01/prepare.sh
-sudo clab deploy --topo ./containerlab/frr01/frr01.clab.yml
+sudo ./containerlab/ospf01/prepare.sh
+sudo clab deploy --topo ./containerlab/ospf01/ospf01.clab.yml
 ```
 
 ![Логи лаборатории containerlab OSPF Watcher](../assets/ospfwatcher_containerlab.png)

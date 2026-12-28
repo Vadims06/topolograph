@@ -99,6 +99,9 @@ GRE mode needs a tunnel and an IGP adjacency per attachment point. If your
 routers can export topology over **BGP-LS**, that mode avoids tunnels entirely
 and scales more easily across areas/levels.
 
+If the Watcher host has an interface in the router's L2 segment, Pure L2
+(macvlan) mode needs no tunnel either.
+
 [:octicons-arrow-right-24: Compare with BGP-LS](bgp-ls.md)
 
 ---

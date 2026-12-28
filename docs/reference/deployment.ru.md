@@ -13,13 +13,14 @@ description: "Развёртывание self-hosted Topolograph: установ
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
+# or: sudo ./install.sh   (can also bring up the Watchers)
+```
 
 !!! info "Без сторонней аналитики"
     Docker-образ не загружает счётчики Google Analytics и Yandex Metrika, которые использует topolograph.com.
-# or: sudo ./install.sh   (can also bring up the Watchers)
-```
 
 Откройте `http://localhost:8080/`.
 
@@ -35,7 +36,8 @@ docker-compose up -d
 | `DNS_LOOKUP_DEADLINE_SEC` | Максимальное время в секундах, которое загрузка ждёт ответа DNS (по умолчанию `5`). Узлы, не разрешённые вовремя, остаются подписаны IP-адресом. |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Учётные данные REST API. |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Список разрешённых диапазонов исходных IP для вызовов API. |
-| `TOPOLOGRAPH_API_TOKEN` | Токен для аутентификации запросов к REST API вместо пары логин/пароль. |
+
+Токен, который используется вместо пароля, создаётся в меню **API → Токен**.
 
 После изменения любого значения примените его заново командой
 `docker-compose up -d`.
@@ -71,12 +73,10 @@ login**, затем проверьте вкладку **API → Authorised sourc
 
 ## Что входит в стек
 
-Compose-файл `topolograph-docker` может запускать, в любой комбинации:
+Compose-файл `topolograph-docker` запускает:
 
 - **Topolograph** - веб-приложение + база данных
 - **MCP-сервер** (`/mcp` на `MCP_PORT`)
-- **OSPF / IS-IS Watcher-ы**
-- Стек **ELK** для поиска по событиям
 
 ## Облачная альтернатива
 

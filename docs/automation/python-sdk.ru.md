@@ -17,6 +17,10 @@ description: "Python SDK Topolograph: установка из PyPI, загруз
 pip install topolograph-sdk
 ```
 
+!!! info "Версии"
+    Примеры приведены для SDK 1.1 и topolograph.com. Образ 2.73 для своего сервера
+    отвечает на часть этих вызовов в более старом формате.
+
 ## Подключение
 
 ```python
@@ -76,10 +80,13 @@ router2:
   protocol: ospf
 ```
 
-Обязательные поля для каждого хоста: `hostname`, `username`, `password`,
-`vendor` (`cisco`, `juniper`, `frr`, `arista`, `nokia`, `huawei`) и
-`protocol` (`ospf` / `isis`). `port` необязателен (по умолчанию 22).
-Стартовый файл `inventory.yaml.example` поставляется вместе с проектом.
+Для каждого хоста обязательны `hostname`, `username`, `password`, `vendor` и
+`protocol` (`ospf` / `isis`). `port` необязателен (по умолчанию 22). Для OSPF
+`vendor` - любой производитель с отметкой о SSH-драйвере SDK на странице
+[Поддерживаемые производители](../reference/supported-vendors.md), строчными
+буквами (`cisco_nxos`, `allied_telesis`, `paloalto`). Для IS-IS: `cisco`,
+`juniper`, `frr`, `nokia`, `huawei`. Стартовый файл `inventory.yaml.example`
+поставляется вместе с проектом.
 
 ## Работа с графами
 
@@ -101,25 +108,27 @@ graph.networks.find_by_network("10.10.10.0/24")
 # Shortest path between nodes
 path = graph.paths.shortest("1.1.1.1", "2.2.2.2")
 print(path.cost)
-for hops in path.paths:
-    print(" -> ".join(hops))
+for p in path.paths:
+    print(" -> ".join(n["display_name"] for n in p["nodes"]))
 
 # Between IPs/networks
 graph.paths.shortest_network("192.168.1.1", "192.168.2.1")
 
-# Backup path (remove an edge and recompute)
-graph.paths.shortest("1.1.1.1", "2.2.2.2",
-                     removed_edges=[("1.1.1.1", "3.3.3.3")])
+# Backup path: fail a link and recompute
+link = graph.edges_list(src_node="1.1.1.1", dst_node="3.3.3.3")["items"][0]
+answer = graph.paths.what_if(failed_edges=[link["edge_key"]],
+                             src_node="1.1.1.1", dst_node="2.2.2.2")
+for p in answer["result"]["paths_after"]:
+    print(" -> ".join(n["display_name"] for n in p["nodes"]))
 ```
 
 ## Чтение событий
 
 ```python
-net = graph.events.get_network_events(last_minutes=60)
-for e in net['network_up_down_events']:
+for e in graph.events.networks(last_minutes=60)['items']:
     print(e.event_object, e.event_status)
 
-adj = graph.events.get_adjacency_events(
+adj = graph.events.adjacency(
     start_time="2024-01-15T10:00:00Z",
     end_time="2024-01-15T11:00:00Z",
 )
@@ -184,7 +193,7 @@ graph.cspf_path("10.10.10.1", "10.10.10.7",
                 admin_exclude_any=["red"],
                 srlg_exclude=[1001],
                 setup_priority=0)
-# {'path': [...], 'cost': 42, 'reason': ''}
+# {'cost': 42, 'paths': [...], 'reason': '', ...}
 ```
 
 Обычный кратчайший путь игнорирует туннели - так же, как реальная

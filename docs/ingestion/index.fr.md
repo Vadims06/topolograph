@@ -1,11 +1,11 @@
 ---
-description: "Les trois façons d'alimenter Topolograph en base d'états de liens OSPF ou IS-IS : fichier texte, adjacence GRE en direct ou session BGP-LS, avec comparatif."
+description: "Les quatre façons d'alimenter Topolograph en base d'états de liens OSPF ou IS-IS : fichier texte, adjacence GRE ou Pure L2 en direct ou session BGP-LS, avec comparatif."
 ---
 
 # Importer la topologie
 
 Tout ce que fait Topolograph part de votre base de données d'état de liens. Il
-existe trois façons de l'importer — choisissez celle qui correspond au niveau
+existe quatre façons de l'importer — choisissez celle qui correspond au niveau
 d'implication que vous souhaitez.
 
 ```mermaid
@@ -15,9 +15,11 @@ flowchart LR
     end
     R -->|copier/coller<br/>show ... database| F[Fichier texte]
     R -->|adjacence OSPF/IS-IS<br/>via GRE| W1[Watcher]
+    R -->|adjacence OSPF/IS-IS<br/>dans le segment L2| W3[Watcher]
     R -->|mise à jour BGP-LS| GB[GoBGP + forwarder] --> W2[Watcher]
     F --> T[Topolograph]
     W1 --> T
+    W3 --> T
     W2 --> T
 ```
 
@@ -49,6 +51,14 @@ flowchart LR
 
     [:octicons-arrow-right-24: Session GRE](gre.md)
 
+-   :material-ethernet:{ .lg .middle } __Session Pure L2 (macvlan)__
+
+    ---
+
+    Un Watcher rejoint une interface existante de l'hôte avec une seconde adresse
+    MAC et établit une adjacence OSPF/IS-IS sur ce segment. **Aucun tunnel.** La
+    configuration se fait sur la page Monitoring de topolograph.com.
+
 -   :material-transit-connection-variant:{ .lg .middle } __Session BGP-LS__
 
     ---
@@ -66,17 +76,17 @@ flowchart LR
 
 ## En un coup d'œil
 
-| | Fichier texte | Session GRE | Session BGP-LS |
-| --- | --- | --- | --- |
-| Mises à jour en direct | ❌ instantané uniquement | ✅ | ✅ |
-| Déployer un Watcher | ❌ | ✅ | ✅ |
-| Tunnel requis | — | ✅ GRE | ❌ |
-| Config du routeur | aucune | tunnel GRE + OSPF/IS-IS | export BGP-LS |
-| Transporte les attributs TE | ✅ (LSA opaque) | ✅ | ✅ |
-| Adapté à la surveillance/alerte | ❌ | ✅ | ✅ |
+| | Fichier texte | Session GRE | Session Pure L2 | Session BGP-LS |
+| --- | --- | --- | --- | --- |
+| Mises à jour en direct | ❌ instantané uniquement | ✅ | ✅ | ✅ |
+| Déployer un Watcher | ❌ | ✅ | ✅ | ✅ |
+| Tunnel requis | — | ✅ GRE | ❌ | ❌ |
+| Config du routeur | aucune | tunnel GRE + OSPF/IS-IS | OSPF/IS-IS point à point sur l'interface | export BGP-LS |
+| Transporte les attributs TE | ✅ (LSA opaque) | ✅ | ✅ | ✅ |
+| Adapté à la surveillance/alerte | ❌ | ✅ | ✅ | ✅ |
 
 !!! tip "Import programmatique"
-    Les trois méthodes placent un instantané de topologie au même endroit.
+    Toutes les méthodes placent un instantané de topologie au même endroit.
     Vous pouvez aussi transmettre le texte de la LSDB via l'
     [API REST et le SDK Python](../automation/python-sdk.md) — y compris en
     la collectant automatiquement depuis vos équipements via SSH.

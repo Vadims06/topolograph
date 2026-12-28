@@ -81,7 +81,7 @@ From here you can immediately:
 
 - Reveal the **backup path** the network would use if the primary failed.
 - **Shut a link or node** and watch traffic re-route.
-- Open the **Network Heatmap** to find your busiest and least-protected links.
+- Open the **Network Heatmap** to find the networks that have no backup.
 
 All of these are covered in [Analysis & Visualization](../analysis/index.md).
 

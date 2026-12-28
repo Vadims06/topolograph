@@ -17,6 +17,10 @@ and a `topo` **CLI** built on top of it.
 pip install topolograph-sdk
 ```
 
+!!! info "Versions"
+    The samples are for SDK 1.1 and topolograph.com. The self-hosted 2.73 image
+    answers some of these calls in an older format.
+
 ## Connect
 
 ```python
@@ -75,9 +79,11 @@ router2:
   protocol: ospf
 ```
 
-Required per host: `hostname`, `username`, `password`, `vendor`
-(`cisco`, `juniper`, `frr`, `arista`, `nokia`, `huawei`), and `protocol`
-(`ospf` / `isis`). `port` is optional (defaults to 22). A starter file,
+Required per host: `hostname`, `username`, `password`, `vendor`, and `protocol`
+(`ospf` / `isis`). `port` is optional (defaults to 22). For OSPF, `vendor` is any
+vendor marked SDK SSH driver on [Supported Vendors](../reference/supported-vendors.md),
+in lower case (`cisco_nxos`, `allied_telesis`, `paloalto`). For IS-IS: `cisco`,
+`juniper`, `frr`, `nokia`, `huawei`. A starter file,
 `inventory.yaml.example`, ships with the project.
 
 ## Work with graphs
@@ -100,15 +106,18 @@ graph.networks.find_by_network("10.10.10.0/24")
 # Shortest path between nodes
 path = graph.paths.shortest("1.1.1.1", "2.2.2.2")
 print(path.cost)
-for hops in path.paths:
-    print(" -> ".join(hops))
+for p in path.paths:
+    print(" -> ".join(n["display_name"] for n in p["nodes"]))
 
 # Between IPs/networks
 graph.paths.shortest_network("192.168.1.1", "192.168.2.1")
 
-# Backup path (remove an edge and recompute)
-graph.paths.shortest("1.1.1.1", "2.2.2.2",
-                     removed_edges=[("1.1.1.1", "3.3.3.3")])
+# Backup path: fail a link and recompute
+link = graph.edges_list(src_node="1.1.1.1", dst_node="3.3.3.3")["items"][0]
+answer = graph.paths.what_if(failed_edges=[link["edge_key"]],
+                             src_node="1.1.1.1", dst_node="2.2.2.2")
+for p in answer["result"]["paths_after"]:
+    print(" -> ".join(n["display_name"] for n in p["nodes"]))
 ```
 
 ## Network reaction on a failure
@@ -127,23 +136,27 @@ What the test answers:
 ```python
 import requests
 from pprint import pprint as pp
-r_post = requests.post('http://<topolograph-host>/api/network_reaction/node_failure/', auth=('   ', '    '),
-                       json={"graph_time": "25Nov2021_08h20m45s_7_hosts", "failed_nodes_list": ["10.1.1.2", "10.1.1.4"]})
+r_post = requests.post('http://<topolograph-host>/api/graph/25Nov2021_08h20m45s_7_hosts/analyse/what-if',
+                       auth=('   ', '    '),
+                       json={"failed_nodes": ["10.1.1.2", "10.1.1.4"]})
 pp(r_post.json())
 ```
 
 Reply:
 
 ```python
-{'affectedLinks': {'sptPathsDecreasedInPercent': [],
-                   'sptPathsIncreasedInPercent': [{'edge_key': '10.1.1.1|10.1.1.3|192.168.13.1',
-                                                   'from': '10.1.1.1',
-                                                   'to': '10.1.1.3',
-                                                   'value': 60}]},
- 'disjointedNodes': [['10.1.123.23', '10.1.123.24'],
-                     ['192.168.100.100'],
-                     ['10.1.1.1', '10.1.1.3']],
- 'isGraphStillConnected': False}
+{'pagination': {...},
+ 'result': {'connected': False,
+            'links': [{'edge_key': '10.1.1.1|10.1.1.3|192.168.13.1',
+                       'paths_before': ...,
+                       'paths_after': ...,
+                       ...}],
+            'links_total': {...},
+            'subgraphs': [[{'display_name': '10.1.123.23', ...},
+                           {'display_name': '10.1.123.24', ...}],
+                          [{'display_name': '10.1.1.1', ...},
+                           {'display_name': '10.1.1.3', ...}],
+                          [{'display_name': '192.168.100.100', ...}]]}}
 ```
 
 **SDK:**
@@ -153,19 +166,18 @@ graph = topo.graphs.get_by_time("25Nov2021_08h20m45s_7_hosts")
 
 reaction = graph.paths.node_failure_reaction(["10.1.1.2", "10.1.1.4"])
 
-print(f"Graph still connected: {reaction['isGraphStillConnected']}")
-print(f"Disjointed node groups: {reaction['disjointedNodes']}")
-print(f"Affected links: {reaction['affectedLinks']}")
+print(f"Graph still connected: {reaction['result']['connected']}")
+print(f"Disjointed node groups: {reaction['result']['subgraphs']}")
+print(f"Affected links: {reaction['result']['links']}")
 ```
 
 ## Read events
 
 ```python
-net = graph.events.get_network_events(last_minutes=60)
-for e in net['network_up_down_events']:
+for e in graph.events.networks(last_minutes=60)['items']:
     print(e.event_object, e.event_status)
 
-adj = graph.events.get_adjacency_events(
+adj = graph.events.adjacency(
     start_time="2024-01-15T10:00:00Z",
     end_time="2024-01-15T11:00:00Z",
 )
@@ -227,7 +239,7 @@ graph.cspf_path("10.10.10.1", "10.10.10.7",
                 admin_exclude_any=["red"],
                 srlg_exclude=[1001],
                 setup_priority=0)
-# {'path': [...], 'cost': 42, 'reason': ''}
+# {'cost': 42, 'paths': [...], 'reason': '', ...}
 ```
 
 A plain shortest path ignores tunnels, as real IP forwarding does without

@@ -106,6 +106,9 @@ conexão. Se seus roteadores conseguem exportar a topologia via **BGP-LS**,
 esse modo evita túneis completamente e escala com mais facilidade entre
 áreas/níveis.
 
+Se o host do Watcher tem uma interface no segmento L2 do roteador, o modo Pure
+L2 (macvlan) também dispensa o túnel.
+
 [:octicons-arrow-right-24: Compare com o BGP-LS](bgp-ls.md)
 
 ---

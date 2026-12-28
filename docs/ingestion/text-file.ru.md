@@ -23,48 +23,9 @@ Router): он хранит LSDB всех областей, к которым п�
 ## 1. Соберите базу данных
 
 Выполните команды получения базы данных LSA/LSP для своей платформы и
-сохраните вывод в обычный текстовый файл. Полная таблица приведена ниже; про
-OSPFv3 и детали TLV IS-IS см. [Поддерживаемые производители](../reference/supported-vendors.md).
-
-=== "OSPF (OSPFv2)"
-
-    | Производитель | LSA 1 (router) | LSA 2 (network) | LSA 5 (external) |
-    | --- | --- | --- | --- |
-    | Cisco | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Cisco NX-OS | `show ip ospf database router detail` | `show ip ospf database network detail` | `show ip ospf database external detail` |
-    | Quagga | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Ruckus | `show ip ospf database link-state router` | `show ip ospf database link-state network` | `show ip ospf database external-link-state` |
-    | Juniper | `show ospf database router extensive \| no-more` | `show ospf database network extensive \| no-more` | `show ospf database external extensive \| no-more` |
-    | Bird | `show ospf state all` | `show ospf state all` | `show ospf state all` |
-    | Nokia | `show router ospf database type router detail` | `show router ospf database type network detail` | `show router ospf database type external detail` |
-    | MikroTik | `/routing ospf lsa print detail file=lsa.txt` | `/routing ospf lsa print detail file=lsa.txt` | `/routing ospf lsa print detail file=lsa.txt` |
-    | Huawei | `display ospf lsdb router` | `display ospf lsdb network` | `display ospf lsdb ase` |
-    | Palo Alto | `show routing protocol ospf dumplsdb` | `show routing protocol ospf dumplsdb` | `show routing protocol ospf dumplsdb` |
-    | Ubiquiti[^ubnt] | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Allied Telesis | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Extreme | `show ospf lsdb detail lstype router` | `show ospf lsdb detail lstype network` | `show ospf lsdb detail lstype as-external` |
-    | Ericsson | `show ospf database router detail` | `show ospf database network detail` | `show ospf database external detail` |
-    | Fortinet | `get router info ospf database router lsa` | `get router info ospf database network lsa` | `get router info ospf database external lsa` |
-    | FRRouting | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-
-    [^ubnt]: Применимо к линейке EdgeRouter и более старым шлюзам UniFi USG.
-        Новые шлюзы UniFi используют проект [FRRouting](https://frrouting.org).
-
-=== "OSPFv3"
-
-    | Производитель | Команда |
-    | --- | --- |
-    | Arista | `show ipv6 ospf database detail` |
-
-=== "IS-IS"
-
-    | Производитель | Команда получения базы данных |
-    | --- | --- |
-    | Cisco | `show isis database detail` |
-    | Juniper | `show isis database extensive` |
-    | Nokia | `show router isis database detail` |
-    | Huawei | `display isis lsdb verbose` |
-    | ZTE | `show isis database verbose` |
+сохраните вывод в обычный текстовый файл. Команды всех производителей
+для OSPFv2, OSPFv3 и IS-IS приведены на странице
+[Поддерживаемые производители](../reference/supported-vendors.md).
 
 Секции LSA 1 / 2 / 5 (OSPF) можно поместить в один файл - Topolograph
 разбирает их вместе.

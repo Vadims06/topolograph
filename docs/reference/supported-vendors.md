@@ -29,7 +29,7 @@ the commands below to capture the LSDB, then
 | Ericsson | `show ospf database router detail` | `show ospf database network detail` | `show ospf database external detail` | | ✅ |
 | Fortinet | `get router info ospf database router lsa` | `get router info ospf database network lsa` | `get router info ospf database external lsa` | | ✅ |
 | FRRouting | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` | ✅ | ✅ |
-| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | |
+| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | ✅ |
 
 [^ubnt]: Applies to the EdgeRouter line and older UniFi USG gateways. Newer UniFi
     gateways use the [FRRouting](https://frrouting.org) project.
@@ -55,7 +55,7 @@ the commands below to capture the LSDB, then
 
 | Vendor | Command | Stub network | External (redistributed) |
 | --- | --- | :---: | :---: |
-| Arista | `show ipv6 ospf database detail` | ✅ | ✅ |
+| Arista | `show ospfv3 database detail` | ✅ | ✅ |
 | IP Infusion OcNOS | `show ipv6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | Fortinet FortiOS | `get router info6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | MikroTik RouterOS | `/routing/ospf/lsa/print detail without-paging where instance=v3` | ✅ | ✅ |
@@ -160,7 +160,7 @@ RFCs implemented in the parsers and calculations of Topolograph.
 | --- | --- | --- |
 | OSPFv2 | RFC 2328 | Router (1), Network (2) and AS-External (5) LSAs |
 | OSPFv2 | RFC 3630 | TE link attributes from opaque-area LSAs (type 10) |
-| OSPFv2 | RFC 4203 | Shared risk link group (SRLG), when the values arrive from a Watcher |
+| OSPFv2 | RFC 4203 | Shared risk link group (SRLG), from Arista output or a Watcher |
 | OSPFv2 | RFC 6987 | Stub router (max-metric) flag on nodes |
 | OSPFv3 | RFC 5340 | Router, Network, AS-External and Intra-Area-Prefix LSAs |
 | IS-IS | ISO/IEC 10589 | IS Reachability (TLV 2), Level 1 / Level 2 databases, overload and attached bits |

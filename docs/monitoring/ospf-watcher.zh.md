@@ -52,12 +52,12 @@ OSPF 控制平面——记录每一次变化，并/或（通过 Logstash 或 Flu
 
 ## 快速实验环境（containerlab） { #quick-lab-containerlab }
 
-`containerlab/frr01` 下提供了一个现成的实验环境，让您无需任何真实硬件即可
+`containerlab/ospf01` 下提供了一个现成的实验环境，让您无需任何真实硬件即可
 观察 OSPF 变化：
 
 ```bash
-./containerlab/frr01/prepare.sh
-sudo clab deploy --topo ./containerlab/frr01/frr01.clab.yml
+sudo ./containerlab/ospf01/prepare.sh
+sudo clab deploy --topo ./containerlab/ospf01/ospf01.clab.yml
 ```
 
 ![OSPF Watcher 容器实验环境日志](../assets/ospfwatcher_containerlab.png)

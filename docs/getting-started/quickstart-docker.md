@@ -5,7 +5,7 @@ description: "Run a self-hosted Topolograph with Docker Compose: clone topologra
 # Quick Start with Docker
 
 The fastest way to run Topolograph is the self-hosted Docker image. It bundles
-the web app, its database, and (optionally) the MCP server and Watchers.
+the web app, its database and the MCP server.
 
 !!! tip "Prerequisites"
     Install **Docker** and **Docker Compose**. On Windows/macOS, Docker Desktop
@@ -16,6 +16,7 @@ the web app, its database, and (optionally) the MCP server and Watchers.
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
 ```
@@ -52,8 +53,9 @@ useful variables:
 | `DNS_LOOKUP_DEADLINE_SEC` | Max seconds an upload waits for DNS names (default `5`). Nodes not resolved in time keep their IP as a label. |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Credentials for REST API requests. |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Allow-list of source IP ranges permitted to call the API. |
-| `TOPOLOGRAPH_API_TOKEN` | Token to authenticate REST API requests instead of a username/password pair. |
 | `MCP_PORT` | Port for the bundled [MCP server](../automation/mcp-server.md) (default `8000`). |
+
+To use a token instead of a password, create one under **API → Token**.
 
 After changing a port or other value, re-apply it:
 
@@ -83,14 +85,12 @@ Verify it worked:
 
 ## What's included
 
-The `docker-compose.yml` in `topolograph-docker` can run more than just the web
+The `docker-compose.yml` in `topolograph-docker` runs more than just the web
 app:
 
 - **Topolograph** web application + database.
 - **MCP server** at `http://localhost:8000/mcp` for
   [LLM/agent access](../automation/mcp-server.md).
-- Optional **OSPF/IS-IS Watchers** and an **ELK** stack for
-  [real-time monitoring](../monitoring/index.md).
 
 !!! note "Hosted option"
     Don't want to self-host? A hosted instance is available at

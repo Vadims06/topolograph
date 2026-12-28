@@ -55,12 +55,12 @@ The connection itself is set up under [Getting Topology In](../ingestion/index.m
 
 ## Quick lab (containerlab) { #quick-lab-containerlab }
 
-A ready-made lab under `containerlab/frr01` lets you watch OSPF changes with no
+A ready-made lab under `containerlab/ospf01` lets you watch OSPF changes with no
 real hardware:
 
 ```bash
-./containerlab/frr01/prepare.sh
-sudo clab deploy --topo ./containerlab/frr01/frr01.clab.yml
+sudo ./containerlab/ospf01/prepare.sh
+sudo clab deploy --topo ./containerlab/ospf01/ospf01.clab.yml
 ```
 
 ![OSPF Watcher container lab logs](../assets/ospfwatcher_containerlab.png)

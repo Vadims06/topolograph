@@ -108,6 +108,9 @@ El modo GRE necesita un túnel y una adyacencia de IGP por punto de conexión.
 Si sus routers pueden exportar la topología mediante **BGP-LS**, ese modo
 evita los túneles por completo y escala con más facilidad entre áreas/niveles.
 
+Si el host del Watcher tiene una interfaz en el segmento L2 del router, el modo
+Pure L2 (macvlan) tampoco necesita túnel.
+
 [:octicons-arrow-right-24: Comparar con BGP-LS](bgp-ls.md)
 
 ---

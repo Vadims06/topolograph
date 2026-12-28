@@ -80,37 +80,19 @@ ID, Ethernet Tag, MAC, IP.
 первоначальную выгрузку таблицы от последующих изменений. В его README описана
 настройка BMP на стороне маршрутизатора для FRR, IOS-XR, Junos и SR OS.
 
-Нужен аккаунт Topolograph: зарегистрируйтесь на topolograph.com или, в
-self-hosted установке, войдите пользователем из её `.env` (`TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `TOPOLOGRAPH_WEB_API_PASSWORD`).
-Создайте токен API: **API → Токен → Create Token**. Рабочее пространство определяется
-по токену на сервере и никогда не берётся из тела запроса.
+Нужен аккаунт Topolograph. Токен выдаётся вместе с watcher-ом, добавленным на
+странице Monitoring.
 
-### Запуск через Docker Compose
+### Добавление watcher-а
 
-Compose-файл репозитория bmpwatcher запускает коллектор и отправщик событий Fluent Bit вместе:
+На topolograph.com:
 
-```bash
-git clone https://github.com/Vadims06/bmpwatcher.git && cd bmpwatcher
-cp .env.example .env
-docker compose --profile collector up -d
-```
+1. Вход в аккаунт, страница **Monitoring**, кнопка **+ Add watcher**.
+2. Выбор **BMP Watcher** и режима: **Topology + events** или **Topology only**.
+3. Запуск команды, показанной на странице.
+4. Настройка BMP на маршрутизаторах с адресом `<host-ip>:11019`.
 
-Задайте в `.env`:
-
-- `TOPOLOGRAPH_HOST`: IP-адрес хоста с Docker, не `localhost`, потому что Topolograph и BMP Watcher работают в своих сетях контейнеров; `topolograph.com` для публичного экземпляра.
-- `TOPOLOGRAPH_PORT`: по умолчанию `8080`, `443` для topolograph.com.
-- `WEBHOOK_TLS_ON`: `off` для своего Topolograph, `on` для topolograph.com.
-- `TOPOLOGRAPH_API_TOKEN`: токен `sk-...`.
-- `SOURCE_ID`: имя этого коллектора в Topolograph, например `dc1-rr`. Не меняйте его: контейнер, пересозданный с тем же именем, сохраняет свои данные вместе.
-- `BMPWATCHER_LOG_DIR`: куда коллектор пишет свои файлы, по умолчанию `/var/log/bmpwatcher`.
-
-Останавливается с тем же профилем: `docker compose --profile collector down`. Включите запуск Docker при загрузке (`systemctl enable docker`): контейнеры поднимутся после сбоя и перезагрузки.
-
-Первый снимок уходит, когда каждый маршрутизатор выгрузил свою таблицу: примерно через 30 секунд после того, как его маршруты перестали приходить, и не позже чем через 5 минут после первого. Проверьте, что он отправлен:
-
-```bash
-docker logs bmpwatcher 2>&1 | grep 'topology posted'
-```
+Первый снимок уходит, когда каждый маршрутизатор выгрузил свою таблицу: примерно через 30 секунд после того, как его маршруты перестали приходить, и не позже чем через 5 минут после первого. После этого watcher выводит `topology posted`.
 
 ### EVPN: первые сообщения
 

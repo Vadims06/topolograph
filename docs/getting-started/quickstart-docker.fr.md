@@ -5,8 +5,8 @@ description: "Lancer Topolograph auto-hébergé avec Docker Compose : cloner top
 # Démarrage rapide avec Docker
 
 La façon la plus rapide d'exécuter Topolograph est l'image Docker
-auto-hébergée. Elle regroupe l'application web, sa base de données, et
-(en option) le serveur MCP et les Watchers.
+auto-hébergée. Elle regroupe l'application web, sa base de données et
+le serveur MCP.
 
 !!! tip "Prérequis"
     Installez **Docker** et **Docker Compose**. Sous Windows/macOS, Docker
@@ -17,6 +17,7 @@ auto-hébergée. Elle regroupe l'application web, sa base de données, et
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
 ```
@@ -54,8 +55,9 @@ La configuration se trouve dans un fichier `.env` à côté de
 | `DNS_LOOKUP_DEADLINE_SEC` | Durée maximale en secondes pendant laquelle un import attend les noms DNS (`5` par défaut). Les nœuds non résolus à temps gardent leur IP comme étiquette. |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Identifiants pour les requêtes de l'API REST. |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Liste blanche des plages d'IP source autorisées à appeler l'API. |
-| `TOPOLOGRAPH_API_TOKEN` | Jeton pour authentifier les requêtes de l'API REST à la place d'un couple identifiant/mot de passe. |
 | `MCP_PORT` | Port du [serveur MCP](../automation/mcp-server.md) intégré (`8000` par défaut). |
+
+Pour utiliser un jeton à la place d'un mot de passe, créez-le sous **API → Token**.
 
 Après avoir modifié un port ou une autre valeur, réappliquez-la :
 
@@ -85,14 +87,12 @@ Vérifiez que cela a fonctionné :
 
 ## Ce qui est inclus
 
-Le `docker-compose.yml` de `topolograph-docker` peut exécuter plus que la
+Le `docker-compose.yml` de `topolograph-docker` exécute plus que la
 simple application web :
 
 - **Topolograph** application web + base de données.
 - **Serveur MCP** sur `http://localhost:8000/mcp` pour
   [l'accès LLM/agent](../automation/mcp-server.md).
-- **OSPF/IS-IS Watchers** optionnels et une pile **ELK** pour la
-  [surveillance en temps réel](../monitoring/index.md).
 
 !!! note "Option hébergée"
     Vous ne voulez pas vous auto-héberger ? Une instance hébergée est

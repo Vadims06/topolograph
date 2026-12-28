@@ -34,6 +34,7 @@ Topolograph 通过单台设备的链路状态数据库（LSDB）构建您的 OSP
 <span>Huawei</span> <span>FRRouting</span> <span>Arista</span> <span>MikroTik</span>
 <span>Palo Alto</span> <span>Fortinet</span> <span>Extreme</span> <span>Bird</span>
 <span>Ruckus</span> <span>Allied Telesis</span> <span>Ericsson</span> <span>Ubiquiti</span>
+<span>IP Infusion OcNOS</span> <span>ZTE</span> <span>Quagga</span>
 </div>
 
 ---
@@ -79,7 +80,7 @@ Topolograph 通过单台设备的链路状态数据库（LSDB）构建您的 OSP
 
     ---
 
-    使用网络热力图和分析功能，找出负载最高的链路、单点故障和缺乏备份的网络。
+    网络热力图按路由器显示哪些网络没有备份。负载最高的链路和单点故障在单独的报告中列出。
 
     [:octicons-arrow-right-24: 网络热力图](analysis/visualizing.md#network-heatmap)
 
@@ -93,7 +94,7 @@ Topolograph 通过单台设备的链路状态数据库（LSDB）构建您的 OSP
 
 </div>
 
-## 三种导入拓扑数据的方式
+## 四种导入拓扑数据的方式
 
 <div class="grid cards" markdown>
 
@@ -109,6 +110,12 @@ Topolograph 通过单台设备的链路状态数据库（LSDB）构建您的 OSP
 
     [:octicons-arrow-right-24: GRE 会话](ingestion/gre.md)
 
+-   __:material-ethernet: Pure L2 会话__
+
+    Watcher 通过主机接口上的第二个 MAC 地址接入路由器的 L2 网段。无需隧道。
+
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+
 -   __:material-transit-connection-variant: BGP-LS 会话__
 
     通过 GoBGP 和 Watcher 转发器，原生地在 BGP-LS 上承载 OSPF 或 IS-IS 链路状态——无需
@@ -123,8 +130,8 @@ Topolograph 通过单台设备的链路状态数据库（LSDB）构建您的 OSP
 | 组件 | 简介 | 文档 |
 | --- | --- | --- |
 | **Topolograph** | Web 应用：可视化、分析、模拟、比较 | [分析与可视化](analysis/index.md) |
-| **OSPF Watcher** | 实时 OSPF 变化监控（GRE 或 BGP-LS） | [OSPF Watcher](monitoring/ospf-watcher.md) |
-| **IS-IS Watcher** | 实时 IS-IS 变化监控（GRE 或 BGP-LS） | [IS-IS Watcher](monitoring/isis-watcher.md) |
+| **OSPF Watcher** | 实时 OSPF 变化监控（GRE、Pure L2 或 BGP-LS） | [OSPF Watcher](monitoring/ospf-watcher.md) |
+| **IS-IS Watcher** | 实时 IS-IS 变化监控（GRE、Pure L2 或 BGP-LS） | [IS-IS Watcher](monitoring/isis-watcher.md) |
 | **BMP Watcher** | 实时 BGP 会话、路由与 VPN 上下文（BMP） | [BMP Watcher](monitoring/bmp-watcher.md) |
 | **Python SDK** | 面向对象的 API 客户端 + SSH 采集器 + `topo` CLI | [Python SDK](automation/python-sdk.md) |
 | **MCP Server** | 面向 LLM 代理的 Model Context Protocol 封装 | [MCP Server](automation/mcp-server.md) |

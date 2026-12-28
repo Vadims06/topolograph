@@ -13,13 +13,14 @@ step-by-step first run, see
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
+# or: sudo ./install.sh   (can also bring up the Watchers)
+```
 
 !!! info "No third-party analytics"
     The Docker image does not load the Google Analytics and Yandex Metrika counters that topolograph.com uses.
-# or: sudo ./install.sh   (can also bring up the Watchers)
-```
 
 Open `http://localhost:8080/`.
 
@@ -35,7 +36,8 @@ Configuration lives in `.env` next to `docker-compose.yml`.
 | `DNS_LOOKUP_DEADLINE_SEC` | Max seconds an upload waits for DNS names (default `5`). Nodes not resolved in time keep their IP as a label. |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | REST API credentials. |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Allow-list of source IP ranges for API calls. |
-| `TOPOLOGRAPH_API_TOKEN` | Token to authenticate REST API requests instead of a username/password pair. |
+
+To use a token instead of a password, create one under **API → Token**.
 
 After changing any value, re-apply with `docker-compose up -d`.
 
@@ -70,12 +72,10 @@ Verify: log in at `http://localhost:8080/` via **Login → Local login**, then c
 
 ## What's in the stack
 
-The `topolograph-docker` compose can run, in any combination:
+The `topolograph-docker` compose runs:
 
 - **Topolograph** web app + database
 - **MCP server** (`/mcp` on `MCP_PORT`)
-- **OSPF / IS-IS Watchers**
-- **ELK** stack for event search
 
 ## Hosted alternative
 

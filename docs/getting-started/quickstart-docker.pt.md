@@ -5,8 +5,8 @@ description: "Execute o Topolograph auto-hospedado com Docker Compose: clone o t
 # Início Rápido com Docker
 
 A forma mais rápida de executar o Topolograph é a imagem Docker auto-hospedada.
-Ela empacota o aplicativo web, seu banco de dados e, opcionalmente, o servidor
-MCP e os Watchers.
+Ela empacota o aplicativo web, seu banco de dados e o servidor
+MCP.
 
 !!! tip "Pré-requisitos"
     Instale o **Docker** e o **Docker Compose**. No Windows/macOS, o Docker
@@ -17,6 +17,7 @@ MCP e os Watchers.
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
 ```
@@ -54,8 +55,9 @@ variáveis mais úteis:
 | `DNS_LOOKUP_DEADLINE_SEC` | Tempo máximo em segundos que um upload aguarda os nomes DNS (padrão `5`). Nós não resolvidos a tempo mantêm o IP como rótulo. |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Credenciais para requisições à API REST. |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Lista de permissão de intervalos de IP de origem autorizados a chamar a API. |
-| `TOPOLOGRAPH_API_TOKEN` | Token para autenticar requisições da API REST em vez de um par usuário/senha. |
 | `MCP_PORT` | Porta do [servidor MCP](../automation/mcp-server.md) empacotado (padrão `8000`). |
+
+Para usar um token em vez de uma senha, crie-o em **API → Token**.
 
 Depois de alterar uma porta ou outro valor, reaplique-o:
 
@@ -85,14 +87,12 @@ Verifique se funcionou:
 
 ## O que está incluído
 
-O `docker-compose.yml` em `topolograph-docker` pode executar mais do que
+O `docker-compose.yml` em `topolograph-docker` executa mais do que
 apenas o aplicativo web:
 
 - **Topolograph** aplicativo web + banco de dados.
 - **Servidor MCP** em `http://localhost:8000/mcp` para
   [acesso de LLM/agente](../automation/mcp-server.md).
-- **OSPF/IS-IS Watchers** opcionais e uma pilha **ELK** para
-  [monitoramento em tempo real](../monitoring/index.md).
 
 !!! note "Opção hospedada"
     Não quer auto-hospedar? Uma instância hospedada está disponível em

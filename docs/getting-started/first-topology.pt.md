@@ -85,8 +85,7 @@ A partir daqui você pode imediatamente:
 
 - Revelar o **caminho de backup** que a rede usaria se o primário falhasse.
 - **Desligar um enlace ou nó** e observar o tráfego sendo redirecionado.
-- Abrir o **Mapa de Calor da Rede** para encontrar os enlaces mais carregados
-  e menos protegidos.
+- Abrir o **Mapa de Calor da Rede** para encontrar as redes sem backup.
 
 Tudo isso é abordado em [Análise e visualização](../analysis/index.md).
 

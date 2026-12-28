@@ -73,36 +73,18 @@ Segment ID、Ethernet Tag、MAC、IP。
 `vadims06/bmpwatcher:latest` 发布：一个被动的 BMP 站，路由器通过 TCP 11019 连接它，它从不主动连接路由器。
 它把初始表导出与之后的变化分开。其 README 介绍了 FRR、IOS-XR、Junos 和 SR OS 路由器侧的 BMP 配置。
 
-你需要一个 Topolograph 账号：在 topolograph.com 注册，或者在自托管实例上用其 `.env` 中设置的用户登录
-（`TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `TOPOLOGRAPH_WEB_API_PASSWORD`）。
-创建 API 令牌：**API → Token → Create Token**。工作区由服务器根据令牌确定，从不取自请求体。
+你需要一个 Topolograph 账号。watcher 令牌随在 Monitoring 页面添加的 watcher 一起提供。
 
-### 使用 Docker Compose 运行
+### 添加 watcher
 
-bmpwatcher 仓库的 compose 文件同时运行采集器和 Fluent Bit 事件发送器：
+在 topolograph.com 上：
 
-```bash
-git clone https://github.com/Vadims06/bmpwatcher.git && cd bmpwatcher
-cp .env.example .env
-docker compose --profile collector up -d
-```
+1. 登录，打开 **Monitoring**，点击 **+ Add watcher**。
+2. 选择 **BMP Watcher** 和模式：**Topology + events** 或 **Topology only**。
+3. 运行页面显示的命令。
+4. 将路由器的 BMP 指向 `<host-ip>:11019`。
 
-在 `.env` 中设置：
-
-- `TOPOLOGRAPH_HOST`：Docker 主机的 IP 地址，不要用 `localhost`，因为 Topolograph 和 BMP Watcher 运行在各自的容器网络中；公共实例填 `topolograph.com`。
-- `TOPOLOGRAPH_PORT`：默认 `8080`，topolograph.com 用 `443`。
-- `WEBHOOK_TLS_ON`：自托管 Topolograph 为 `off`，topolograph.com 为 `on`。
-- `TOPOLOGRAPH_API_TOKEN`：`sk-...` 令牌。
-- `SOURCE_ID`：该采集器在 Topolograph 中的名称，例如 `dc1-rr`。保持不变：用同一名称重建的容器会把数据保存在一起。
-- `BMPWATCHER_LOG_DIR`：采集器写入文件的目录，默认 `/var/log/bmpwatcher`。
-
-用同一 profile 停止：`docker compose --profile collector down`。让 Docker 开机自启（`systemctl enable docker`）：容器会在崩溃和重启后恢复。
-
-每台路由器导出完自己的表后，第一个快照才会发出：大约在其路由停止到达 30 秒后，最迟在第一条路由到达 5 分钟后。检查是否已发送：
-
-```bash
-docker logs bmpwatcher 2>&1 | grep 'topology posted'
-```
+每台路由器导出完自己的表后，第一个快照才会发出：大约在其路由停止到达 30 秒后，最迟在第一条路由到达 5 分钟后。随后 watcher 会打印 `topology posted`。
 
 ### EVPN：第一批消息
 

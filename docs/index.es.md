@@ -36,6 +36,7 @@ contraseñas.
 <span>Huawei</span> <span>FRRouting</span> <span>Arista</span> <span>MikroTik</span>
 <span>Palo Alto</span> <span>Fortinet</span> <span>Extreme</span> <span>Bird</span>
 <span>Ruckus</span> <span>Allied Telesis</span> <span>Ericsson</span> <span>Ubiquiti</span>
+<span>IP Infusion OcNOS</span> <span>ZTE</span> <span>Quagga</span>
 </div>
 
 ---
@@ -84,8 +85,8 @@ contraseñas.
 
     ---
 
-    Use el Mapa de calor de red y las analíticas para detectar los enlaces más cargados,
-    los puntos únicos de fallo y las redes sin respaldo.
+    El Mapa de calor de red muestra, por router, qué redes no tienen respaldo. Otros
+    informes listan los enlaces más cargados y los puntos únicos de fallo.
 
     [:octicons-arrow-right-24: Mapa de calor de red](analysis/visualizing.md#network-heatmap)
 
@@ -100,7 +101,7 @@ contraseñas.
 
 </div>
 
-## Tres formas de introducir su topología
+## Cuatro formas de introducir su topología
 
 <div class="grid cards" markdown>
 
@@ -118,6 +119,13 @@ contraseñas.
 
     [:octicons-arrow-right-24: Sesión GRE](ingestion/gre.md)
 
+-   __:material-ethernet: Sesión Pure L2__
+
+    Un Watcher se une al segmento L2 de un router con una segunda dirección MAC en
+    una interfaz del host. Sin túnel.
+
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+
 -   __:material-transit-connection-variant: Sesión BGP-LS__
 
     Transporte el estado de enlace de OSPF o IS-IS de forma nativa a través de BGP-LS —
@@ -132,8 +140,8 @@ contraseñas.
 | Componente | Qué es | Documentación |
 | --- | --- | --- |
 | **Topolograph** | La aplicación web: visualizar, analizar, simular, comparar | [Análisis y visualización](analysis/index.md) |
-| **OSPF Watcher** | Monitoreo en vivo de cambios OSPF (GRE o BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
-| **IS-IS Watcher** | Monitoreo en vivo de cambios IS-IS (GRE o BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
+| **OSPF Watcher** | Monitoreo en vivo de cambios OSPF (GRE, Pure L2 o BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
+| **IS-IS Watcher** | Monitoreo en vivo de cambios IS-IS (GRE, Pure L2 o BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
 | **BMP Watcher** | Sesiones BGP, rutas y contexto de VPN en vivo (BMP) | [BMP Watcher](monitoring/bmp-watcher.md) |
 | **Python SDK** | Cliente de API orientado a objetos + recolector SSH + CLI `topo` | [Python SDK](automation/python-sdk.md) |
 | **MCP Server** | Envoltorio de Model Context Protocol para agentes LLM | [MCP Server](automation/mcp-server.md) |

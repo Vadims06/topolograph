@@ -79,37 +79,19 @@ se conectan por TCP 11019; nunca se conecta a un router. Separa el volcado inici
 tabla de los cambios que llegan después. Su README cubre la configuración BMP del lado
 del router para FRR, IOS-XR, Junos y SR OS.
 
-Necesitas una cuenta de Topolograph: regístrate en topolograph.com o, en una
-instancia self-hosted, inicia sesión con el usuario definido en su `.env` (`TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `TOPOLOGRAPH_WEB_API_PASSWORD`).
-Crea un token de API: **API → Token → Create Token**. El workspace se resuelve a partir
-del token en el servidor y nunca se toma del payload.
+Necesitas una cuenta de Topolograph. El token del watcher llega con un watcher
+añadido en la página Monitoring.
 
-### Ejecutar con Docker Compose
+### Añadir el watcher
 
-El archivo compose del repositorio bmpwatcher ejecuta juntos el colector y el remitente de eventos Fluent Bit:
+En topolograph.com:
 
-```bash
-git clone https://github.com/Vadims06/bmpwatcher.git && cd bmpwatcher
-cp .env.example .env
-docker compose --profile collector up -d
-```
+1. Inicia sesión, abre **Monitoring** y pulsa **+ Add watcher**.
+2. Elige **BMP Watcher** y el modo: **Topology + events** o **Topology only**.
+3. Ejecuta el comando que muestra la página.
+4. Apunta el BMP de tus routers a `<host-ip>:11019`.
 
-Define en `.env`:
-
-- `TOPOLOGRAPH_HOST`: la dirección IP del host Docker, no `localhost`, porque Topolograph y BMP Watcher corren en sus propias redes de contenedores; `topolograph.com` para la instancia pública.
-- `TOPOLOGRAPH_PORT`: `8080` por defecto, `443` para topolograph.com.
-- `WEBHOOK_TLS_ON`: `off` para un Topolograph self-hosted, `on` para topolograph.com.
-- `TOPOLOGRAPH_API_TOKEN`: el token `sk-...`.
-- `SOURCE_ID`: el nombre de este colector en Topolograph, p. ej. `dc1-rr`. Mantenlo estable: un contenedor recreado con el mismo nombre conserva sus datos juntos.
-- `BMPWATCHER_LOG_DIR`: dónde escribe el colector sus archivos, `/var/log/bmpwatcher` por defecto.
-
-Se detiene con el mismo perfil: `docker compose --profile collector down`. Habilita Docker al inicio (`systemctl enable docker`): los contenedores se reinician tras un fallo y un reinicio.
-
-El primer snapshot sale cuando cada router terminó de volcar su tabla: unos 30 segundos después de que dejan de llegar sus rutas, como máximo 5 minutos después de la primera. Comprueba que se envió:
-
-```bash
-docker logs bmpwatcher 2>&1 | grep 'topology posted'
-```
+El primer snapshot sale cuando cada router terminó de volcar su tabla: unos 30 segundos después de que dejan de llegar sus rutas, como máximo 5 minutos después de la primera. Entonces el watcher imprime `topology posted`.
 
 ### EVPN: primeros mensajes
 

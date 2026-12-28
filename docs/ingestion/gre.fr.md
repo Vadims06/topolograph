@@ -108,6 +108,9 @@ rattachement. Si vos routeurs peuvent exporter la topologie via **BGP-LS**,
 ce mode évite entièrement les tunnels et s'étend plus facilement à travers
 les zones/niveaux.
 
+Si l'hôte du Watcher dispose d'une interface dans le segment L2 du routeur, le
+mode Pure L2 (macvlan) n'a pas non plus besoin de tunnel.
+
 [:octicons-arrow-right-24: Comparer avec BGP-LS](bgp-ls.md)
 
 ---

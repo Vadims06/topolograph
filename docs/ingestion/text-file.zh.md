@@ -22,48 +22,8 @@ OSPF 和 IS-IS 都是链路状态协议：区域/级别内的每台路由器都�
 
 ## 1. 采集数据库
 
-运行适用于您平台的 LSA/LSP 数据库命令，并将输出保存为纯文本文件。完整对照表
-如下；OSPFv3 和 IS-IS TLV 的详细信息请参阅[支持的厂商](../reference/supported-vendors.md)。
-
-=== "OSPF (OSPFv2)"
-
-    | 厂商 | LSA 1（router） | LSA 2（network） | LSA 5（external） |
-    | --- | --- | --- | --- |
-    | Cisco | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Cisco NX-OS | `show ip ospf database router detail` | `show ip ospf database network detail` | `show ip ospf database external detail` |
-    | Quagga | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Ruckus | `show ip ospf database link-state router` | `show ip ospf database link-state network` | `show ip ospf database external-link-state` |
-    | Juniper | `show ospf database router extensive \| no-more` | `show ospf database network extensive \| no-more` | `show ospf database external extensive \| no-more` |
-    | Bird | `show ospf state all` | `show ospf state all` | `show ospf state all` |
-    | Nokia | `show router ospf database type router detail` | `show router ospf database type network detail` | `show router ospf database type external detail` |
-    | MikroTik | `/routing ospf lsa print detail file=lsa.txt` | `/routing ospf lsa print detail file=lsa.txt` | `/routing ospf lsa print detail file=lsa.txt` |
-    | Huawei | `display ospf lsdb router` | `display ospf lsdb network` | `display ospf lsdb ase` |
-    | Palo Alto | `show routing protocol ospf dumplsdb` | `show routing protocol ospf dumplsdb` | `show routing protocol ospf dumplsdb` |
-    | Ubiquiti[^ubnt] | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Allied Telesis | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Extreme | `show ospf lsdb detail lstype router` | `show ospf lsdb detail lstype network` | `show ospf lsdb detail lstype as-external` |
-    | Ericsson | `show ospf database router detail` | `show ospf database network detail` | `show ospf database external detail` |
-    | Fortinet | `get router info ospf database router lsa` | `get router info ospf database network lsa` | `get router info ospf database external lsa` |
-    | FRRouting | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-
-    [^ubnt]: 适用于 EdgeRouter 系列以及较旧的 UniFi USG 网关。较新的
-        UniFi 网关使用 [FRRouting](https://frrouting.org) 项目。
-
-=== "OSPFv3"
-
-    | 厂商 | 命令 |
-    | --- | --- |
-    | Arista | `show ipv6 ospf database detail` |
-
-=== "IS-IS"
-
-    | 厂商 | 数据库命令 |
-    | --- | --- |
-    | Cisco | `show isis database detail` |
-    | Juniper | `show isis database extensive` |
-    | Nokia | `show router isis database detail` |
-    | Huawei | `display isis lsdb verbose` |
-    | ZTE | `show isis database verbose` |
+运行适用于您平台的 LSA/LSP 数据库命令，并将输出保存为纯文本文件。各厂商的 OSPFv2、OSPFv3 和 IS-IS 命令请参阅
+[支持的厂商](../reference/supported-vendors.md)。
 
 您可以将 LSA 1 / 2 / 5 部分（OSPF）放入同一个文件——Topolograph 会将它们一并解析。
 
