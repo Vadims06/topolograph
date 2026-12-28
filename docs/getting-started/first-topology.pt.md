@@ -49,8 +49,8 @@ Por exemplo:
     show isis database detail
     ```
 
-Salve a saída em um arquivo de texto simples. Você pode colar as seções LSA
-1 / 2 / 5 em um único arquivo.
+Salve a saída em um arquivo de texto simples. As seções LSA 1 / 2 / 5 podem ir
+em um único arquivo.
 
 !!! tip "Enlaces mais ricos (opcional)"
     Para o OSPF do FRRouting, anexe a saída de
@@ -62,9 +62,10 @@ Salve a saída em um arquivo de texto simples. Você pode colar as seções LSA
 ## 2. Envie o arquivo
 
 1. Abra o Topolograph em `http://localhost:8080/`.
-2. Escolha enviar uma topologia e cole (ou envie) seu arquivo de texto.
+2. Abra **Grafos**, pressione **+ Adicionar** e escolha **Saída de LSDB**.
 3. Escolha o **fornecedor** e o **protocolo** que correspondem à sua captura.
-4. Envie — o Topolograph analisa a LSDB e renderiza o grafo.
+4. Solte o arquivo de texto no formulário e pressione **Carregar**. O Topolograph
+   analisa a LSDB e renderiza o grafo.
 
 ![Uploading an LSDB and getting a graph](../static/ui/upload-file-step.png)
 

@@ -5,9 +5,7 @@ description: 以文本文件上传 OSPF 或 IS-IS LSDB：为何一台路由器�
 # 上传文本文件
 
 将拓扑数据导入 Topolograph 最简单的方式：从**一台**路由器复制链路状态数据库，
-然后粘贴（或上传）它。无需代理，无需隧道，不会触碰实际运行中的网络。
-
-这是**手动**导入方式。
+保存到文本文件中并上传。无需代理，无需隧道，不会触碰实际运行中的网络。
 
 ![上传 LSDB 文本文件并构建最短路径](../static/ui/upload-lsdb.png)
 
@@ -28,7 +26,7 @@ OSPF 和 IS-IS 都是链路状态协议：区域/级别内的每台路由器都�
 您可以将 LSA 1 / 2 / 5 部分（OSPF）放入同一个文件——Topolograph 会将它们一并解析。
 
 !!! tip "可选：借助 TE 数据获得更丰富的链路信息"
-    对于 FRRouting OSPF，将 `show ip ospf database opaque-area` 追加到同一个文件中，
+    对于 FRRouting 或 IP Infusion OcNOS OSPF，将 `show ip ospf database opaque-area` 追加到同一个文件中，
     即可包含链路带宽、TE 度量和管理组。没有它，图仍然可以构建。参见
     [流量工程](../analysis/traffic-engineering.md)。
 
@@ -36,9 +34,12 @@ OSPF 和 IS-IS 都是链路状态协议：区域/级别内的每台路由器都�
 
 1. 打开 Topolograph（[本地安装](../getting-started/quickstart-docker.md)时为
    `http://localhost:8080/`）。
-2. 开始一次拓扑上传，并粘贴或附加您的文本文件。
+2. 打开**图**，点击 **+ 添加**，选择 **LSDB 输出**。
 3. 选择匹配的**厂商**和**协议**（OSPF / IS-IS）。
-4. 提交。Topolograph 会解析数据库并渲染图。
+4. 将文本文件拖入表单。
+5. 可以添加**描述**（例如 `dc1-core, before R5 replacement`），便于以后找到该
+   快照。
+6. 点击**上传**。Topolograph 会解析数据库并渲染图。
 
 ![上传 LSDB 文本文件并构建最短路径](../static/ui/upload-lsdb.png)
 
@@ -53,7 +54,7 @@ OSPF 和 IS-IS 都是链路状态协议：区域/级别内的每台路由器都�
 
 ## 改用 API 上传
 
-任何您可以粘贴的内容，都可以通过 `POST` 提交。[Python SDK](../automation/python-sdk.md)
+同样的 LSDB 文本可以通过 `POST` 请求发送。[Python SDK](../automation/python-sdk.md)
 对此进行了封装——甚至可以通过 SSH 从您的设备采集 LSDB 并一步完成上传：
 
 ```bash

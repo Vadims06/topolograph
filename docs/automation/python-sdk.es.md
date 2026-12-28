@@ -4,8 +4,8 @@ description: "SDK de Python de Topolograph: instalación desde PyPI, carga y con
 
 # Python SDK
 
-El **SDK de Python de Topolograph** es un cliente Pythonic y orientado a
-objetos para la API REST — además de un **recolector SSH** integrado que
+El **SDK de Python de Topolograph** es un cliente de la API REST de Topolograph escrito
+en Python, además de un **recolector SSH** integrado que
 reúne las LSDB de sus dispositivos, y una **CLI** `topo` construida sobre él.
 
 [:simple-pypi: topolograph-sdk on PyPI](https://pypi.org/project/topolograph-sdk/){ .md-button }
@@ -18,8 +18,8 @@ pip install topolograph-sdk
 ```
 
 !!! info "Versiones"
-    Los ejemplos son para el SDK 1.1 y topolograph.com. La imagen autoalojada 2.73
-    responde a algunas de estas llamadas en un formato anterior.
+    Los ejemplos son para el SDK 1.1 y Topolograph 3, autoalojado o
+    topolograph.com.
 
 ## Conexión
 
@@ -28,7 +28,7 @@ from topolograph import Topolograph
 
 topo = Topolograph(
     url="http://localhost:8080",
-    token="your-api-token",   # or set TOPOLOGRAPH_TOKEN
+    token="your-api-token",   # o defina TOPOLOGRAPH_TOKEN
 )
 
 graph = topo.graphs.get(latest=True)
@@ -37,9 +37,11 @@ print(graph.status()['status'])
 ```
 
 !!! info "Autenticación (en orden de prioridad)"
-    1. Parámetro **Token** — `Topolograph(url=..., token=...)`
-    2. **Entorno** — `export TOPOLOGRAPH_TOKEN=...`
-    3. **Autenticación básica** — `Topolograph(url=..., username=..., password=...)`
+    1. Parámetro **Token**: `Topolograph(url=..., token=...)`
+    2. **Entorno**: `export TOPOLOGRAPH_TOKEN=...`
+
+    El token se crea en la interfaz: **Ajustes**, pestaña **Tokens de API**,
+    **Crear token**. `username` y `password` todavía funcionan, pero están obsoletos.
 
 ## Recopilar topología mediante SSH
 
@@ -94,8 +96,8 @@ cualquier fabricante marcado con driver SSH del SDK en
 graphs = topo.graphs.list(protocol="ospf")
 graph = topo.graphs.get_by_time("2024-01-15T10:30:00Z")
 
-for node in graph.nodes.get():
-    print(node.name, node.id)
+for node in graph.nodes.all():
+    print(node['display_name'], node['node_id'])
 
 graph.networks.find_by_ip("10.10.10.1")
 graph.networks.find_by_node("1.1.1.1")
@@ -105,16 +107,18 @@ graph.networks.find_by_network("10.10.10.0/24")
 ## Calcular rutas
 
 ```python
-# Shortest path between nodes
+# Ruta más corta entre nodos
 path = graph.paths.shortest("1.1.1.1", "2.2.2.2")
 print(path.cost)
+# se listan como máximo 100 rutas de igual costo; este es el número total
+print(path.raw.get("paths_count"))
 for p in path.paths:
     print(" -> ".join(n["display_name"] for n in p["nodes"]))
 
-# Between IPs/networks
+# Entre IP/redes
 graph.paths.shortest_network("192.168.1.1", "192.168.2.1")
 
-# Backup path: fail a link and recompute
+# Ruta de respaldo: hacer fallar un enlace y recalcular
 link = graph.edges_list(src_node="1.1.1.1", dst_node="3.3.3.3")["items"][0]
 answer = graph.paths.what_if(failed_edges=[link["edge_key"]],
                              src_node="1.1.1.1", dst_node="2.2.2.2")
@@ -122,7 +126,65 @@ for p in answer["result"]["paths_after"]:
     print(" -> ".join(n["display_name"] for n in p["nodes"]))
 ```
 
+## Reacción de la red ante un fallo
+
+Caso de prueba: apagar los nodos `10.1.1.2` y `10.1.1.4` en una topología de 7 routers.
+
+![Topología de prueba de 7 routers](../static/ui/seven-routers-two-failed.png)
+
+A qué responde la prueba:
+
+* ¿Se sobrecargará algún enlace?
+* ¿Se romperá la accesibilidad de la red y quedarán nodos aislados?
+
+**API REST:**
+
+```python
+import requests
+from pprint import pprint as pp
+r = requests.post('http://<topolograph-host>/api/graph/<graph_time>/analyse/what-if',
+                  headers={'Authorization': 'Bearer <token>'},
+                  json={"failed_nodes": ["10.1.1.2", "10.1.1.4"]})
+pp(r.json())
+```
+
+Respuesta:
+
+```python
+{'pagination': {'page': 1, 'per_page': 50, 'total': 0, 'total_pages': 0},
+ 'result': {'connected': False,
+            'links': [],
+            'links_total': {'increase': 0, 'decrease': 2},
+            'subgraphs': [[{'type': 'node', 'node_id': '10.1.1.1', 'display_name': '10.1.1.1', ...},
+                           {'node_id': '10.1.1.3', ...}],
+                          [{'node_id': '10.1.123.23', ...},
+                           {'node_id': '10.1.123.24', ...}],
+                          [{'node_id': '192.168.100.100', ...}]]}}
+```
+
+`result.links` lista los enlaces que reciben más rutas más cortas que antes. Aquí
+ninguno las recibe, y dos reciben menos: añada `?change=decrease` para listarlos.
+
+**SDK:**
+
+```python
+graph = topo.graphs.get_by_time("25Nov2021_08h20m45s_7_hosts")
+
+reaction = graph.paths.what_if(failed_nodes=["10.1.1.2", "10.1.1.4"])
+
+print(f"Graph still connected: {reaction['result']['connected']}")
+print(f"Disjointed node groups: {reaction['result']['subgraphs']}")
+print(f"Links with more and fewer paths: {reaction['result']['links_total']}")
+
+losing = graph.paths.what_if(failed_nodes=["10.1.1.2", "10.1.1.4"], change="decrease")
+for link in losing['result']['links']:
+    print(link['edge_key'], link['paths_before'], link['paths_after'])
+```
+
 ## Leer eventos
+
+Los eventos existen para grafos de watcher. En un servidor autoalojado, recogerlos
+necesita un [código de activación](../getting-started/activation.md).
 
 ```python
 for e in graph.events.networks(last_minutes=60)['items']:
@@ -132,7 +194,13 @@ adj = graph.events.adjacency(
     start_time="2024-01-15T10:00:00Z",
     end_time="2024-01-15T11:00:00Z",
 )
+
+# por enlace o prefijo cambiado, up/down y cambios de costo por separado: cuántas veces y entre qué momentos
+for item in graph.events.summary(last_minutes=60)['items']:
+    print(item['event_object'], item['event_status'], item['count'])
 ```
+
+Consulte [Eventos, resumen y estado](../monitoring/events-timeline.md).
 
 ## Filtrar enlaces por atributos de TE
 
@@ -150,13 +218,13 @@ lista de atributos y operadores.
 Lea el resultado de la colocación CSPF de los túneles declarados en un grafo:
 
 ```python
-graph.lsps_list()                                    # every tunnel path
-graph.lsps_list(status="unplaced")                   # only what failed to place
-graph.lsps_list(via_node="10.10.10.2")               # paths crossing a node
-graph.lsps_list(via_edge="10.10.10.1,10.10.10.2")    # paths crossing a link
-graph.lsps_list(include_path=True)                   # add the expanded node path
+graph.lsps_list()                                    # todas las rutas de túneles
+graph.lsps_list(status="unplaced")                   # solo lo que no se colocó
+graph.lsps_list(via_node="10.10.10.2")               # rutas que cruzan un nodo
+graph.lsps_list(via_edge="10.10.10.1,10.10.10.2")    # rutas que cruzan un enlace
+graph.lsps_list(include_path=True)                   # añade la ruta de nodos expandida
 
-graph.lsp("TUN_R1_R3")                               # one tunnel, path always included
+graph.lsp("TUN_R1_R3")                               # un túnel, la ruta siempre incluida
 ```
 
 Cada ruta incluye `placed`, `cost` y — cuando falla — `reason`,
@@ -171,14 +239,16 @@ restricciones indicadas en `binding_constraints` (`bandwidth`, `affinity`,
 Use `via_edge_key` en lugar de `via_edge` para fijar un enlace paralelo/ECMP
 exacto; obtenga la clave con `graph.edges_list(include=["edge_key"])`.
 
-Gestión de túneles:
+Gestión de túneles. En un servidor autoalojado, añadir o cambiar un túnel necesita un
+[código de activación](../getting-started/activation.md), en todos los grafos, también
+en los diagramas YAML; leer y eliminar un túnel almacenado no:
 
 ```python
 graph.add_lsp({"name": "TUN_R1_R3", "src": "10.10.10.1", "dst": "10.10.10.3",
                "bandwidth": "2G"})
 graph.update_lsp("TUN_R1_R3", bandwidth="5G")
 graph.delete_lsp("TUN_R1_R3")
-graph.delete_lsps()                                  # all tunnels on the graph
+graph.delete_lsps()                                  # todos los túneles del grafo
 ```
 
 Compruebe si existe una ruta que satisfaga las restricciones, sin crear un
@@ -218,22 +288,22 @@ referencia de claves YAML y las reglas de colocación CSPF.
 El SDK instala un comando `topo`:
 
 ```bash
-# Graphs
+# Grafos
 topo graphs --list
 topo graphs --latest
 topo graphs --list --protocol ospf --watcher production-watcher
 
-# Collect & upload
+# Recolectar y subir
 topo ingest inventory.yaml --protocol isis
 topo ingest inventory.yaml --output lsdb.txt
 topo ingest inventory.yaml --upload --url http://localhost:8080
 
-# Paths
+# Rutas
 topo path --src 1.1.1.1 --dst 2.2.2.2
 topo path --src 192.168.1.1 --dst 192.168.2.1 --network
 topo path --src 1.1.1.1 --dst 2.2.2.2 --graph-time "2024-01-15T10:30:00Z"
 
-# Upload an existing LSDB file
+# Subir un archivo LSDB existente
 topo upload --file lsdb.txt --vendor FRR --protocol isis
 topo upload --file lsdb.txt --vendor Cisco --protocol ospf --watcher prod-watcher
 ```

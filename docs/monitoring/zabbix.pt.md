@@ -4,14 +4,24 @@ description: "Gere alarmes no Zabbix a partir de eventos do OSPF Watcher: vizinh
 
 # Integração com Zabbix
 
+!!! note "A qual watcher isto se aplica"
+    OSPF e IS-IS Watcher **3.x** (Topolograph 2.x), e watcher **4.x**
+    instalado como **pacote Docker compose**, que grava um log local de eventos
+    enquanto está conectado ao Topolograph. O watcher de um comando não grava log
+    local.
+
+Para notificações não é preciso exportar nada: use os
+[alertas integrados ao Topolograph](index.md#alerts) (webhook, Slack / Mattermost,
+Telegram, e-mail).
+
 Se o Zabbix é o seu sistema de referência para alertas, os Watchers podem
 disparar **alarmes** sobre mudanças de topologia — um vizinho perdido, o
 custo de um link de trânsito alterado, uma rede retirada — junto com o
 restante do seu monitoramento.
 
 !!! note "Requer o Logstash"
-    O caminho do Zabbix usa o perfil padrão (Logstash). Ele **não** está
-    disponível com o perfil Fluent Bit.
+    O caminho do Zabbix passa pelo Logstash. Ele **não** está disponível com o
+    Fluent Bit.
 
 ## O que gera alarme
 

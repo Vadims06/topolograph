@@ -4,11 +4,16 @@ description: 通过 Logstash 或 Fluent Bit 将 OSPF 与 IS-IS Watcher 事件送
 
 # ELK / Kibana 集成
 
+!!! note "适用于哪些 Watcher"
+    OSPF 和 IS-IS Watcher **3.x**（Topolograph 2.x），以及以 **Docker compose
+    安装包**方式安装的 Watcher **4.x**，后者在与 Topolograph 保持连接期间写入
+    本地事件日志。一条命令安装的 Watcher 不写本地日志。
+
 若需要对拓扑事件进行全文搜索、构建仪表盘并保留长期历史记录，请将 Watcher
 的输出发送到 **Elastic Stack（ELK）**。**Logstash**（或 **Fluent Bit**）
 转发每一条事件；**Elasticsearch** 对其建立索引；**Kibana** 让您探索这些数据。
 
-这对应于[部署规模 #3](index.md#deployment-sizes)。
+您也可以在 Topolograph 本身中浏览事件，无需 ELK。
 
 ## 流水线
 
@@ -20,27 +25,19 @@ flowchart LR
 ```
 
 !!! info "Logstash 与 Fluent Bit 对比"
-    - **Logstash**（默认 profile）会与一个 index-creator 容器一起启动，并
-      启用 Zabbix 路径。使用 `docker compose up -d` 启动它。
-    - **Fluent Bit** 是一个更轻量的替代方案（profile 为 `fluent-bit`，仅支持
-      HTTP/Webhook 输出）：
-      ```bash
-      docker compose --profile fluent-bit up -d fluent-bit
-      ```
-      两者发送的 HTTP payload 格式略有不同——如果您编写自定义的消费端，请
-      留意这一点。
+    Logstash 将数据索引到 Elasticsearch 并向 Zabbix 提供数据；Fluent Bit 是更
+    轻量的传输器，仅支持 HTTP/WebHook 输出。两者发送的 HTTP 载荷格式不同。启动
+    各自的命令因 Watcher 而异，参见
+    [OSPF](https://github.com/Vadims06/ospfwatcher/blob/compose-v4.0.0/docs/exporters.md) 和
+    [IS-IS](https://github.com/Vadims06/isiswatcher/blob/main/docs/exporters.md) 指南
+    （3.x：[OSPF](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md)、
+    [IS-IS](https://github.com/Vadims06/isiswatcher/blob/v3/README.md)）。
 
 ## 连接您自己的 ELK
 
 如果您已经在运行 ELK，请在 Watcher 的 `.env` 中设置 `ELASTIC_IP`，并取消
-`logstash/pipeline/logstash.conf` 中 Elastic 代码块的注释。您可以用以下命令
-创建索引模板：
-
-```bash
-sudo docker run -it --rm --env-file=./.env \
-  -v ./logstash/index_template/create.py:/home/watcher/watcher/create.py \
-  vadims06/ospf-watcher:latest python3 ./create.py
-```
+`logstash/pipeline/logstash.conf` 中 Elastic 代码块的注释。对于启用了安全功能的
+ELK，请按照代码仓库指南的说明，从 `logstash/index_template/` 创建索引模板。
 
 还没有 ELK？可以从 [docker-elk](https://github.com/deviantony/docker-elk)
 启动一个。对于演示环境，可以在
@@ -59,7 +56,7 @@ xpack.security.enabled: false
 
 ## Kibana 设置
 
-**索引模板**由 index-creator 容器自动创建。在
+**索引模板**由 index-creator 容器创建。在
 **Management → Stack Management → Index Management → Index Templates** 下，
 您应该能看到如下条目：
 

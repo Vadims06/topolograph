@@ -16,6 +16,8 @@ Les routeurs ouvrent une session TCP vers elle et poussent leur Adj-RIB-In. Le
 watcher ne parle pas BGP, n'établit aucun peering et ne se connecte jamais de
 lui-même à un routeur - il n'ajoute donc aucun état BGP au réseau observé.
 
+[:simple-github: vadims06/bmpwatcher](https://github.com/Vadims06/bmpwatcher){ .md-button }
+
 !!! info "L'état BGP reste séparé de votre graphe IGP"
     Une session BGP est une relation de plan de contrôle, pas un lien de
     transfert. BGP est stocké comme un graphe à part, avec son propre cycle de
@@ -72,6 +74,11 @@ raison d'être des deux flux.
 
 ## Installer le collecteur
 
+!!! note "Compatibilité"
+    Le graphe BGP et ce collecteur demandent
+    [topolograph v2.69](https://github.com/Vadims06/topolograph/releases/tag/v2.69)
+    ou ultérieur ; EVPN demande la v2.73 et BMP Watcher v1.1.0.
+
 Pour l'essayer sans réseau réel, lancez le lab containerlab [13-hosts-demo-bgp](https://github.com/Vadims06/bmpwatcher/tree/master/containerlab/13-hosts-demo-bgp) du dépôt bmpwatcher.
 
 Le collecteur est [**bmpwatcher**](https://github.com/Vadims06/bmpwatcher), publié
@@ -81,13 +88,13 @@ rejeu initial de la table des changements qui suivent. Son README couvre la conf
 BMP côté routeur pour FRR, IOS-XR, Junos et SR OS.
 
 Il faut un compte Topolograph. Le jeton du watcher est fourni avec un watcher
-ajouté sur la page Monitoring.
+ajouté sur la page Supervision. Sur un serveur auto-hébergé, **Topology only**
+fonctionne tel quel ; **Topology + events** demande un
+[code d'activation](../getting-started/activation.md).
 
 ### Ajouter le watcher
 
-Sur topolograph.com :
-
-1. Connectez-vous, ouvrez **Monitoring** et appuyez sur **+ Add watcher**.
+1. Connectez-vous, ouvrez **Supervision** et appuyez sur **+ Ajouter un watcher**.
 2. Choisissez **BMP Watcher** et le mode : **Topology + events** ou **Topology only**.
 3. Exécutez la commande affichée par la page.
 4. Dirigez le BMP de vos routeurs vers `<host-ip>:11019`.
@@ -236,15 +243,15 @@ GET /api/bgp-graph/{bgp_graph_time}/node/{router_id}/routes?evidence=loc_rib
 | `rd` | Route Distinguisher |
 | `vrf` | nom de VRF, résolu vers ses RD via l'inventaire |
 | `rt` | n'importe quel Route Target de la route |
-| `policy` / `evidence` | flux brut, ou `pre_policy` / `post_policy` / `loc_rib` / `fib` |
+| `bmp_rib` / `evidence` | flux brut (`pre`, `post`, `loc-rib`, ...), ou `pre_policy` / `post_policy` / `loc_rib` / `fib` |
 | `as_path_contains` | sous-chaîne n'importe où dans l'AS_PATH |
 | `community` / `large_community` / `extended_community` | recherche par community |
 | `origin`, `local_pref`, `med`, `originator_id`, `label` | filtres d'attributs |
 | `peer_ip`, `nexthop`, `bmp_source` | qui l'a annoncée et comment elle est jointe |
 | `page`, `per_page` | pagination (`per_page` plafonné à 500) |
 
-Chaque route porte VRF/RD/RT, AFI/SAFI, politique et preuve, path ID,
-communities, next hop, labels et origin.
+Chaque route porte VRF/RD/RT, AFI/SAFI, les flux dans lesquels elle a été vue
+(`bmp_ribs`), path ID, communities, next hop, labels et origin.
 
 ### Historique et comparaison
 
@@ -279,30 +286,64 @@ Le route lookup répond à « que fait réellement ce routeur de cette
 destination ? », par opposition à un SPF purement topologique.
 
 ```bash
-GET /api/graph/{graph_time}/route-lookup/{start_node}?destination=192.0.2.5&vrf=Red&with_lsps=1
+curl -sS -X POST "$TOPOLOGRAPH_URL/api/graph/<graph_time>/route-resolution/pe14" \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"destination": "10.100.31.5", "vrf": "Red", "with_lsps": true}'
 ```
+
+La réponse contient une ligne par décision de routage, et les chemins IGP de
+chaque tronçon dans `paths`. Celle-ci vient du graphe de démonstration intégré :
 
 ```json
 {
-  "prefix": "192.0.2.0/24",
-  "start_node": "10.0.0.1",
-  "route_source": "BGP",
-  "admin_distance": 200,
-  "nexthop": "10.0.0.9",
-  "resolution_chain": ["192.0.2.0/24", "10.0.0.9/32"],
-  "path_segments": [{"domain": "17Aug2026_09h05m00s_6_hosts",
-                     "path": ["10.0.0.1", "10.0.0.4", "10.0.0.9"]}],
-  "warning": null
+  "from": {"type": "node", "node_id": "123.14.14.14", "display_name": "pe14", "router_id": "123.14.14.14", "systemid": null},
+  "to": {"type": "network", "prefix": "10.100.31.5/32"},
+  "status": "delivered",
+  "warning": null,
+  "rows": [
+    {"router": {"display_name": "pe14", "...": "..."}, "vrf": "Red",
+     "matched": {"type": "network", "prefix": "10.100.31.0/24"},
+     "route_source": "BGP", "admin_distance": 200,
+     "nexthop": {"display_name": "pe31", "...": "..."}, "nexthop_address": null},
+    {"router": {"display_name": "pe14", "...": "..."}, "path": 1, "hop": 1,
+     "matched": null, "route_source": "IGP", "admin_distance": 110,
+     "nexthop": {"display_name": "core111", "...": "..."}, "nexthop_address": null},
+    "..."
+  ],
+  "paths": [{"cost": 41, "nodes": ["..."], "links": ["..."],
+             "matched": {"type": "network", "prefix": "10.100.31.0/24"}}, "..."],
+  "paths_count": 2,
+  "evidence": {"rib_view": "adj_rib_in", "assumptions": ["import_not_observed"],
+               "observed_by": [{"display_name": "rr1", "...": "..."}, {"display_name": "rr2", "...": "..."}]},
+  "overload": null
 }
+```
+
+`paths` liste au plus 100 chemins à coût égal de chaque tronçon IGP ;
+`paths_count` indique combien il y en a au total pour tous les tronçons. Avec le
+[SDK Python](../automation/python-sdk.md) :
+
+```python
+graph.paths.resolve_route("pe14", "10.100.31.5", vrf="Red")
 ```
 
 L'ordre de décision est délibéré :
 
 1. **Plus long préfixe correspondant** dans la table ou la VRF choisie.
-2. **Sélection du meilleur chemin BGP** - un chemin par préfixe, sur LOCAL_PREF,
-   longueur d'AS_PATH, ORIGIN et MED, avant toute comparaison entre protocoles.
-   Une observation Loc-RIB clôt la comparaison : c'est le choix du routeur
-   lui-même.
+2. **Sélection du meilleur chemin BGP** - un chemin par préfixe (RFC 4271 §9.1 ;
+   RFC 4456 pour les routes réfléchies, RFC 4364 pour les VPN), sur les attributs
+   que porte le flux d'un collecteur :
+
+    1. `LOCAL_PREF` le plus élevé
+    2. `AS_PATH` le plus court
+    3. `ORIGIN` le plus bas (IGP < EGP < incomplete)
+    4. `MED` le plus bas, comparé uniquement au sein d'un même AS voisin
+    5. route apprise par eBGP préférée à une route apprise par iBGP
+    6. `ORIGINATOR_ID` / BGP Identifier le plus bas
+
+    Une observation Loc-RIB clôt la comparaison avant ces étapes : c'est le choix
+    du routeur lui-même, pas un candidat à reclasser.
+
 3. **Distance administrative** entre les candidats survivants de protocoles
    différents.
 4. **Résolution récursive du next hop**, protégée contre les boucles et la
@@ -435,6 +476,6 @@ ci-dessus. Un pas-à-pas sur les données de démonstration est dans le
 
 - [bmpwatcher sur GitHub](https://github.com/Vadims06/bmpwatcher)
 - [OSPF Watcher](ospf-watcher.md) · [IS-IS Watcher](isis-watcher.md)
-- [Événements, timeline et statut](events-timeline.md)
+- [Événements, résumé et statut](events-timeline.md)
 - [Session BGP-LS](../ingestion/bgp-ls.md) - BGP-LS transporte la topologie
   *IGP*, un sujet différent de l'état de routage BGP décrit ici

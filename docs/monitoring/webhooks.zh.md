@@ -1,12 +1,21 @@
 ---
-description: 将 OSPF 与 IS-IS Watcher 事件发送到 WebHook，四步配置 Slack Incoming Webhook，Logstash 与 Fluent Bit 两种配置均适用。
+description: 将 OSPF 与 IS-IS Watcher 事件从本地事件日志发送到 WebHook，四步配置 Slack Incoming Webhook。
 ---
 
 # Webhooks & Slack
 
-若需要即时的、面向人的通知，Watcher 可以将每一个事件 `POST` 到一个
+!!! note "适用于哪些 Watcher"
+    OSPF 和 IS-IS Watcher **3.x**（Topolograph 2.x），以及以 **Docker compose
+    安装包**方式安装的 Watcher **4.x**，后者在与 Topolograph 保持连接期间写入
+    本地事件日志。一条命令安装的 Watcher 不写本地日志。
+
+接收通知无需导出：使用
+[Topolograph 内置的告警](index.md#alerts)（webhook、Slack / Mattermost、
+Telegram、电子邮件）。
+
+Watcher 的导出器还可以将每一个事件 `POST` 到一个
 **WebHook**——像 **Slack** 这样的通讯工具可以直接接收它。邻接关系一旦
-中断，或开销一旦发生变化，一条消息就会立即出现在您的频道中。
+中断，或开销一旦发生变化，一条消息就会出现在您的频道中。
 
 ## 四步接入 Slack
 
@@ -18,10 +27,10 @@ description: 将 OSPF 与 IS-IS Watcher 事件发送到 WebHook，四步配置 S
 
 就是这样——拓扑事件现在会以 Slack 消息的形式送达。
 
-!!! tip "支持 Fluent Bit"
-    WebHook/HTTP 输出路径在 Logstash 和更轻量的
-    [Fluent Bit](elk-kibana.md) profile 下**都可用**，因此即使在没有 ELK
-    的最小化部署中，您也可以获得通知。
+!!! tip "Fluent Bit"
+    以上步骤使用 Logstash。Fluent Bit 也可以发送到由 `WEBHOOK_HOST`、
+    `WEBHOOK_PORT`、`WEBHOOK_URI` 和 `WEBHOOK_TLS_ON` 指定的 HTTP 端点，但载荷
+    格式不同。
 
 ## 一条通知包含什么
 

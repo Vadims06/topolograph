@@ -1,5 +1,5 @@
 ---
-description: 使用 Docker Compose 运行自托管 Topolograph：克隆 topolograph-docker，启动 Web 应用与数据库，可选添加 MCP 服务器和 Watcher。
+description: 使用 Docker Compose 运行自托管 Topolograph：克隆 topolograph-docker，启动 Web 应用与数据库，登录、创建 API 令牌并连接 MCP 服务器。
 ---
 
 # 使用 Docker 快速开始
@@ -50,11 +50,11 @@ http://localhost:8080/
 | `TOPOLOGRAPH_PORT` | Web UI 端口（默认 `8080`）。重启后打开 `http://localhost:<port>/`。 |
 | `DNS` | DNS 服务器的 IP，用于在图上将路由器 ID 解析为设备名称。 |
 | `DNS_LOOKUP_DEADLINE_SEC` | 上传时等待 DNS 名称的最长秒数（默认 `5`）。未及时解析的节点仍以 IP 作为标签。 |
-| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`、`TOPOLOGRAPH_WEB_API_PASSWORD` | 用于 REST API 请求的凭据。 |
-| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | 允许调用 API 的源 IP 范围白名单。 |
+| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`、`TOPOLOGRAPH_WEB_API_PASSWORD` | 服务器的管理员账户：用于登录和[激活](activation.md)。 |
+| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | 允许使用登录名和密码调用 API 的源 IP 范围。带令牌的请求不按此列表检查。 |
 | `MCP_PORT` | 内置 [MCP server](../automation/mcp-server.md) 使用的端口（默认 `8000`）。 |
 
-如需使用令牌代替密码，请在 **API → Token** 中创建。
+脚本使用令牌登录：在**设置 → API 令牌**中创建。
 
 更改端口或其他值之后，重新应用它：
 
@@ -77,9 +77,10 @@ print(res.json())
 验证是否生效：
 
 1. 在浏览器中打开 `http://localhost:8080/`。
-2. 前往 **Login → Local login**，使用
+2. 点击**登录**，使用
    `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `TOPOLOGRAPH_WEB_API_PASSWORD` 登录。
-3. **API → Authorised source IP ranges** 标签页应列出来自
+   该账户是服务器的管理员。
+3. **设置 → 允许的 IP** 中应列出来自
    `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` 的范围。
 
 ## 包含哪些内容
@@ -89,6 +90,9 @@ print(res.json())
 - **Topolograph** Web 应用程序 + 数据库。
 - 位于 `http://localhost:8000/mcp` 的 **MCP server**，用于
   [LLM/代理访问](../automation/mcp-server.md)。
+
+[Watcher](../monitoring/index.md) 运行在各自的 Linux 主机上，在服务器
+[激活](activation.md)后于**监控**页面添加。
 
 !!! note "托管选项"
     不想自托管？可以使用 [topolograph.com](https://topolograph.com) 上的托管实例。

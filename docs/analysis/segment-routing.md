@@ -81,27 +81,34 @@ the strict list is also `null` when a hop has several equal parallel links.
 Before 3.2.2 the lists came from the lowest topology in which every router of
 the path had a locator.
 
-The public API returns them as `sid_lists`, one entry per path. Each SID also
-carries its behavior and the routers it belongs to, left out below:
+The public API returns them as `sid_list` on each item of `paths`. Each SID
+also carries its behavior and the routers it belongs to, left out below:
 
 ```bash
-curl -H "Authorization: Bearer $TOKEN" \
+curl -H "Authorization: Bearer <token>" \
   "https://topolograph.com/api/graph/<graph_time>/path/router1/router6?mt_id=2"
 ```
 
 ```json
 {
-  "spt_path_nodes_name_as_ll_in_ll": [["router1", "router3", "router6"]],
   "cost": 20,
-  "sid_lists": [{
-    "mt_id": 2,
-    "minimal": [{"sid": "fc00:0:6::"}],
-    "strict": [
-      {"sid": "fc00:0:1:1::"},
-      {"sid": "fc00:0:3:4::"},
-      {"sid": "fc00:0:6::"}
-    ]
-  }]
+  "paths_count": 1,
+  "paths": [{
+    "cost": 20,
+    "nodes": ["..."],
+    "links": ["..."],
+    "sid_list": {
+      "mt_id": 2,
+      "minimal": [{"sid": "fc00:0:6::"}],
+      "strict": [
+        {"sid": "fc00:0:1:1::"},
+        {"sid": "fc00:0:3:4::"},
+        {"sid": "fc00:0:6::"}
+      ],
+      "compressed": {"...": "see below"}
+    }
+  }],
+  "...": "..."
 }
 ```
 
@@ -110,8 +117,9 @@ takes `mt_id`):
 
 ```python
 path = graph.paths.shortest("router1", "router6", mt_id=2)
-for sid_list in path.sid_lists or []:
-    print([sid["sid"] for sid in sid_list["minimal"] or []])
+for p in path.paths:
+    sid_list = p.get("sid_list") or {}
+    print([sid["sid"] for sid in sid_list.get("minimal") or []])
 ```
 
 ## SR path type { #sr-path-type }
@@ -209,7 +217,7 @@ has the REPLACE-CSID flavor, and all share one locator block and compression
 scheme ([RFC 9800 §6.4](https://www.rfc-editor.org/rfc/rfc9800#section-6.4)).
 Topolograph packs, composes and walks REPLACE-CSID sequences, too.
 
-In the API every `sid_lists` entry has `compressed`: the format in use
+In the API every `sid_list` has `compressed`: the format in use
 (`compression`), the formats this path can be written in (`offered_formats`),
 and, for each list, one item per address and the SIDs it carries. A list is
 `null` when its format cannot express it:
@@ -218,9 +226,12 @@ and, for each list, one item per address and the SIDs it carries. A list is
 "compressed": {
   "compression": "next",
   "offered_formats": ["none", "next"],
+  "minimal": [
+    {"sid": "fc00:0:6::", "sids": [{"sid": "fc00:0:6::", "...": "..."}]}
+  ],
   "strict": [
-    {"sid": "fc00:0:1:e000:2:e001:3:e001",
-     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+    {"sid": "fc00:0:1:1:3:4:6:0",
+     "sids": [{"sid": "fc00:0:1:1::"}, {"sid": "fc00:0:3:4::"}, {"sid": "fc00:0:6::"}]}
   ]
 }
 ```
@@ -254,7 +265,7 @@ A list that stops early shows where and why:
 ![A SID list that stops at r3 on a SID no router advertises](../static/ui/sr-sid-list-stop.png)
 
 ```bash
-curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+curl -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
   -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
 ```

@@ -5,8 +5,8 @@ description: "Import de la LSDB OSPF ou IS-IS en fichier texte : pourquoi un seu
 # Import de fichier texte
 
 La façon la plus simple d'importer une topologie dans Topolograph : copiez la
-base de données d'état de liens depuis **un seul** routeur et collez-la (ou
-importez-la). Aucun agent, aucun tunnel, rien qui touche au réseau en
+base de données d'état de liens depuis **un seul** routeur dans un fichier texte
+et importez-le. Aucun agent, aucun tunnel, rien qui touche au réseau en
 production.
 
 C'est la méthode d'import **manuelle**.
@@ -45,10 +45,14 @@ Topolograph les analyse ensemble.
 
 1. Ouvrez Topolograph (`http://localhost:8080/` pour une
    [installation locale](../getting-started/quickstart-docker.md)).
-2. Démarrez un import de topologie et collez ou joignez votre fichier texte.
+2. Ouvrez **Graphes**, appuyez sur **+ Ajouter** et choisissez **Sortie LSDB**.
 3. Sélectionnez le **fournisseur** et le **protocole** correspondants
    (OSPF / IS-IS).
-4. Validez. Topolograph analyse la base de données et affiche le graphe.
+4. Déposez votre fichier texte dans le formulaire.
+5. Si vous le souhaitez, ajoutez une **Description** (par exemple
+   `dc1-core, before R5 replacement`) pour retrouver l'instantané plus tard.
+6. Appuyez sur **Charger**. Topolograph analyse la base de données et affiche le
+   graphe.
 
 ![Import d'un fichier texte LSDB et construction de chemins courts](../static/ui/upload-lsdb.png)
 
@@ -66,7 +70,7 @@ apparaissant/disparaissant. Voir
 
 ## Importer via l'API à la place
 
-Tout ce que vous pouvez coller, vous pouvez aussi le `POST`er. Le
+Le même texte LSDB peut être envoyé avec une requête `POST`. Le
 [SDK Python](../automation/python-sdk.md) encapsule cela — et peut même
 collecter la LSDB depuis vos équipements via SSH et l'importer en une seule
 étape :

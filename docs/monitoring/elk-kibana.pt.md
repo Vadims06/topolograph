@@ -4,12 +4,18 @@ description: Envie eventos dos Watchers OSPF e IS-IS ao Elasticsearch via Logsta
 
 # Integração com ELK / Kibana
 
+!!! note "A qual watcher isto se aplica"
+    OSPF e IS-IS Watcher **3.x** (Topolograph 2.x), e watcher **4.x**
+    instalado como **pacote Docker compose**, que grava um log local de eventos
+    enquanto está conectado ao Topolograph. O watcher de um comando não grava log
+    local.
+
 Para busca full-text, dashboards e histórico de longo prazo dos eventos de
 topologia, envie a saída do Watcher para a **Elastic Stack (ELK)**. O
 **Logstash** (ou o **Fluent Bit**) encaminha cada evento; o
 **Elasticsearch** o indexa; o **Kibana** permite explorá-lo.
 
-Isso corresponde ao [tamanho de implantação #3](index.md#deployment-sizes).
+Os eventos também podem ser consultados no próprio Topolograph, sem ELK.
 
 ## Pipeline
 
@@ -21,28 +27,21 @@ flowchart LR
 ```
 
 !!! info "Logstash vs Fluent Bit"
-    - O **Logstash** (perfil padrão) sobe junto com um container
-      index-creator e habilita o caminho do Zabbix. Suba com
-      `docker compose up -d`.
-    - O **Fluent Bit** é uma alternativa mais leve (perfil `fluent-bit`,
-      apenas saída HTTP/Webhook):
-      ```bash
-      docker compose --profile fluent-bit up -d fluent-bit
-      ```
-      Os dois enviam payloads HTTP em formatos ligeiramente diferentes —
-      tenha isso em mente se você escrever consumidores personalizados.
+    O Logstash indexa no Elasticsearch e alimenta o Zabbix; o Fluent Bit é um
+    encaminhador mais leve, com saída apenas HTTP/WebHook. Eles enviam payloads HTTP em
+    formatos diferentes. Os comandos que iniciam cada um diferem entre os watchers, veja
+    os guias de
+    [OSPF](https://github.com/Vadims06/ospfwatcher/blob/compose-v4.0.0/docs/exporters.md) e
+    [IS-IS](https://github.com/Vadims06/isiswatcher/blob/main/docs/exporters.md)
+    (3.x: [OSPF](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md),
+    [IS-IS](https://github.com/Vadims06/isiswatcher/blob/v3/README.md)).
 
 ## Conectando seu ELK
 
 Se você já roda o ELK, defina `ELASTIC_IP` no `.env` do Watcher e
-descomente o bloco Elastic em `logstash/pipeline/logstash.conf`. Você pode
-criar os index templates com:
-
-```bash
-sudo docker run -it --rm --env-file=./.env \
-  -v ./logstash/index_template/create.py:/home/watcher/watcher/create.py \
-  vadims06/ospf-watcher:latest python3 ./create.py
-```
+descomente o bloco Elastic em `logstash/pipeline/logstash.conf`. Para um ELK com
+segurança habilitada, crie os index templates a partir de `logstash/index_template/`
+como o guia do repositório descreve.
 
 Ainda não tem ELK? Suba um a partir do
 [docker-elk](https://github.com/deviantony/docker-elk). Para uma demo,
@@ -62,8 +61,7 @@ xpack.security.enabled: false
 
 ## Configuração do Kibana
 
-**Index templates** são criados automaticamente pelo container
-index-creator. Em **Management → Stack Management → Index Management →
+**Index templates** são criados pelo container index-creator. Em **Management → Stack Management → Index Management →
 Index Templates** você deve ver entradas como:
 
 - `ospf-watcher-costs-changes`

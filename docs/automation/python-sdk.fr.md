@@ -4,8 +4,7 @@ description: "SDK Python de Topolograph : installation depuis PyPI, import et re
 
 # SDK Python
 
-Le **SDK Python Topolograph** est un client Python orienté objet pour l'API
-REST — accompagné d'un **collecteur SSH** intégré qui récupère les LSDB de vos
+Le **SDK Python Topolograph** est un client Python de l'API REST de Topolograph, avec un **collecteur SSH** intégré qui récupère les LSDB de vos
 équipements, et d'une **CLI** `topo` construite par-dessus.
 
 [:simple-pypi: topolograph-sdk sur PyPI](https://pypi.org/project/topolograph-sdk/){ .md-button }
@@ -18,8 +17,8 @@ pip install topolograph-sdk
 ```
 
 !!! info "Versions"
-    Les exemples concernent le SDK 1.1 et topolograph.com. L'image auto-hébergée 2.73
-    répond à certains de ces appels dans un format plus ancien.
+    Les exemples concernent le SDK 1.1 et Topolograph 3, auto-hébergé ou
+    topolograph.com.
 
 ## Connexion
 
@@ -37,9 +36,12 @@ print(graph.status()['status'])
 ```
 
 !!! info "Authentification (par ordre de priorité)"
-    1. Paramètre **Token** — `Topolograph(url=..., token=...)`
-    2. **Environnement** — `export TOPOLOGRAPH_TOKEN=...`
-    3. **Authentification de base** — `Topolograph(url=..., username=..., password=...)`
+    1. Paramètre **Token** : `Topolograph(url=..., token=...)`
+    2. **Environnement** : `export TOPOLOGRAPH_TOKEN=...`
+
+    Créez le jeton dans l'interface : **Paramètres**, onglet **Jetons d'API**,
+    **Créer un jeton**. `username` et `password` fonctionnent encore, mais sont
+    obsolètes.
 
 ## Collecter la topologie via SSH
 
@@ -94,8 +96,8 @@ est fourni avec le projet.
 graphs = topo.graphs.list(protocol="ospf")
 graph = topo.graphs.get_by_time("2024-01-15T10:30:00Z")
 
-for node in graph.nodes.get():
-    print(node.name, node.id)
+for node in graph.nodes.all():
+    print(node['display_name'], node['node_id'])
 
 graph.networks.find_by_ip("10.10.10.1")
 graph.networks.find_by_node("1.1.1.1")
@@ -108,6 +110,8 @@ graph.networks.find_by_network("10.10.10.0/24")
 # Shortest path between nodes
 path = graph.paths.shortest("1.1.1.1", "2.2.2.2")
 print(path.cost)
+# at most 100 equal-cost paths are listed; this is the full number
+print(path.raw.get("paths_count"))
 for p in path.paths:
     print(" -> ".join(n["display_name"] for n in p["nodes"]))
 
@@ -122,7 +126,68 @@ for p in answer["result"]["paths_after"]:
     print(" -> ".join(n["display_name"] for n in p["nodes"]))
 ```
 
+## Réaction du réseau à une panne
+
+Cas de test : éteindre les nœuds `10.1.1.2` et `10.1.1.4` sur une topologie de 7
+routeurs.
+
+![Topologie de test de 7 routeurs](../static/ui/seven-routers-two-failed.png)
+
+Les questions auxquelles le test répond :
+
+* Un lien va-t-il être surchargé ?
+* L'accessibilité du réseau va-t-elle être rompue, et des nœuds seront-ils isolés ?
+
+**API REST :**
+
+```python
+import requests
+from pprint import pprint as pp
+r = requests.post('http://<topolograph-host>/api/graph/<graph_time>/analyse/what-if',
+                  headers={'Authorization': 'Bearer <token>'},
+                  json={"failed_nodes": ["10.1.1.2", "10.1.1.4"]})
+pp(r.json())
+```
+
+Réponse :
+
+```python
+{'pagination': {'page': 1, 'per_page': 50, 'total': 0, 'total_pages': 0},
+ 'result': {'connected': False,
+            'links': [],
+            'links_total': {'increase': 0, 'decrease': 2},
+            'subgraphs': [[{'type': 'node', 'node_id': '10.1.1.1', 'display_name': '10.1.1.1', ...},
+                           {'node_id': '10.1.1.3', ...}],
+                          [{'node_id': '10.1.123.23', ...},
+                           {'node_id': '10.1.123.24', ...}],
+                          [{'node_id': '192.168.100.100', ...}]]}}
+```
+
+`result.links` liste les liens qui reçoivent plus de plus courts chemins
+qu'avant. Ici aucun n'en reçoit davantage et deux en reçoivent moins : ajoutez
+`?change=decrease` pour les lister.
+
+**SDK :**
+
+```python
+graph = topo.graphs.get_by_time("25Nov2021_08h20m45s_7_hosts")
+
+reaction = graph.paths.what_if(failed_nodes=["10.1.1.2", "10.1.1.4"])
+
+print(f"Graph still connected: {reaction['result']['connected']}")
+print(f"Disjointed node groups: {reaction['result']['subgraphs']}")
+print(f"Links with more and fewer paths: {reaction['result']['links_total']}")
+
+losing = graph.paths.what_if(failed_nodes=["10.1.1.2", "10.1.1.4"], change="decrease")
+for link in losing['result']['links']:
+    print(link['edge_key'], link['paths_before'], link['paths_after'])
+```
+
 ## Lire les événements
+
+Les événements existent pour les graphes de watchers. Sur un serveur
+auto-hébergé, leur collecte demande un
+[code d'activation](../getting-started/activation.md).
 
 ```python
 for e in graph.events.networks(last_minutes=60)['items']:
@@ -132,7 +197,13 @@ adj = graph.events.adjacency(
     start_time="2024-01-15T10:00:00Z",
     end_time="2024-01-15T11:00:00Z",
 )
+
+# per changed link or prefix, up/down and cost changes apart: how often and between which times
+for item in graph.events.summary(last_minutes=60)['items']:
+    print(item['event_object'], item['event_status'], item['count'])
 ```
+
+Voir [Événements, résumé et statut](../monitoring/events-timeline.md).
 
 ## Filtrer les liens par attributs TE
 
@@ -172,7 +243,10 @@ Utilisez `via_edge_key` au lieu de `via_edge` pour cibler un lien
 parallèle/ECMP précis ; obtenez la clé via
 `graph.edges_list(include=["edge_key"])`.
 
-Gestion des tunnels :
+Gestion des tunnels. Sur un serveur auto-hébergé, ajouter ou modifier un tunnel
+demande un [code d'activation](../getting-started/activation.md), dans tous les
+graphes, y compris les schémas YAML ; lire et supprimer un tunnel enregistré n'en
+demande pas :
 
 ```python
 graph.add_lsp({"name": "TUN_R1_R3", "src": "10.10.10.1", "dst": "10.10.10.3",

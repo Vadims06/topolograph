@@ -5,8 +5,7 @@ description: "Carga de la LSDB OSPF o IS-IS como archivo de texto: por qué bast
 # Carga de Archivo de Texto
 
 La forma más simple de introducir una topología en Topolograph: copie la
-Base de Datos de Estado de Enlace de **un** router y péguela (o súbala). Sin
-agentes, sin túneles, nada que toque la red en vivo.
+Base de Datos de Estado de Enlace de **un** router en un archivo de texto y súbalo. Sin agentes, sin túneles, nada que toque la red en vivo.
 
 ![Suba un archivo de texto LSDB y construya rutas cortas](../static/ui/upload-lsdb.png)
 
@@ -39,10 +38,13 @@ Topolograph las analiza en conjunto.
 
 1. Abra Topolograph (`http://localhost:8080/` para una
    [instalación local](../getting-started/quickstart-docker.md)).
-2. Inicie una carga de topología y pegue o adjunte su archivo de texto.
+2. Abra **Grafos**, pulse **+ Añadir** y elija **Salida de LSDB**.
 3. Seleccione el **proveedor** y el **protocolo** (OSPF / IS-IS)
    correspondientes.
-4. Envíe. Topolograph analiza la base de datos y renderiza el grafo.
+4. Suelte su archivo de texto en el formulario.
+5. Opcionalmente, añada una **Descripción** (p. ej. `dc1-core, before R5 replacement`)
+   para encontrar la instantánea más tarde.
+6. Pulse **Cargar**. Topolograph analiza la base de datos y renderiza el grafo.
 
 ![Subir un archivo de texto LSDB y construir rutas cortas](../static/ui/upload-lsdb.png)
 
@@ -59,7 +61,7 @@ Consulte [Comparación de Estados de Red](../analysis/comparing-states.md).
 
 ## Cargar mediante la API en su lugar
 
-Todo lo que puede pegar, también puede `POST`. El
+El mismo texto de la LSDB se puede enviar con una solicitud `POST`. El
 [SDK de Python](../automation/python-sdk.md) envuelve esto — e incluso puede
 recolectar la LSDB de sus dispositivos por SSH y subirla en un solo paso:
 

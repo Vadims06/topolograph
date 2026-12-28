@@ -26,6 +26,12 @@ chemins placés sont dessinés sur le canevas.
     Les tunnels se déclarent dans un diagramme YAML ou s'ajoutent avec l'API ou
     le SDK à tout graphe dont vous êtes propriétaire.
 
+!!! info "Code d'activation"
+    Sur un serveur auto-hébergé, ajouter ou modifier un tunnel TE demande un
+    [code d'activation](../getting-started/activation.md), dans tous les graphes,
+    y compris les schémas YAML. Lire, conserver et supprimer un tunnel enregistré
+    n'en demande pas.
+
 ## Un tunnel en YAML
 
 ```yaml
@@ -79,6 +85,12 @@ Les liens déclarent les mêmes attributs TE que ceux couverts sur la
 (`temetric`, `max_rsrv_link_bw`, `admin_group`/affinité, `srlg`,
 `unreserved_bw_0`…`unreserved_bw_7`) — pas de nommage distinct pour les
 besoins MPLS.
+
+Les valeurs de bande passante des liens sont en octets par seconde, comme dans
+les RFC, tandis que la `bandwidth` d'un tunnel est en bits par seconde :
+`unreserved_bw_7: 1250000000` vaut 10 Gbps. Un tunnel qui demande de la bande
+passante n'est pas placé sur un lien sans `unreserved_bw_N` pour sa priorité de
+setup.
 
 ### `autoroute`
 
@@ -138,28 +150,37 @@ sauts, puis l'ordre lexicographique des noms de nœuds.
 
 `GET /api/graph/{graph_time}/lsps` et
 `GET /api/graph/{graph_time}/lsps/{name}` renvoient le résultat de
-placement de chaque chemin aux côtés de sa configuration déclarée :
+placement de chaque chemin aux côtés de sa configuration déclarée. Ici, le
+chemin standby demande plus de bande passante que n'en ont les liens :
 
 ```json
 {
   "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
-  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
+  "bandwidth": "2G",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "Router1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "Router3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20
+      "reason_code": null,
+      "binding_constraints": [],
+      "cost": 20,
+      "path": {"cost": 20, "nodes": ["..."], "links": ["..."]}
     },
     "secondary": {
+      "role": "standby",
+      "bandwidth": "20G",
       "placed": false,
-      "reason": "...",
+      "reason": "no path from '10.10.10.1' to '10.10.10.3' satisfies the requested constraints: bandwidth >= 20Gbps at setup priority 7; blocked by '10.10.10.1' -> '10.10.10.3' (1Gbps available), '10.10.10.2' -> '10.10.10.3' (8Gbps available)",
       "reason_code": "constraints_unsatisfiable",
       "binding_constraints": ["bandwidth"],
-      "cost": null
+      "cost": null,
+      "path": null
     }
-  }
+  },
+  "revision": 0
 }
 ```
 
@@ -175,7 +196,7 @@ côtés, `reason_code` donne la catégorie lisible par machine et
 | `endpoint_not_found` | `src`/`dst` n'est pas dans le graphe | corriger l'extrémité |
 
 Plusieurs entrées dans `binding_constraints` signifient qu'elles ne
-bloquent qu'en combinaison — en lever une seule suffit.
+bloquent qu'en combinaison : en relâcher une seule ne suffit pas.
 
 Filtres utiles sur le point de terminaison de liste :
 
@@ -193,8 +214,10 @@ placés pris en compte :
 
 ```python
 graph.edges_list(include=["lsp_left_bw"])
-# -> ..., "lsp_left_bw_7": ..., "lsp_reserved_bw": "7Gbps",
-#    "lsp_left_bw": "3Gbps", "lsp_bandwidth_usage": "7Gbps/3Gbps"
+# {'items': [{'edge_key': '10.10.10.1|10.10.10.2|ord:0', 'unreserved_bw_7': 1250000000,
+#             'lsp_left_bw_7': 1000000000.0, 'lsp_reserved_bw': '2Gbps',
+#             'lsp_left_bw': '8Gbps', 'lsp_bandwidth_usage': '2Gbps/8Gbps', ...}, ...],
+#  'pagination': {...}}
 ```
 
 ## Chemin CSPF, sans déclarer de tunnel
@@ -210,8 +233,11 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'cost': 42, 'paths': [...], 'reason': '', ...}
-# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 20, 'paths': [{'cost': 20, 'nodes': [...], 'links': [...]}], 'reason': '',
+#  'from': {...}, 'to': {...}}
+# or, if nothing fits:
+# {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...',
+#  'reason_code': 'constraints_unsatisfiable', 'binding_constraints': ['bandwidth'], ...}
 ```
 
 La réponse tient compte de la bande passante que **les tunnels déjà

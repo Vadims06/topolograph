@@ -22,6 +22,11 @@ SR-TE 风格）。Topolograph 会对它们运行 CSPF（Constrained Shortest Pat
 !!! info "隧道的来源"
     可以在 YAML 拓扑图中声明隧道，也可以通过 API 或 SDK 将隧道添加到您拥有的任何图上。
 
+!!! info "激活码"
+    在自托管服务器上，添加或修改 TE 隧道需要
+    [激活码](../getting-started/activation.md)，适用于所有图，包括 YAML 图。读取、
+    保留和删除已存储的隧道不需要激活码。
+
 ## YAML 中的隧道
 
 ```yaml
@@ -73,6 +78,10 @@ lsps:
 中相同的 TE 属性（`temetric`、`max_rsrv_link_bw`、`admin_group`/affinity、`srlg`、
 `unreserved_bw_0`…`unreserved_bw_7`）——不为 MPLS 场景单独命名。
 
+链路带宽的值按 RFC 的规定以字节每秒为单位，而隧道的 `bandwidth` 以比特每秒为单位：
+`unreserved_bw_7: 1250000000` 即 10 Gbps。要求带宽的隧道不会放置在缺少其 setup
+priority 对应的 `unreserved_bw_N` 的链路上。
+
 ### `autoroute`
 
 **已建立信令的 LSP 不会自动重定向流量**——这与真实的 RSVP-TE/SR-TE 行为一致：
@@ -118,28 +127,36 @@ ECMP 的平局按确定性方式打破：先比较跳数最少，再按节点名
 ## 读取放置结果
 
 `GET /api/graph/{graph_time}/lsps` 和 `GET /api/graph/{graph_time}/lsps/{name}`
-会返回每条路径的放置结果，以及其声明的配置：
+会返回每条路径的放置结果，以及其声明的配置。下例中的备用路径请求的带宽超过了链路所能提供的：
 
 ```json
 {
   "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
-  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
+  "bandwidth": "2G",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "Router1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "Router3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20
+      "reason_code": null,
+      "binding_constraints": [],
+      "cost": 20,
+      "path": {"cost": 20, "nodes": ["..."], "links": ["..."]}
     },
     "secondary": {
+      "role": "standby",
+      "bandwidth": "20G",
       "placed": false,
-      "reason": "...",
+      "reason": "no path from '10.10.10.1' to '10.10.10.3' satisfies the requested constraints: bandwidth >= 20Gbps at setup priority 7; blocked by '10.10.10.1' -> '10.10.10.3' (1Gbps available), '10.10.10.2' -> '10.10.10.3' (8Gbps available)",
       "reason_code": "constraints_unsatisfiable",
       "binding_constraints": ["bandwidth"],
-      "cost": null
+      "cost": null,
+      "path": null
     }
-  }
+  },
+  "revision": 0
 }
 ```
 
@@ -153,8 +170,8 @@ ECMP 的平局按确定性方式打破：先比较跳数最少，再按节点名
 | `ero_strict_hop_unreachable` | 某个严格跳与上一跳之间没有边相连 | 修正 `ero` |
 | `endpoint_not_found` | `src`/`dst` 不在图中 | 修正端点 |
 
-`binding_constraints` 中出现多个条目，意味着它们是组合起来才造成阻塞——
-解除其中任意一个即可。
+`binding_constraints` 中出现多个条目，意味着它们是组合起来才造成阻塞：只放宽其中
+一个是不够的。
 
 列表端点上的实用筛选参数：
 
@@ -171,8 +188,10 @@ graph.lsps_list(via_edge="10.10.10.1,10.10.10.2")
 
 ```python
 graph.edges_list(include=["lsp_left_bw"])
-# -> ..., "lsp_left_bw_7": ..., "lsp_reserved_bw": "7Gbps",
-#    "lsp_left_bw": "3Gbps", "lsp_bandwidth_usage": "7Gbps/3Gbps"
+# {'items': [{'edge_key': '10.10.10.1|10.10.10.2|ord:0', 'unreserved_bw_7': 1250000000,
+#             'lsp_left_bw_7': 1000000000.0, 'lsp_reserved_bw': '2Gbps',
+#             'lsp_left_bw': '8Gbps', 'lsp_bandwidth_usage': '2Gbps/8Gbps', ...}, ...],
+#  'pagination': {...}}
 ```
 
 ## CSPF 路径，无需声明隧道
@@ -186,8 +205,11 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'cost': 42, 'paths': [...], 'reason': '', ...}
-# 如果没有路径满足条件：{'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 20, 'paths': [{'cost': 20, 'nodes': [...], 'links': [...]}], 'reason': '',
+#  'from': {...}, 'to': {...}}
+# 如果没有路径满足条件：
+# {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...',
+#  'reason_code': 'constraints_unsatisfiable', 'binding_constraints': ['bandwidth'], ...}
 ```
 
 该结果会计入**已声明隧道所占用**的带宽：在带有 `lsps:` 部分的拓扑上，

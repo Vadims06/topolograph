@@ -1,5 +1,5 @@
 ---
-description: "Real-time monitoring with the OSPF, IS-IS and BMP Watchers: detected events, GRE and BGP-LS connection modes, deployment sizes, heartbeats and event export."
+description: "Real-time monitoring with the OSPF, IS-IS and BMP Watchers: detected events, GRE, Pure L2 and BGP-LS connection modes, installation, watcher status and alerts."
 ---
 
 # Real-Time Monitoring
@@ -17,7 +17,7 @@ There are three Watchers, one per protocol, built on the same architecture:
 
     ---
 
-    Monitors live OSPF topology changes via GRE or BGP-LS.
+    Monitors live OSPF topology changes via GRE, Pure L2 or BGP-LS.
 
     [:octicons-arrow-right-24: OSPF Watcher](ospf-watcher.md)
 
@@ -40,6 +40,22 @@ There are three Watchers, one per protocol, built on the same architecture:
 </div>
 
 
+## Where watchers work { #where-watchers-work }
+
+Topolograph 3 works with OSPF and IS-IS Watcher 4.x; Topolograph 2.x with
+watcher 3.x ([OSPF](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md),
+[IS-IS](https://github.com/Vadims06/isiswatcher/blob/v3/README.md)).
+
+- Watchers work on topolograph.com and on a self-hosted server that has been
+  [activated](../getting-started/activation.md).
+- On a self-hosted server without an activation code, only the
+  [BMP Watcher](bmp-watcher.md) in **Topology only** mode works.
+- Up to 3 watchers per account on topolograph.com, and per installation on a
+  self-hosted server. BMP Watchers in **Topology only** mode are not counted.
+- On topolograph.com watcher access lasts 1 year from the first watcher and is
+  renewed with a button. At its end watchers stop; 30 days later they are deleted
+  with their graphs and events. A self-hosted server does not delete this data.
+
 ## What you see in Topolograph
 
 A watcher's events land on the graph and on its timeline, in the Monitoring page and in the Events tab of a graph.
@@ -56,20 +72,17 @@ A watcher's events land on the graph and on its timeline, in the Monitoring page
 
 ## What a Watcher does
 
-A Watcher passively listens to the IGP control plane — over a
-[GRE adjacency](../ingestion/gre.md) or a [BGP-LS session](../ingestion/bgp-ls.md) —
-and for every change it:
-
-1. **feeds the topology** into Topolograph (so the graph stays current), and
-2. **emits an event** that can be shipped to one or more destinations:
+A Watcher passively listens to the IGP control plane, over a
+[GRE adjacency](../ingestion/gre.md), a [Pure L2 adjacency](../ingestion/index.md#pure-l2-macvlan)
+or a [BGP-LS session](../ingestion/bgp-ls.md). It sends the topology and every
+change to Topolograph itself. Topolograph stores the events, keeps the graph
+current and sends your alerts.
 
 ```mermaid
 flowchart LR
-    W[Watcher] --> T[Topolograph<br/>timeline + graph]
-    W --> L[Logstash / Fluent Bit]
-    L --> E[ELK / Kibana<br/>search & dashboards]
-    L --> Z[Zabbix<br/>alarms]
-    L --> H[WebHook / Slack<br/>instant notifications]
+    W[Watcher] -->|snapshot + events| T[Topolograph<br/>timeline + graph]
+    T --> A[Alerts<br/>webhook, Slack / Mattermost,<br/>Telegram, email]
+    W -.->|local event log,<br/>your own export| E[ELK / Zabbix / WebHook]
 ```
 
 ![Watcher collects changes; Topolograph shows the past, the present and the future](../assets/functional-watcher-role.png)
@@ -93,38 +106,75 @@ IS-IS additionally groups everything by **level (L1/L2)**.
 
 Connection setup lives under [Getting Topology In](../ingestion/index.md):
 
-- [**GRE session**](../ingestion/gre.md) — broadly compatible; needs a GRE tunnel
-  and an IGP adjacency per area/level.
-- [**BGP-LS session**](../ingestion/bgp-ls.md) — no tunnel; a single session
-  carries the whole domain. Needs Watcher image `v3.1.0`+.
+- [**GRE session**](../ingestion/gre.md): a GRE tunnel and an IGP adjacency.
+- [**Pure L2 (macvlan) session**](../ingestion/index.md#pure-l2-macvlan): an IGP
+  adjacency on a segment of the watcher host, no tunnel.
+- [**BGP-LS session**](../ingestion/bgp-ls.md): no tunnel and no adjacency; the
+  watcher gets what the router exports.
 
-## Deployment sizes { #deployment-sizes }
+## Installing a watcher { #deployment-sizes }
 
-You can start as small as a containerlab demo and grow to a full Watcher +
-Topolograph + ELK stack. A typical progression:
+Open **Monitoring**, press **+ Add watcher**, choose the watcher type and the
+connection mode, fill in the parameters and pick the install:
 
-| # | Deployment | Text logs | View on map | Zabbix / Slack | Search events |
-| --- | --- | :---: | :---: | :---: | :---: |
-| 1 | Bare minimum (containerlab) | ✅ | ❌ | ❌ | ❌ |
-| 2 | Local Topolograph + Watcher (ELK off) | ✅ | ✅ | ✅ | ❌ |
-| 3 | Local Topolograph + Watcher + ELK | ✅ | ✅ | ✅ | ✅ |
-| 4 | As #2 but **Fluent Bit** instead of Logstash | ✅ | ✅ | HTTP/Webhook only | ❌ |
+| Install | Available on | Watcher host | Local event log |
+| --- | --- | --- | :---: |
+| **One-command watcher** | topolograph.com | Linux x86_64 with sudo and iproute2; no Docker | ❌ |
+| **Docker compose bundle** | topolograph.com and self-hosted | Linux with sudo, Docker, Docker Compose v2, containerlab, git, curl, systemd | ✅ |
 
-The `install.sh` script from
-[topolograph-docker](https://github.com/Vadims06/topolograph-docker) can bring up
-Topolograph and a Watcher together.
+Run the command the page shows, then configure the router from the example on the
+same page. The command of the one-command watcher holds a code that works once,
+within 10 minutes.
 
-## Watcher heartbeats
+## Why the watcher needs root { #root }
 
-Each Watcher can periodically POST a **heartbeat** to Topolograph, so the UI
-lists every registered Watcher with a liveness status (`up` / `stale` / `down`) —
-independent of whether the network is currently producing events.
+The install command starts with `sudo`, because the watcher sets up its own network on the host:
 
-!!! note "Multi-watcher organisations"
-    Watchers that should appear together in the UI must share **one Topolograph
-    user / API token**. Requires Topolograph v3.x or later.
+| Mode | What needs root |
+| --- | --- |
+| GRE, macvlan | a network namespace with the GRE tunnel or macvlan, the announcement filter, the FRR daemons, reading OSPF or IS-IS packets |
+| BGP-LS | the state directory, and TCP 179 when the router opens the session |
+
+The watcher and its FRR run as root until they stop. The Docker install also needs root for containerlab, the systemd service and, in GRE mode, the iptables rules.
+
+At a stop the watcher removes the namespace, the tunnel or macvlan and the iptables rules it added. Its token stays on the host for the next start, readable by root only. The BMP Watcher needs no root.
+
+## Watcher status
+
+The **Monitoring** page lists your watchers with type, mode, host, status, last
+event and graph.
+
+| Status | Meaning |
+| --- | --- |
+| **waiting for connection** | added, but the watcher has not contacted Topolograph yet |
+| **no data yet** | the watcher is running; no graph has arrived |
+| **connected** | the watcher is running and has a graph |
+| **not connected** | the watcher stopped answering |
+
+Every watcher has its own token. Watchers of one account appear together on
+**Monitoring**.
+
+## When Topolograph is unreachable
+
+A 4.x watcher needs Topolograph to start. If the connection is lost later, it
+keeps up to 500 MB of changes and sends them in order when the connection is
+back. A restart discards them and sends a new snapshot. A watcher never runs past
+the end of the activation; after a renewal it starts again with a new snapshot.
+
+## Alerts
+
+Topolograph sends alerts on watcher events by **Webhook**, **Slack / Mattermost**,
+**Telegram** or **Email**: **Settings** → **Alerts** → **Add channel**, then
+**Add rule** (adjacency down, default route lost, node in maintenance, low free
+bandwidth on a link, or a custom rule).
+
+On a self-hosted server the `alert-sender` service delivers them; see
+[Alerts](../reference/deployment.md#alerts) in Deployment.
 
 ## Exporting events
+
+Your own export reads the watcher's local event log: watcher 3.x, or watcher 4.x
+installed as the Docker compose bundle.
 
 <div class="grid cards" markdown>
 

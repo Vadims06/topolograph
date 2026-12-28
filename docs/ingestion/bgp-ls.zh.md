@@ -1,104 +1,88 @@
 ---
-description: OSPF 与 IS-IS Watcher 的 BGP-LS 模式（RFC 7752）：通过 GoBGP 会话接收链路状态更新，无需 GRE 隧道或 IGP 邻接，可覆盖多个区域和层级。
+description: "OSPF 与 IS-IS Watcher 的 BGP-LS 模式（RFC 9552）：路由器将链路状态数据库导出给 Watcher，无需 GRE 隧道或 IGP 邻接。"
 ---
 
 # BGP-LS 会话
 
-**BGP-LS**（BGP Link-State，[RFC 7752](https://datatracker.ietf.org/doc/html/rfc7752)）
+**BGP-LS**（BGP Link-State，[RFC 9552](https://datatracker.ietf.org/doc/html/rfc9552)）
 让路由器可以将其 OSPF 或 IS-IS 链路状态数据库导出到 BGP 中。在 **BGP-LS 模式**
-下，Watcher 接收这些更新，并**无需任何 GRE 隧道或 IGP 邻接关系**即可将拓扑
-数据提供给 Topolograph——这使它成为最容易部署的实时方式，尤其是跨多个区域
-或 IS-IS 级别时。
-
-!!! note "最低版本要求"
-    BGP-LS 导入自 Docker 镜像 **`vadims06/ospf-watcher:v3.1.0`**（以及对应的
-    IS-IS Watcher 镜像）起支持。更早的镜像仅支持 GRE。
+下，Watcher 接收这些数据并提供给 Topolograph，**无需 GRE 隧道或 IGP 邻接**。
 
 ## 工作原理
 
 ```mermaid
 flowchart LR
-    R[路由器<br/>OSPF / IS-IS] -->|BGP-LS update<br/>AFI/SAFI Link-State| GB[GoBGP<br/>bgplswatcher]
-    GB -->|gRPC| W[Watcher<br/>OSPF / IS-IS]
-    W -->|拓扑 + 事件| T[Topolograph]
-    W --> ELK[ELK / Zabbix / Slack]
+    R[路由器<br/>OSPF / IS-IS] <-->|BGP-LS 会话<br/>TCP 179| W[Watcher<br/>OSPF / IS-IS]
+    W -->|快照 + 事件| T[Topolograph]
 ```
 
-1. **路由器**被配置为通过 **BGP-LS** 通告其 OSPF/IS-IS 拓扑。
-2. **GoBGP**——打包为 `bgplswatcher` 组件——建立 BGP 会话并接收 Link-State
-   地址族的更新。
-3. `bgplswatcher` 通过 **gRPC** 将这些更新转发给 Watcher。
-4. **Watcher** 处理这些更新，并将拓扑（以及变化事件）提交给 Topolograph。
+Watcher 自己与路由器建立对等关系。它接收路由器导出的内容，将拓扑发送到
+Topolograph，然后把每一次变化作为事件发送。
 
-由于不需要维护 GRE 隧道，也不需要维护 OSPF/IS-IS 邻接关系，BGP-LS 模式在隧道
-不易实施的环境中部署起来更简单，并且单个会话就可以承载整个 IGP 域的拓扑数据。
+## 1. 添加 Watcher
 
-!!! info "为什么需要一个转发器？"
-    GoBGP 负责处理 BGP 机制并支持 Link-State 地址族；`bgplswatcher`（Go 编写）
-    将 GoBGP 桥接到 Python 编写的 Watcher，通过 gRPC 传递数据，从而使 GRE 和
-    BGP-LS 两种模式复用同一套 Watcher 事件处理流程。
+在**监控**页面点击 **+ 添加 watcher**，选择 **OSPF Watcher** 或 **IS-IS
+Watcher**，然后选择 **BGP-LS**。输入路由器地址、路由器和 Watcher 的 AS 号以及
+Watcher 的 router-id，然后运行页面显示的命令。参见
+[安装 Watcher](../monitoring/index.md#deployment-sizes)。
 
-## 1. 在路由器上配置 BGP-LS
+默认情况下，Watcher 连接到路由器的 TCP 179。启用 **Passive mode**（位于
+**高级**下）后，由路由器连接到 Watcher 主机的 TCP 179：只应对路由器地址放行
+该端口；每台主机只能有一个被动模式的 Watcher。
 
-启用 BGP 的 **Link-State 地址族**，让 BGP 分发 IGP 的链路状态信息，然后与运行
-Watcher 的 GoBGP 的主机建立对等关系。具体命令因厂商而异：请查阅厂商文档以了解
-BGP-LS address family 的配置方法。将 BGP-LS 对等体
-指向 Watcher 主机，以便 GoBGP 可以接收更新。
+## 2. 在路由器上配置 BGP-LS
 
-## 2. 以 BGP-LS 模式部署 Watcher
+启用指向 Watcher 主机的 BGP link-state 地址族，并将 IGP 数据库导出到其中。
+**+ 添加 watcher** 页面会给出示例（OSPF 为 Cisco IOS-XR，IS-IS 为 Juniper
+Junos）。在 IOS-XR 上：
 
-使用 Watcher 的 BGP-LS 变体，它会在 Watcher 旁边启动 `bgplswatcher`（GoBGP）
-容器。设置细节和 compose 文件位于 Watcher 各自的代码仓库中：
-[OSPF Watcher](https://github.com/Vadims06/ospfwatcher) ·
-[IS-IS Watcher](https://github.com/Vadims06/isiswatcher)。
+```text
+router ospf 1
+ distribute link-state
+!
+router bgp <router-as>
+ address-family link-state link-state
+ !
+ neighbor <watcher-host-ip>
+  remote-as <watcher-as>
+  ! 对于 eBGP：ebgp-multihop 255
+  address-family link-state link-state
+```
 
 ## 3. 验证 BGP-LS 会话 { #3-verify-the-bgp-ls-session }
 
-Watcher 是在 BGP 会话建立**之后**才将拓扑提交给 Topolograph 的，因此请先确认
-会话状态和 Link-State 路由。
+Watcher 会打印
 
-检查 `bgplswatcher` 容器日志：
-
-```bash
-docker logs watcher<num>-bgpls-ospf-bgplswatcher
+```text
+BGP-LS session with <router> established
 ```
 
-使用附带的 `gobgp` CLI 检查会话：
-
-```bash
-# List BGP neighbors and session state
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp neighbor
-
-# Detailed status for one neighbor
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp neighbor <neighbor-ip>
-
-# Link-State routes received from a neighbor
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp neighbor <neighbor-ip> adj-in -a ls
-
-# Everything in the Link-State RIB
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp global rib -a ls
-```
-
-一旦邻居显示为 **Established** 并且 Link-State 路由出现在 RIB 中，Watcher 就会
-开始将拓扑提交给 Topolograph。
+收集完路由器导出的内容后即出现拓扑，并且在**监控**页面上 Watcher 变为
+**已连接**。如果没有出现该行，请在路由器上检查该邻居在 link-state 地址族中是否
+处于 up 状态，以及 TCP 179 是否开放。
 
 ## 通过 BGP-LS 的流量工程
 
-BGP-LS 原生携带 TE 属性——管理组/颜色、最大带宽和可预留带宽、未预留带宽，以及
-TE 默认度量——因此您无需借助文本文件上传所需的 opaque-LSA 技巧，就能获得丰富的
-链路数据。参见[流量工程](../analysis/traffic-engineering.md)。
+BGP-LS 携带 TE 链路属性：管理组/颜色、最大带宽和可预留带宽、未预留带宽以及
+TE 默认度量
+（[RFC 9552 第 5.3.2 节](https://datatracker.ietf.org/doc/html/rfc9552#section-5.3.2)）。
+参见[流量工程](../analysis/traffic-engineering.md)。
 
 ## BGP-LS 与 GRE 对比
 
 | | GRE | BGP-LS |
 | --- | --- | --- |
 | 需要隧道 | ✅ GRE | ❌ |
-| IGP 邻接关系 | ✅（通过 GRE 的 FRR） | ❌ |
+| IGP 邻接关系 | ✅ | ❌ |
 | 路由器功能要求 | GRE + OSPF/IS-IS | BGP-LS 导出 |
-| 跨区域/级别扩展 | 每个接入点一条 | 单个会话 |
-| 最低 Watcher 镜像版本 | 任意 | `v3.1.0`+ |
+| Watcher 能看到的内容 | 其邻接所在的区域或级别 | 路由器导出的内容 |
 
 [:octicons-arrow-right-24: 与 GRE 对比](gre.md)
+
+对于 Topolograph 2.x（Watcher 3.x），请按照
+[OSPF Watcher](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md) 或
+[IS-IS Watcher](https://github.com/Vadims06/isiswatcher/blob/v3/README.md) 的
+README 操作。
 
 ---
 

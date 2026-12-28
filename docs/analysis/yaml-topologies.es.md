@@ -52,7 +52,7 @@ edges:
 
 requests.post(
     'http://<topolograph-host>/api/diagram',
-    auth=('', ''),
+    headers={'Authorization': 'Bearer <token>'},
     json={'yaml_diagram_str': yaml_diagram},
 )
 ```
@@ -75,18 +75,20 @@ print(f"Diagram uploaded: {graph.graph_time}")
   valores pueden ser cadenas, números, diccionarios o listas) — por ejemplo
   `location`, `ha_role`, o cualquier cosa que tenga sentido para usted.
 
-Las etiquetas hacen que los nodos sean **consultables**. Dado un grafo de 6
-nodos, puede seleccionar, por ejemplo, todos los nodos primarios en DC1:
+Las etiquetas hacen que los nodos sean **consultables**. Puede seleccionar, por ejemplo, todos los nodos primarios en DC1:
 
 ```python
 query_params = {'location': 'dc1', 'ha_role': 'primary'}
 r = requests.get(
-    f'http://{HOST}:{PORT}/api/diagram/{graph_time}/nodes',
-    auth=('', ''),
+    f'http://<topolograph-host>/api/diagram/{graph_time}/nodes',
+    headers={'Authorization': 'Bearer <token>'},
     params=query_params,
 )
-# -> [{'ha_role': 'primary', 'id': 1, 'label': '10.10.10.2',
-#      'location': 'dc1', 'name': '10.10.10.2', 'size': 15}]
+print(r.json())
+# {'items': [{'type': 'node', 'node_id': '10.10.10.1', 'display_name': 'Router1',
+#             'router_id': '10.10.10.1', 'systemid': None, 'hostname': None,
+#             'location': 'dc1', 'ha_role': 'primary'}],
+#  'pagination': {'page': 1, 'per_page': 50, 'total': 1, 'total_pages': 1}}
 ```
 
 ## Atributos de enlace
@@ -95,6 +97,14 @@ Cada enlace tiene como mínimo un `src`, `dst` y `cost`. Los enlaces también
 pueden llevar [atributos de Traffic Engineering](traffic-engineering.md)
 (ancho de banda, métrica de TE, grupo administrativo), sobre los cuales
 puede luego filtrar mediante la API de enlaces del diagrama.
+
+## Reacción de la red al añadir un enlace nuevo
+
+Añada un enlace con `cost` 1 entre R3 (10.10.10.3) y R4 (10.10.10.4) y observe cómo reacciona la red: el tráfico aumenta en el enlace directo R3-R4 y disminuye hacia R2 (10.10.10.2) y R5 (10.10.10.5).
+
+En la captura, el enlace R3-R4 ya está en el diagrama con costo 100; su costo se cambia a 1 en el modo **Fallo** (**Cambiar el coste…**).
+
+![Reacción de la red al añadir el enlace R3-R4](../static/ui/six-routers-cost.png)
 
 ## Atributos de red
 
@@ -143,6 +153,11 @@ lsps:
     dst: 10.10.10.3
     bandwidth: 2G
 ```
+
+En un servidor autoalojado, añadir o cambiar un túnel necesita un
+[código de activación](../getting-started/activation.md), en un diagrama YAML igual
+que en cualquier otro grafo. Leer, conservar y eliminar un túnel almacenado no lo
+necesita.
 
 [:octicons-arrow-right-24: Túneles MPLS TE](mpls-te-tunnels.md)
 

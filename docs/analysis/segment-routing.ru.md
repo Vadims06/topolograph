@@ -10,9 +10,9 @@ Topolograph читает IS-IS Segment Routing из загруженной LSDB:
 Topolograph 3.0.23 или новее.
 
 !!! tip "Практикум"
-    [Практикум по SRv6](https://topolograph.com/ru/docs/rb-srv6) — по одному изменению за раз на лаборатории containerlab с проверкой в Topolograph.
+    [Практикум по SRv6](https://topolograph.com/ru/docs/rb-srv6): по одному изменению за раз на лаборатории containerlab с проверкой в Topolograph.
 
-!!! tip "Попробуйте на демо"
+!!! tip "Проверка на демо"
     Демо, которое открывается при первом визите, включает граф IS-IS с SRv6:
     локаторы, SID End.X и сервисные SID End.DT4/DT6/DT46.
 
@@ -43,7 +43,7 @@ Topolograph 3.0.23 или новее.
 | ZTE | Возможности, локаторы, SID End, End.X; SID End NEXT-CSID | |
 
 Пустая ячейка означает, что парсер пока не читает это из данного вывода.
-Поделитесь примером LSDB, чтобы добавить поддержку.
+Для добавления поддержки нужен пример LSDB.
 
 ## В графе
 
@@ -81,28 +81,35 @@ Topolograph 3.0.23 или новее.
 параллельных линков. До 3.2.2 списки брались из самой низкой топологии, в
 которой у каждого маршрутизатора пути есть локатор.
 
-Публичный API возвращает их как `sid_lists`, по одной записи на путь. Каждый
+Публичный API возвращает их как `sid_list` в каждом элементе `paths`. Каждый
 SID также несёт своё поведение и маршрутизаторы, которым он принадлежит; ниже
 они опущены:
 
 ```bash
-curl -H "Authorization: Bearer $TOKEN" \
+curl -H "Authorization: Bearer <token>" \
   "https://topolograph.com/api/graph/<graph_time>/path/router1/router6?mt_id=2"
 ```
 
 ```json
 {
-  "spt_path_nodes_name_as_ll_in_ll": [["router1", "router3", "router6"]],
   "cost": 20,
-  "sid_lists": [{
-    "mt_id": 2,
-    "minimal": [{"sid": "fc00:0:6::"}],
-    "strict": [
-      {"sid": "fc00:0:1:1::"},
-      {"sid": "fc00:0:3:4::"},
-      {"sid": "fc00:0:6::"}
-    ]
-  }]
+  "paths_count": 1,
+  "paths": [{
+    "cost": 20,
+    "nodes": ["..."],
+    "links": ["..."],
+    "sid_list": {
+      "mt_id": 2,
+      "minimal": [{"sid": "fc00:0:6::"}],
+      "strict": [
+        {"sid": "fc00:0:1:1::"},
+        {"sid": "fc00:0:3:4::"},
+        {"sid": "fc00:0:6::"}
+      ],
+      "compressed": {"...": "see below"}
+    }
+  }],
+  "...": "..."
 }
 ```
 
@@ -111,8 +118,9 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ```python
 path = graph.paths.shortest("router1", "router6", mt_id=2)
-for sid_list in path.sid_lists or []:
-    print([sid["sid"] for sid in sid_list["minimal"] or []])
+for p in path.paths:
+    sid_list = p.get("sid_list") or {}
+    print([sid["sid"] for sid in sid_list.get("minimal") or []])
 ```
 
 ## Тип пути SR { #sr-path-type }
@@ -212,7 +220,7 @@ REPLACE-CSID, и все они делят один блок локатора и 
 Topolograph упаковывает, составляет и проходит и последовательности
 REPLACE-CSID.
 
-В API у каждой записи `sid_lists` есть `compressed`: применённый формат
+В API у каждого `sid_list` есть `compressed`: применённый формат
 (`compression`), форматы, в которых этот путь можно записать
 (`offered_formats`), и для каждого списка по элементу на адрес и SID, которые он
 несёт. Список равен `null`, если формат не может его выразить:
@@ -221,9 +229,12 @@ REPLACE-CSID.
 "compressed": {
   "compression": "next",
   "offered_formats": ["none", "next"],
+  "minimal": [
+    {"sid": "fc00:0:6::", "sids": [{"sid": "fc00:0:6::", "...": "..."}]}
+  ],
   "strict": [
-    {"sid": "fc00:0:1:e000:2:e001:3:e001",
-     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+    {"sid": "fc00:0:1:1:3:4:6:0",
+     "sids": [{"sid": "fc00:0:1:1::"}, {"sid": "fc00:0:3:4::"}, {"sid": "fc00:0:6::"}]}
   ]
 }
 ```
@@ -257,7 +268,7 @@ CSID. Новый контейнер читается без этой прове�
 ![Список SID, который обрывается на r3 на SID, не объявленном ни одним маршрутизатором](../static/ui/sr-sid-list-stop.png)
 
 ```bash
-curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+curl -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
   -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
 ```

@@ -14,6 +14,8 @@ VPN 上下文，以及两者的每一次变化。
 路由器主动向它发起 TCP 会话并推送自己的 Adj-RIB-In。Watcher 不讲 BGP、不建立
 对等关系，也从不主动连接路由器，因此不会给被观测的网络增加任何 BGP 状态。
 
+[:simple-github: vadims06/bmpwatcher](https://github.com/Vadims06/bmpwatcher){ .md-button }
+
 !!! info "BGP 状态与 IGP 图分开保存"
     BGP 会话是控制平面关系，不是转发链路。BGP 作为独立的图保存，拥有自己的生命
     周期，并*绑定*到 OSPF 与 IS-IS 图上，而绝不会合并进去。即使完全没有 IGP 图，
@@ -67,19 +69,24 @@ Segment ID、Ethernet Tag、MAC、IP。
 
 ## 安装采集器
 
+!!! note "兼容性"
+    BGP 图和此采集器需要
+    [topolograph v2.69](https://github.com/Vadims06/topolograph/releases/tag/v2.69)
+    或更高版本；EVPN 需要 v2.73 和 BMP Watcher v1.1.0。
+
 无需真实网络即可试用：运行 bmpwatcher 仓库中的 containerlab 实验拓扑 [13-hosts-demo-bgp](https://github.com/Vadims06/bmpwatcher/tree/master/containerlab/13-hosts-demo-bgp)。
 
 采集器是 [**bmpwatcher**](https://github.com/Vadims06/bmpwatcher)，以 Docker 镜像
 `vadims06/bmpwatcher:latest` 发布：一个被动的 BMP 站，路由器通过 TCP 11019 连接它，它从不主动连接路由器。
 它把初始表导出与之后的变化分开。其 README 介绍了 FRR、IOS-XR、Junos 和 SR OS 路由器侧的 BMP 配置。
 
-你需要一个 Topolograph 账号。watcher 令牌随在 Monitoring 页面添加的 watcher 一起提供。
+你需要一个 Topolograph 账号。watcher 令牌随在**监控**页面添加的 watcher 一起提供。在
+自托管服务器上，**Topology only** 可直接使用；**Topology + events** 需要
+[激活码](../getting-started/activation.md)。
 
 ### 添加 watcher
 
-在 topolograph.com 上：
-
-1. 登录，打开 **Monitoring**，点击 **+ Add watcher**。
+1. 登录，打开**监控**，点击 **+ 添加 watcher**。
 2. 选择 **BMP Watcher** 和模式：**Topology + events** 或 **Topology only**。
 3. 运行页面显示的命令。
 4. 将路由器的 BMP 指向 `<host-ip>:11019`。
@@ -209,20 +216,20 @@ GET /api/bgp-graph/{bgp_graph_time}/node/{router_id}/routes?evidence=loc_rib
 |---|---|
 | `prefix=192.0.2.0/24` | 按完整前缀精确匹配 |
 | `prefix=192.0.2.5` | 包含匹配：覆盖该地址的所有路由，最长前缀在前 |
-| `mac`、`vni` | 仅 EVPN，见 [EVPN](#evpn) |
 | `afi` / `safi` | 数字形式的地址族 |
+| `mac`、`vni` | 仅 EVPN，见 [EVPN](#evpn) |
 | `rd` | Route Distinguisher |
 | `vrf` | VRF 名称，通过清单解析为其 RD |
 | `rt` | 路由上的任意 Route Target |
-| `policy` / `evidence` | 原始流，或 `pre_policy` / `post_policy` / `loc_rib` / `fib` |
+| `bmp_rib` / `evidence` | 原始流（`pre`、`post`、`loc-rib` 等），或 `pre_policy` / `post_policy` / `loc_rib` / `fib` |
 | `as_path_contains` | 在 AS_PATH 任意位置做子串匹配 |
 | `community` / `large_community` / `extended_community` | community 检索 |
 | `origin`、`local_pref`、`med`、`originator_id`、`label` | 属性过滤 |
 | `peer_ip`、`nexthop`、`bmp_source` | 谁通告的，以及如何到达 |
 | `page`、`per_page` | 分页（`per_page` 上限 500） |
 
-每条路由都携带 VRF/RD/RT、AFI/SAFI、策略与 evidence、path ID、community、
-next hop、标签和 origin。
+每条路由都携带 VRF/RD/RT、AFI/SAFI、观测到它的流（`bmp_ribs`）、path ID、
+community、next hop、标签和 origin。
 
 ### 历史与比较
 
@@ -252,29 +259,61 @@ GET /api/bgp-graph/{bgp_graph_time}/events?last_minutes=60&event_name=peer
 Route lookup 回答的是"这台路由器对这个目的地实际会怎么做"，而不是纯粹的拓扑 SPF。
 
 ```bash
-GET /api/graph/{graph_time}/route-lookup/{start_node}?destination=192.0.2.5&vrf=Red&with_lsps=1
+curl -sS -X POST "$TOPOLOGRAPH_URL/api/graph/<graph_time>/route-resolution/pe14" \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"destination": "10.100.31.5", "vrf": "Red", "with_lsps": true}'
 ```
+
+答案中每个路由决策占一行，每一段的 IGP 路径在 `paths` 中。下例来自内置演示图：
 
 ```json
 {
-  "prefix": "192.0.2.0/24",
-  "start_node": "10.0.0.1",
-  "route_source": "BGP",
-  "admin_distance": 200,
-  "nexthop": "10.0.0.9",
-  "resolution_chain": ["192.0.2.0/24", "10.0.0.9/32"],
-  "path_segments": [{"domain": "17Aug2026_09h05m00s_6_hosts",
-                     "path": ["10.0.0.1", "10.0.0.4", "10.0.0.9"]}],
-  "warning": null
+  "from": {"type": "node", "node_id": "123.14.14.14", "display_name": "pe14", "router_id": "123.14.14.14", "systemid": null},
+  "to": {"type": "network", "prefix": "10.100.31.5/32"},
+  "status": "delivered",
+  "warning": null,
+  "rows": [
+    {"router": {"display_name": "pe14", "...": "..."}, "vrf": "Red",
+     "matched": {"type": "network", "prefix": "10.100.31.0/24"},
+     "route_source": "BGP", "admin_distance": 200,
+     "nexthop": {"display_name": "pe31", "...": "..."}, "nexthop_address": null},
+    {"router": {"display_name": "pe14", "...": "..."}, "path": 1, "hop": 1,
+     "matched": null, "route_source": "IGP", "admin_distance": 110,
+     "nexthop": {"display_name": "core111", "...": "..."}, "nexthop_address": null},
+    "..."
+  ],
+  "paths": [{"cost": 41, "nodes": ["..."], "links": ["..."],
+             "matched": {"type": "network", "prefix": "10.100.31.0/24"}}, "..."],
+  "paths_count": 2,
+  "evidence": {"rib_view": "adj_rib_in", "assumptions": ["import_not_observed"],
+               "observed_by": [{"display_name": "rr1", "...": "..."}, {"display_name": "rr2", "...": "..."}]},
+  "overload": null
 }
+```
+
+`paths` 对每个 IGP 段最多列出 100 条等价路径；`paths_count` 是所有段的路径总数。
+使用 [Python SDK](../automation/python-sdk.md)：
+
+```python
+graph.paths.resolve_route("pe14", "10.100.31.5", vrf="Red")
 ```
 
 决策顺序是刻意设计的：
 
 1. 在选定的表或 VRF 内做**最长前缀匹配**。
-2. **BGP 最优路径选择** - 每个前缀一条路径，依据 LOCAL_PREF、AS_PATH 长度、
-   ORIGIN 和 MED，在任何跨协议比较之前完成。Loc-RIB 观测直接结束比较：那就是
-   路由器自己的选择。
+2. **BGP 最优路径选择** - 每个前缀一条路径（RFC 4271 §9.1；反射路由依据
+    RFC 4456，VPN 依据 RFC 4364），基于采集器数据流携带的属性：
+
+    1. 最高的 `LOCAL_PREF`
+    2. 最短的 `AS_PATH`
+    3. 最低的 `ORIGIN`（IGP < EGP < incomplete）
+    4. 最低的 `MED`，仅在同一邻居 AS 内比较
+    5. eBGP 学到的优先于 iBGP 学到的
+    6. 最低的 `ORIGINATOR_ID` / BGP Identifier
+
+    Loc-RIB 观测会在执行这些步骤之前结束比较：那是路由器自己的选择，而不是需要
+    重新排序的候选。
+
 3. 在不同协议的存活候选之间比较**管理距离**。
 4. **递归 next hop 解析**，带环路与深度保护。
 5. 到该 next hop 的 **IGP SPF/CSPF 传输**，可选地经由合适的 LSP 捷径。
@@ -390,6 +429,6 @@ bridge domain 每个 L2VNI 一行：
 
 - [bmpwatcher on GitHub](https://github.com/Vadims06/bmpwatcher)
 - [OSPF Watcher](ospf-watcher.md) · [IS-IS Watcher](isis-watcher.md)
-- [事件、时间线与状态](events-timeline.md)
+- [事件、摘要与状态](events-timeline.md)
 - [BGP-LS 会话](../ingestion/bgp-ls.md) - BGP-LS 承载的是 *IGP* 拓扑，与本页
   讨论的 BGP 路由状态是不同的主题

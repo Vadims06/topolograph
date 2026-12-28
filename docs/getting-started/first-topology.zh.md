@@ -46,7 +46,7 @@ description: 分步创建第一张拓扑图：从一台路由器收集 OSPF 或 
     show isis database detail
     ```
 
-将输出保存为纯文本文件。您可以把 LSA 1 / 2 / 5 部分粘贴到同一个文件中。
+将输出保存为纯文本文件。LSA 1 / 2 / 5 部分可以放在同一个文件中。
 
 !!! tip "更丰富的链路信息（可选）"
     对于 FRRouting OSPF，将 `show ip ospf database opaque-area` 的输出追加到
@@ -56,9 +56,9 @@ description: 分步创建第一张拓扑图：从一台路由器收集 OSPF 或 
 ## 2. 上传它
 
 1. 在 `http://localhost:8080/` 打开 Topolograph。
-2. 选择上传拓扑，并粘贴（或上传）您的文本文件。
+2. 打开**图**，点击 **+ 添加**，选择 **LSDB 输出**。
 3. 选择与您的采集内容相匹配的**厂商**和**协议**。
-4. 提交——Topolograph 会解析 LSDB 并渲染出图。
+4. 将文本文件拖入表单，点击**上传**。Topolograph 会解析 LSDB 并渲染出图。
 
 ![上传 LSDB 并获得图](../static/ui/upload-file-step.png)
 

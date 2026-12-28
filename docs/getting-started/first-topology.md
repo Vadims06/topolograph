@@ -47,7 +47,7 @@ single router. Pick the command for your platform — the full matrix is on the
     show isis database detail
     ```
 
-Save the output to a plain text file. You can paste the LSA 1 / 2 / 5 sections
+Save the output to a plain text file. The LSA 1 / 2 / 5 sections can go
 into one file.
 
 !!! tip "Richer links (optional)"
@@ -59,9 +59,10 @@ into one file.
 ## 2. Upload it
 
 1. Open Topolograph at `http://localhost:8080/`.
-2. Choose to upload a topology and paste (or upload) your text file.
+2. Open **Graphs**, press **+ Add** and choose **LSDB output**.
 3. Pick the **vendor** and **protocol** that match your capture.
-4. Submit — Topolograph parses the LSDB and renders the graph.
+4. Drop your text file into the form and press **Upload**. Topolograph parses
+   the LSDB and renders the graph.
 
 ![Uploading an LSDB and getting a graph](../static/ui/upload-file-step.png)
 

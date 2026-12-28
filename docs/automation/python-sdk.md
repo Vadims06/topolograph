@@ -18,8 +18,8 @@ pip install topolograph-sdk
 ```
 
 !!! info "Versions"
-    The samples are for SDK 1.1 and topolograph.com. The self-hosted 2.73 image
-    answers some of these calls in an older format.
+    The samples are for SDK 1.1 and Topolograph 3, self-hosted or
+    topolograph.com.
 
 ## Connect
 
@@ -37,9 +37,11 @@ print(graph.status()['status'])
 ```
 
 !!! info "Authentication (in priority order)"
-    1. **Token** parameter — `Topolograph(url=..., token=...)`
-    2. **Environment** — `export TOPOLOGRAPH_TOKEN=...`
-    3. **Basic auth** — `Topolograph(url=..., username=..., password=...)`
+    1. **Token** parameter: `Topolograph(url=..., token=...)`
+    2. **Environment**: `export TOPOLOGRAPH_TOKEN=...`
+
+    Create the token in the UI: **Settings**, tab **API tokens**,
+    **Create token**. `username` and `password` still work, but are deprecated.
 
 ## Collect topology over SSH
 
@@ -92,8 +94,8 @@ in lower case (`cisco_nxos`, `allied_telesis`, `paloalto`). For IS-IS: `cisco`,
 graphs = topo.graphs.list(protocol="ospf")
 graph = topo.graphs.get_by_time("2024-01-15T10:30:00Z")
 
-for node in graph.nodes.get():
-    print(node.name, node.id)
+for node in graph.nodes.all():
+    print(node['display_name'], node['node_id'])
 
 graph.networks.find_by_ip("10.10.10.1")
 graph.networks.find_by_node("1.1.1.1")
@@ -106,6 +108,8 @@ graph.networks.find_by_network("10.10.10.0/24")
 # Shortest path between nodes
 path = graph.paths.shortest("1.1.1.1", "2.2.2.2")
 print(path.cost)
+# at most 100 equal-cost paths are listed; this is the full number
+print(path.raw.get("paths_count"))
 for p in path.paths:
     print(" -> ".join(n["display_name"] for n in p["nodes"]))
 
@@ -136,42 +140,49 @@ What the test answers:
 ```python
 import requests
 from pprint import pprint as pp
-r_post = requests.post('http://<topolograph-host>/api/graph/25Nov2021_08h20m45s_7_hosts/analyse/what-if',
-                       auth=('   ', '    '),
-                       json={"failed_nodes": ["10.1.1.2", "10.1.1.4"]})
-pp(r_post.json())
+r = requests.post('http://<topolograph-host>/api/graph/<graph_time>/analyse/what-if',
+                  headers={'Authorization': 'Bearer <token>'},
+                  json={"failed_nodes": ["10.1.1.2", "10.1.1.4"]})
+pp(r.json())
 ```
 
 Reply:
 
 ```python
-{'pagination': {...},
+{'pagination': {'page': 1, 'per_page': 50, 'total': 0, 'total_pages': 0},
  'result': {'connected': False,
-            'links': [{'edge_key': '10.1.1.1|10.1.1.3|192.168.13.1',
-                       'paths_before': ...,
-                       'paths_after': ...,
-                       ...}],
-            'links_total': {...},
-            'subgraphs': [[{'display_name': '10.1.123.23', ...},
-                           {'display_name': '10.1.123.24', ...}],
-                          [{'display_name': '10.1.1.1', ...},
-                           {'display_name': '10.1.1.3', ...}],
-                          [{'display_name': '192.168.100.100', ...}]]}}
+            'links': [],
+            'links_total': {'increase': 0, 'decrease': 2},
+            'subgraphs': [[{'type': 'node', 'node_id': '10.1.1.1', 'display_name': '10.1.1.1', ...},
+                           {'node_id': '10.1.1.3', ...}],
+                          [{'node_id': '10.1.123.23', ...},
+                           {'node_id': '10.1.123.24', ...}],
+                          [{'node_id': '192.168.100.100', ...}]]}}
 ```
+
+`result.links` lists the links that get more shortest paths than before. Here
+none does, and two get fewer: add `?change=decrease` to list them.
 
 **SDK:**
 
 ```python
 graph = topo.graphs.get_by_time("25Nov2021_08h20m45s_7_hosts")
 
-reaction = graph.paths.node_failure_reaction(["10.1.1.2", "10.1.1.4"])
+reaction = graph.paths.what_if(failed_nodes=["10.1.1.2", "10.1.1.4"])
 
 print(f"Graph still connected: {reaction['result']['connected']}")
 print(f"Disjointed node groups: {reaction['result']['subgraphs']}")
-print(f"Affected links: {reaction['result']['links']}")
+print(f"Links with more and fewer paths: {reaction['result']['links_total']}")
+
+losing = graph.paths.what_if(failed_nodes=["10.1.1.2", "10.1.1.4"], change="decrease")
+for link in losing['result']['links']:
+    print(link['edge_key'], link['paths_before'], link['paths_after'])
 ```
 
 ## Read events
+
+Events exist for watcher graphs. On a self-hosted server, collecting them needs an
+[activation code](../getting-started/activation.md).
 
 ```python
 for e in graph.events.networks(last_minutes=60)['items']:
@@ -181,7 +192,13 @@ adj = graph.events.adjacency(
     start_time="2024-01-15T10:00:00Z",
     end_time="2024-01-15T11:00:00Z",
 )
+
+# per changed link or prefix, up/down and cost changes apart: how often and between which times
+for item in graph.events.summary(last_minutes=60)['items']:
+    print(item['event_object'], item['event_status'], item['count'])
 ```
+
+See [Events, Summary & Status](../monitoring/events-timeline.md).
 
 ## Filter links by TE attributes
 
@@ -219,7 +236,9 @@ with every constraint lifted (repair the topology), while
 Use `via_edge_key` instead of `via_edge` to pin an exact parallel/ECMP link;
 get the key from `graph.edges_list(include=["edge_key"])`.
 
-Managing tunnels:
+Managing tunnels. On a self-hosted server, adding or changing a tunnel needs an
+[activation code](../getting-started/activation.md), in every graph, YAML
+diagrams too; reading and deleting a stored tunnel does not:
 
 ```python
 graph.add_lsp({"name": "TUN_R1_R3", "src": "10.10.10.1", "dst": "10.10.10.3",

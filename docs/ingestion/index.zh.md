@@ -1,5 +1,5 @@
 ---
-description: 向 Topolograph 导入 OSPF 或 IS-IS 链路状态数据库的四种方式：文本文件、实时 GRE 或 Pure L2 邻接或 BGP-LS 会话，并附对比。
+description: 向 Topolograph 导入 OSPF 或 IS-IS 链路状态数据库的四种方式：文本文件，或通过 GRE、Pure L2 (macvlan)、BGP-LS 接入的 Watcher，并附对比。
 ---
 
 # 获取拓扑数据
@@ -15,7 +15,7 @@ flowchart LR
     R -->|copy/paste<br/>show ... database| F[文本文件]
     R -->|OSPF/IS-IS 邻接关系<br/>通过 GRE| W1[Watcher]
     R -->|OSPF/IS-IS 邻接关系<br/>位于 L2 网段| W3[Watcher]
-    R -->|BGP-LS 更新| GB[GoBGP + 转发器] --> W2[Watcher]
+    R -->|BGP-LS 会话| W2[Watcher]
     F --> T[Topolograph]
     W1 --> T
     W3 --> T
@@ -30,7 +30,7 @@ flowchart LR
 
     ---
 
-    从**一台**路由器复制 `show ... database` 的输出并粘贴进去。无需部署任何东西，也不会触碰网络。
+    从**一台**路由器复制 `show ... database` 的输出并上传。无需部署任何东西，也不会触碰网络。
 
     **最适合：** 审计、临时分析、离线假设场景规划。
 
@@ -52,16 +52,18 @@ flowchart LR
     ---
 
     Watcher 以第二个 MAC 地址接入主机的现有接口，并在该网段建立 OSPF/IS-IS 邻接关系。
-    **无需隧道。** 在 topolograph.com 的 Monitoring 页面进行设置。
+    **无需隧道。**
+
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](#pure-l2-macvlan)
 
 -   :material-transit-connection-variant:{ .lg .middle } __BGP-LS 会话__
 
     ---
 
-    路由器通过 **BGP-LS** 导出其 OSPF/IS-IS 拓扑；GoBGP 和 Watcher 转发器将其转换为
-    实时数据流。**无需 GRE 隧道。**
+    路由器通过 **BGP-LS** 将其 OSPF/IS-IS 拓扑导出给 Watcher。
+    **无需隧道，无需 IGP 邻接。**
 
-    **最适合：** 现代网络、多区域/多级别环境、便捷部署。
+    **最适合：** 已经支持 BGP-LS 的路由器。
 
     [:octicons-arrow-right-24: BGP-LS 会话](bgp-ls.md)
 
@@ -83,8 +85,22 @@ flowchart LR
     [REST API 和 Python SDK](../automation/python-sdk.md) 推送 LSDB 文本——
     甚至可以自动通过 SSH 从设备上采集数据。
 
+## Pure L2 (macvlan) { #pure-l2-macvlan }
+
+- **Watcher 主机：**位于路由器 L2 网段内的一个接口，例如 `ens192` 或 VLAN 接口
+  `ens192.100`，以及 `macvlan` 内核模块。每个父接口一个 Watcher。
+- **交换机或虚拟化平台：**端口必须接受 Watcher 的第二个 MAC 地址（VMware 上为
+  混杂模式或 forged transmits）。
+- **路由器：**该网段中接口的网络类型为点对点
+  （[RFC 5309](https://datatracker.ietf.org/doc/html/rfc5309)）：
+  `ip ospf network point-to-point` 或 `isis network point-to-point`，并且 MTU
+  与 Watcher 一侧相同。
+
+在**监控**页面添加 Watcher，选择 **Pure L2 (macvlan)**，并使用页面显示的路由器
+示例。此模式下通告过滤器始终开启。
+
 ## 那监控呢？
 
-GRE 和 BGP-LS 会话由 **OSPF Watcher** 和 **IS-IS Watcher** 驱动。Watcher
-一旦连接，不仅会为拓扑图提供数据——还会将每一次变化记录为可搜索、可视化并可配置告警的事件。
-Watcher 的这部分功能在[实时监控](../monitoring/index.md)中有详细介绍。
+GRE、Pure L2 和 BGP-LS 会话由 **OSPF Watcher** 和 **IS-IS Watcher** 运行。
+Watcher 为图提供数据，并将每一次变化记录为可搜索并可接收告警的事件，参见
+[实时监控](../monitoring/index.md)。

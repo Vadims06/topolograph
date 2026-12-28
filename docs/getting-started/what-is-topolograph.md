@@ -1,12 +1,12 @@
 ---
-description: "What Topolograph is: an offline, self-hosted visualizer for OSPF and IS-IS that rebuilds the whole topology from one router's link-state database."
+description: "What Topolograph is: a visualizer for OSPF and IS-IS, self-hosted or on topolograph.com, that rebuilds the whole topology from one router's link-state database."
 ---
 
 # What is Topolograph?
 
 **Topolograph** is a web-based tool for visualizing and analyzing **OSPF** and
-**IS-IS** network topologies - offline, self-hosted, with no network access and
-no logins or passwords required.
+**IS-IS** network topologies - self-hosted or on topolograph.com. To analyze a
+topology it needs no access to your devices.
 
 Because OSPF and IS-IS are *link-state* protocols, every router in an area holds
 an identical copy of the area's Link-State Database (LSDB). That means
@@ -34,22 +34,23 @@ the LSDB into something you can explore and test:
 - **Compare snapshots** — take a topology snapshot, make a change (e.g. a
   route-map redistribution), upload the new state, and see exactly what changed.
 - **Detect asymmetric routing** between any pair of endpoints.
-- **Monitor in real time** — stream live changes from the network and alert on
-  them.
+- **Monitor in real time**: stream live changes from the network with
+  [watchers](../monitoring/index.md#where-watchers-work) and alert on them.
 
 All of this happens on **your** snapshot of the topology, so experiments never
 affect the production network.
 
 ## How a topology gets in
 
-Topolograph accepts the same link-state data three different ways. See
+Topolograph accepts the same link-state data four different ways. See
 [Getting Topology In](../ingestion/index.md) for the full picture:
 
 | Method | How it works | Best for |
 | --- | --- | --- |
 | [Text file](../ingestion/text-file.md) | Paste/upload `show ... database` output from one router | Audits, one-off analysis, offline planning |
-| [GRE session](../ingestion/gre.md) | A Watcher forms a GRE adjacency and forwards live LSAs/LSPs | Continuous monitoring of an existing network |
-| [BGP-LS session](../ingestion/bgp-ls.md) | Link-state is carried natively over BGP-LS via GoBGP | Modern networks, no tunnel, multi-area/level |
+| [GRE session](../ingestion/gre.md) | A Watcher forms an adjacency over GRE and forwards live LSAs/LSPs | Continuous monitoring of an existing network |
+| [Pure L2 session](../ingestion/index.md#pure-l2-macvlan) | A Watcher forms an adjacency on a segment of its host | A watcher host next to a router, no tunnel |
+| [BGP-LS session](../ingestion/bgp-ls.md) | The router exports its link-state database to a Watcher | Routers with BGP-LS, no tunnel |
 
 You can also push topology programmatically through the
 [REST API and Python SDK](../automation/python-sdk.md).
@@ -62,12 +63,10 @@ same data model:
 ```mermaid
 flowchart LR
     R[Routers<br/>OSPF / IS-IS] -->|text file| T
-    R -->|GRE| OW[OSPF / IS-IS Watcher]
-    R -->|BGP-LS| GB[GoBGP + BGP-LS Watcher]
-    GB --> OW
+    R -->|GRE / Pure L2 / BGP-LS| OW[OSPF / IS-IS Watcher]
     OW -->|live events| T[Topolograph]
-    OW -->|events| ELK[ELK / Kibana]
-    OW -->|alerts| Z[Zabbix / Slack]
+    T -->|alerts| N[Webhook / Slack /<br/>Telegram / email]
+    OW -.->|own export| ELK[ELK / Zabbix]
     SDK[Python SDK / CLI] -->|REST API| T
     MCP[MCP Server] --> T
     AI[AI Agent] --> MCP
@@ -76,7 +75,7 @@ flowchart LR
 | Component | Role |
 | --- | --- |
 | **Topolograph** | The web application — visualization, path analysis, failure simulation, comparison, real-time dashboard. |
-| **OSPF Watcher** | Containerized agent that monitors live OSPF changes (GRE or BGP-LS) and exports events. |
+| **OSPF Watcher** | Agent that monitors live OSPF changes (GRE, Pure L2 or BGP-LS) and sends events to Topolograph. |
 | **IS-IS Watcher** | The same idea for IS-IS, including L1/L2 levels and IPv6. |
 | **Python SDK** | Object-oriented REST client, SSH-based LSDB collector (Nornir), and the `topo` CLI. |
 | **MCP Server** | Exposes the Topolograph API to LLM agents via the Model Context Protocol. |

@@ -1,133 +1,145 @@
 ---
-description: Topolograph 监控 API 参考：按波次分组的邻接事件时间线、波次模式、图状态以及各事件的 object_status。
+description: "Topolograph 监控 API 参考：链路和网络事件、变化内容及次数的摘要、图状态和 object_status。"
 ---
 
-# 监控 API：事件、时间线与状态
+# 监控 API：事件、摘要与状态
 
-本页是 Topolograph REST API 为受监控的图计算的**衍生字段**的参考文档：
-事件时间线（波次）、图的 `status`，以及事件的 `object_status`。它解释了
-每个计算值的含义。
+本页是受监控图的监控数据参考文档：事件列表、变化摘要、图的 `status` 以及事件的
+`object_status`。
 
-## 事件时间线（波次）
+事件只存在于 Watcher 图（以及内置演示图）中。在自托管服务器上，收集事件需要
+[激活码](../getting-started/activation.md)；激活码到期后，已存储的事件仍可读取。
 
-**事件时间线**将节点/主机的 up/down 事件按时间顺序分组为**波次（wave）**，
-以便您能够描述一次网络事故的经过（例如："不稳定始于 T 时刻，源自设备 X；
-设备 Y 出现了一阵抖动；在 T+n 时重新收敛"），而无需逐条查看数百条原始事件。
-分组计算在服务端完成。
-
-可通过 Topolograph REST API 获取：
+## 事件列表
 
 ```
-GET /api/events/{graph_time}/adjacency/timeline
-    ?last_minutes=<int>       (optional)
-    ?start_time=<ISO8601>     (optional, e.g. 2025-06-30T20:00:00Z)
-    ?end_time=<ISO8601>       (optional)
+GET /api/events/{graph_time}/adjacency    link events, SRv6 and SR changes
+GET /api/events/{graph_time}/networks     network up/down and cost changes
+    ?last_minutes=<int>       (optional, overrides start_time and end_time)
+    ?start_time=<ISO 8601>    (optional, e.g. 2025-06-30T20:00:00Z)
+    ?end_time=<ISO 8601>      (optional, default now)
     ?page=<int>               (optional, default 1)
-    ?per_page=<int>           (optional, default 20)
+    ?per_page=<int>           (optional, default 50)
 ```
 
-`waves` 列表是分页的；响应中包含一个 `pagination` 区块
-（`page`、`per_page`、`total`、`total_pages`）。
-
-事件只存在于受 watcher 监控的图上。响应**只包含波次摘要**（不包含嵌套的
-事件数组）。要获取某个波次的具体事件，需带上该波次的 `start_ts`/`end_ts`
-重新查询 Topolograph API 端点 `GET /api/events/{graph_time}/adjacency`。
-
-## 波次是如何检测的
-
-事件被放置在一条统一的时间线上，并根据事件之间的静默时间被切分为多个波次：
-当到下一个事件的间隔超过 `gap_multiplier * median_gap_sec` 时，就开始一个新的
-波次。使用的是**中位数**间隔（而非平均值），这样单次长时间的平静期就不会
-扭曲这个阈值。
-
-| 字段 | 含义 |
-|-------|---------|
-| `gap_multiplier` | 用于切分波次的乘数（默认 `5`）。 |
-| `median_gap_sec` | 连续事件之间间隔秒数的中位数（对突发事件具有鲁棒性）。 |
-
-## 每个波次的字段
-
-| 字段 | 含义 |
-|-------|---------|
-| `wave_number` | 波次的序号，从 1 开始。 |
-| `start_ts` / `end_ts` | 该波次第一个/最后一个事件的 ISO 8601（`...Z`）时间戳。可复用为 `start_time`/`end_time` 来获取该波次的事件。 |
-| `duration_sec` | 从该波次第一个事件到最后一个事件的秒数。 |
-| `event_count` | 该波次中的事件数量。 |
-| `distinct_devices` | 该波次中涉及的唯一设备数量。 |
-| `trigger_device` | 该波次中第一个事件所属的设备。 |
-| `pattern` | 波次分类（见下文）。 |
-| `converged` | 如果该波次中所有下线的设备都在查询的时间窗口内恢复（后续出现了 up），则为 `true`。窗口 `end_time` 之后发生的恢复是不可见的，因此即使网络之后在窗口外恢复了，某个波次也可能显示为 `converged: false`。 |
-
-## 波次模式 { #wave-patterns }
-
-`pattern` 根据设备状态发生的变化对波次进行分类。它对应于 Topolograph API
-`GET /api/graph/{graph_time}/status` 返回的图级别 `status`：
-
-| `pattern` | 含义 | 示例 | 相关的图状态 |
-|-----------|---------|---------|----------------------|
-| `outage`  | 至少有一台设备在该波次结束时仍处于 **down** 状态（下线后未恢复）。 | `R1 down`（之后没有 up）；`R1 down, R2 down then up`（R1 仍处于 down） | `critical` |
-| `flap`    | 所有下线的设备都在该波次内**恢复上线**。与设备数量无关：1 台设备 down 后 up，或 100 台设备各自 down 后 up，都属于 `flap`。 | `R1 down then up`；`R1..R100 each down then up` | `warning` |
-| `up`      | 只有 **up** 事件，该波次内没有任何设备下线（恢复或全新的邻接关系）。 | `R1 up`、`R2 up` | `ok` |
-
-## 响应示例
+两者都返回 `items`（最早的在前）和 `pagination`。`adjacency` 还接受 `node`
+（一台路由器，或重复该参数以获取两台之间的链路）；`networks` 接受 `node` 和
+`prefix`。在事件中，`event_detected_by` 是上报该事件的路由器，`event_object`
+是发生变化的对象：
 
 ```json
 {
-  "graph_time": "10May2025_17h03m00s_7_hosts_ospfwatcher",
-  "watcher_name": "demo-watcher",
-  "gap_multiplier": 5,
-  "median_gap_sec": 10.0,
-  "waves": [
-    {
-      "wave_number": 1,
-      "start_ts": "2025-05-10T17:09:24.707000Z",
-      "end_ts": "2025-05-10T17:11:27.707000Z",
-      "duration_sec": 123.0,
-      "event_count": 10,
-      "distinct_devices": 6,
-      "trigger_device": "10.1.1.3",
-      "pattern": "outage",
-      "converged": false
-    }
-  ],
-  "pagination": { "page": 1, "per_page": 20, "total": 1, "total_pages": 1 }
+  "event_name": "adjacency",
+  "event_status": "down",
+  "object_status": "down",
+  "event_detected_by": {"type": "node", "node_id": "123.15.15.15", "display_name": "pe15", "router_id": "123.15.15.15", "systemid": null},
+  "event_object": {"type": "link", "edge_key": "123.123.110.110|123.15.15.15|ip:10.99.0.17",
+                   "src": {"display_name": "core110", "...": "..."}, "dst": {"display_name": "pe15", "...": "..."},
+                   "local_ip_address": "10.99.0.17", "remote_ip_address": "10.99.0.6", "cost": 10},
+  "old_cost": 10,
+  "new_cost": null,
+  "protocol": "ospf",
+  "area": "0.0.0.0",
+  "timestamp": "2026-12-15T17:09:54.343Z",
+  "...": "..."
 }
 ```
 
-## 图状态
+## 摘要：发生了什么变化以及次数
 
-Topolograph API `GET /api/graph/{graph_time}/status` 会返回该图的整体
-`status`，根据其连通性和事件计算得出。这是波次 `pattern` 在图级别的对应物：
+```
+GET /api/events/{graph_time}/summary
+```
 
-| `status` | 何时出现 | 相关的波次 `pattern` |
-|----------|------|------------------------|
-| `critical` | 图**已断开**，或某个节点下线后**未**恢复（持续处于 down 状态）。 | `outage` |
-| `warning` | 图是连通的，但有节点**下线后又上线**了（一次抖动），或者存在网络下线事件或链路开销变化。 | `flap` |
-| `ok` | 存在事件，但**只有 up**（主机/网络恢复），或者根本没有任何事件且图是连通的。 | `up` |
-| `no_monitoring_data` | 该图未受 watcher 监控，因此没有事件。 | 不适用 |
+在时间窗口内发生变化的每条链路或前缀对应一项，因此一条抖动的链路是带计数器的
+一行，而不是数百个事件。既发生了 up/down 又改变了开销的对象有两项，通过
+`event_status` 区分。它接受 `last_minutes`、`start_time`、`end_time`、`page` 和
+`per_page`。它读取链路 up/down、链路的 IGP 开销变化、前缀 up/down 以及前缀开销
+变化；TE 属性、SR、SRv6 和路由器标志位于事件列表中。当前处于 down 状态的对象
+排在最前，其次是变化最多的。
 
-`status.details` 还包含：
+```bash
+curl -sS -H "Authorization: Bearer <token>" \
+  "https://topolograph.com/api/events/<graph_time>/summary?per_page=3"
+```
+
+```json
+{
+  "graph_time": "15Dec2026_17h09m50s_13_hosts_demo",
+  "watcher_name": "demo-watcher",
+  "items": [
+    {"event_object": {"type": "link", "edge_key": "123.14.14.14|123.123.110.110|ip:10.99.0.4", "...": "..."},
+     "event_status": "changed", "count": 1,
+     "start_time": "2026-12-15T17:09:52.343Z", "end_time": "2026-12-15T17:09:52.343Z",
+     "longest_calm_sec": null},
+    {"event_object": {"type": "link", "edge_key": "123.123.110.110|123.15.15.15|ip:10.99.0.17", "...": "..."},
+     "event_status": "up", "count": 1,
+     "start_time": "2026-12-15T17:09:54.343Z", "end_time": "2026-12-15T17:10:14.343Z",
+     "longest_calm_sec": null},
+    {"event_object": {"type": "network", "prefix": "31.31.31.0/24"},
+     "event_status": "up", "count": 1,
+     "start_time": "2026-12-15T17:10:04.343Z", "end_time": "2026-12-15T17:10:04.343Z",
+     "longest_calm_sec": null}
+  ],
+  "pagination": {"page": 1, "per_page": 3, "total": 3, "total_pages": 1}
+}
+```
 
 | 字段 | 含义 |
 |-------|---------|
-| `is_monitored` | 如果该图是由 watcher 提供数据的，则为 `true`（只有受监控的图才有事件）。 |
+| `event_object` | 链路或网络。 |
+| `event_status` | 时间窗口结束时的状态，`up` 或 `down`；开销为 `changed`。 |
+| `count` | 下线的次数，或者在只有上线时为上线次数；对于开销，为变化次数。 |
+| `start_time` / `end_time` | 时间窗口内它的第一次和最后一次变化。 |
+| `longest_calm_sec` | 从一次恢复到下一次下线的整秒数（对于开销，为两次变化之间）；当 `count` 小于 2 时为 `null`。 |
+
+要读取某一项背后的事件，请将其 `start_time` 和 `end_time` 连同链路两端的两台
+路由器（放入 `node`）传给 `/adjacency`，或连同 `prefix` 传给 `/networks`。
+
+## 图状态
+
+`GET /api/graph/{graph_time}/status` 返回该图的整体 `status`，根据其连通性和
+事件计算得出：
+
+| `status` | 何时出现 |
+|----------|------|
+| `critical` | 图**已断开**，或某个节点下线后**未**恢复。 |
+| `warning` | 图是连通的，但有节点**下线后又上线**（一次抖动），或者存在网络下线事件或链路开销变化。 |
+| `ok` | 存在事件，但**只有 up**，或者根本没有任何事件且图是连通的。 |
+| `no_monitoring_data` | 没有 Watcher 监控该图，因此没有事件。 |
+
+```json
+{
+  "status": "warning",
+  "details": {
+    "is_connected": true,
+    "up_node_events": 0,
+    "down_node_events": 0,
+    "all_host_up_down_events": 2,
+    "network_up_down_events": 1,
+    "adjacency_cost_change_events": 2,
+    "top_unstable_devices": [
+      {"type": "node", "node_id": "123.123.110.110", "display_name": "core110", "router_id": "123.123.110.110", "systemid": null, "event_count": 2}
+    ]
+  }
+}
+```
+
+| `status.details` | 含义 |
+|------------------|---------|
 | `is_connected` | 如果拓扑图是完全连通的，则为 `true`。 |
-| `up_node_events` / `down_node_events` | 自该图被采集以来，节点 up / down 事件的计数。 |
+| `up_node_events` / `down_node_events` | 节点 up / down 事件的计数。 |
 | `all_host_up_down_events` | 所有主机 up/down 事件的计数（包括已恢复的）。 |
 | `network_up_down_events` | 网络（子网）up/down 事件的计数。 |
-| `adjacency_cost_change_events` | 链路/邻接关系开销变化的计数（度量发生变化，而非下线）。 |
-| `top_unstable_devices` | 按降序排列的前 N 个 `{device, event_count}`（问题最多的设备）。 |
+| `adjacency_cost_change_events` | 链路开销变化的计数（度量发生变化，而非下线）。 |
+| `top_unstable_devices` | 事件最多的路由器，每个带有 `event_count`，最严重的在前。 |
 
 ## 事件的 `object_status`
 
-原始事件（`/adjacency`、`/networks`）携带一个由 watcher 上报的开销变化推导出的
-`object_status`：
+链路和网络事件带有 `object_status`：
 
 | `object_status` | 含义 |
 |-----------------|---------|
-| `down` | 开销**变为** `-1`（邻接关系/网络下线）。 |
-| `up` | 开销**从** `-1` **变为其他值**（恢复或新出现）。 |
-| `changed` | 开销在两个真实值之间变化（度量变化，不是下线/上线）。 |
-
-只有 `up`/`down` 类的主机事件会计入[波次](#wave-patterns)；`changed` 事件属于
-链路开销变化，单独在 `adjacency_cost_change_events` 中报告。
+| `down` | 链路或网络下线；`new_cost` 为 `null`。 |
+| `up` | 已恢复或新出现；对于上线的对象，`old_cost` 为 `null`。 |
+| `changed` | 开销在两个值之间变化（不是下线或上线）。 |

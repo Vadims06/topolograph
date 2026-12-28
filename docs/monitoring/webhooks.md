@@ -1,10 +1,20 @@
 ---
-description: Send OSPF and IS-IS Watcher events to a WebHook, with Slack Incoming Webhooks set up in four steps; works with both Logstash and Fluent Bit profiles.
+description: Send OSPF and IS-IS Watcher events to a WebHook, from the local event log, with Slack Incoming Webhooks set up in four steps.
 ---
 
 # Webhooks & Slack
 
-For instant, human-facing notifications, the Watchers can `POST` each event to a
+!!! note "Which watcher this applies to"
+    OSPF and IS-IS Watcher **3.x** (Topolograph 2.x), and watcher **4.x**
+    installed as the **Docker compose bundle**, which writes a local event log
+    while it is connected to Topolograph. The one-command watcher writes no local
+    log.
+
+For notifications you need no export: use the
+[alerts built into Topolograph](index.md#alerts) (webhook, Slack / Mattermost,
+Telegram, email).
+
+The watcher's exporter can also `POST` each event to a
 **WebHook** — which messengers like **Slack** accept directly. The moment an
 adjacency drops or a cost changes, a message lands in your channel.
 
@@ -18,10 +28,10 @@ adjacency drops or a cost changes, a message lands in your channel.
 
 That's it — topology events now arrive as Slack messages.
 
-!!! tip "Works with Fluent Bit"
-    The WebHook/HTTP output path is available with **both** Logstash and the
-    lighter [Fluent Bit](elk-kibana.md) profile, so you can get notifications even
-    in a minimal deployment without ELK.
+!!! tip "Fluent Bit"
+    These steps use Logstash. Fluent Bit can also send to an HTTP endpoint, set by
+    `WEBHOOK_HOST`, `WEBHOOK_PORT`, `WEBHOOK_URI` and `WEBHOOK_TLS_ON`, with a
+    different payload.
 
 ## What a notification carries
 

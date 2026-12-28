@@ -17,7 +17,7 @@ y visualiza el resultado.
 
 ![Túneles MPLS TE: tabla de LSP y rutas colocadas en el grafo](../static/ui/lsp-tunnels.png)
 
-La pestaña **LSP tunnels** lista cada ruta con su estado de colocación,
+La pestaña **LSP** lista cada ruta con su estado de colocación,
 motivo de fallo, ancho de banda y prioridades; seleccionar un nodo muestra
 los túneles que son de ingreso, tránsito o egreso en él, y las rutas
 colocadas se dibujan en el lienzo.
@@ -26,28 +26,34 @@ colocadas se dibujan en el lienzo.
     Los túneles se declaran en un diagrama YAML o se añaden con la API o el SDK
     a cualquier grafo propio.
 
+!!! info "Código de activación"
+    En un servidor autoalojado, añadir o cambiar un túnel TE necesita un
+    [código de activación](../getting-started/activation.md), en todos los grafos,
+    también en los diagramas YAML. Leer, conservar y eliminar un túnel almacenado no
+    lo necesita.
+
 ## Un túnel en YAML
 
 ```yaml
 lsps:
-  TUN_R1_R3:                    # key = tunnel name
+  TUN_R1_R3:                    # clave = nombre del túnel
     src: 10.10.10.1
     dst: 10.10.10.3
-    metric_type: te             # igp (default) | te
-    bandwidth: 2G                # applies to every path unless overridden
+    metric_type: te             # igp (por defecto) | te
+    bandwidth: 2G                # se aplica a cada ruta salvo que se sobrescriba
     setup_priority: 7
     admin_groups:
       exclude-any: [red]
     color: "#ff9900"
-    autoroute: false             # see "autoroute" below
-    paths:                       # = LSPs; omit entirely for one dynamic primary
+    autoroute: false             # consulte "autoroute" más abajo
+    paths:                       # = LSP; omítalo por completo para una única primaria dinámica
       primary:
         ero:
-          - 10.10.10.2                        # plain string = loose hop
-          - {node: 10.10.10.3, hop: strict}    # explicit form for a strict hop
+          - 10.10.10.2                        # una cadena simple = salto loose
+          - {node: 10.10.10.3, hop: strict}    # forma explícita para un salto strict
       secondary:
         role: standby
-        bandwidth: 1G            # overrides the tunnel-level default
+        bandwidth: 1G            # sobrescribe el valor por defecto del túnel
         srlg_exclude: [1001]
 ```
 
@@ -79,6 +85,11 @@ Los enlaces declaran los mismos atributos de TE cubiertos en la
 (`temetric`, `max_rsrv_link_bw`, `admin_group`/afinidad, `srlg`,
 `unreserved_bw_0`…`unreserved_bw_7`) — sin nomenclatura aparte para fines de
 MPLS.
+
+Los valores de ancho de banda de los enlaces son bytes por segundo, como en los RFC,
+mientras que el `bandwidth` de un túnel está en bits por segundo:
+`unreserved_bw_7: 1250000000` son 10 Gbps. Un túnel que pide ancho de banda no se
+coloca sobre un enlace sin `unreserved_bw_N` para su prioridad de establecimiento.
 
 ### `autoroute`
 
@@ -136,29 +147,37 @@ saltos, luego orden lexicográfico de los nombres de nodo.
 ## Leer los resultados de colocación
 
 `GET /api/graph/{graph_time}/lsps` y `GET /api/graph/{graph_time}/lsps/{name}`
-devuelven el resultado de colocación de cada ruta junto con su configuración
-declarada:
+devuelven el resultado de colocación de cada ruta junto con su configuración declarada. Aquí la ruta
+standby pide más ancho de banda del que tienen los enlaces:
 
 ```json
 {
   "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
-  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
+  "bandwidth": "2G",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "Router1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "Router3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20
+      "reason_code": null,
+      "binding_constraints": [],
+      "cost": 20,
+      "path": {"cost": 20, "nodes": ["..."], "links": ["..."]}
     },
     "secondary": {
+      "role": "standby",
+      "bandwidth": "20G",
       "placed": false,
-      "reason": "...",
+      "reason": "no path from '10.10.10.1' to '10.10.10.3' satisfies the requested constraints: bandwidth >= 20Gbps at setup priority 7; blocked by '10.10.10.1' -> '10.10.10.3' (1Gbps available), '10.10.10.2' -> '10.10.10.3' (8Gbps available)",
       "reason_code": "constraints_unsatisfiable",
       "binding_constraints": ["bandwidth"],
-      "cost": null
+      "cost": null,
+      "path": null
     }
-  }
+  },
+  "revision": 0
 }
 ```
 
@@ -173,16 +192,16 @@ declarada:
 | `ero_strict_hop_unreachable` | un salto estricto no tiene enlace desde el salto anterior | corrija el `ero` |
 | `endpoint_not_found` | `src`/`dst` no está en el grafo | corrija el extremo |
 
-Varias entradas en `binding_constraints` juntas significan que solo
-bloquean en combinación — eliminar cualquiera de ellas es suficiente.
+Varias entradas en `binding_constraints` significan que solo bloquean en
+combinación: relajar una de ellas no basta.
 
 Filtros útiles en el endpoint de lista:
 
 ```python
-# Which tunnels failed to place, and why
+# Qué túneles no se colocaron y por qué
 graph.lsps_list(status="unplaced")
 
-# Which tunnels cross a given node or link (pre-maintenance impact check)
+# Qué túneles cruzan un nodo o enlace (impacto antes de un mantenimiento)
 graph.lsps_list(via_node="10.10.10.2")
 graph.lsps_list(via_edge="10.10.10.1,10.10.10.2")
 ```
@@ -192,8 +211,10 @@ cada túnel colocado:
 
 ```python
 graph.edges_list(include=["lsp_left_bw"])
-# -> ..., "lsp_left_bw_7": ..., "lsp_reserved_bw": "7Gbps",
-#    "lsp_left_bw": "3Gbps", "lsp_bandwidth_usage": "7Gbps/3Gbps"
+# {'items': [{'edge_key': '10.10.10.1|10.10.10.2|ord:0', 'unreserved_bw_7': 1250000000,
+#             'lsp_left_bw_7': 1000000000.0, 'lsp_reserved_bw': '2Gbps',
+#             'lsp_left_bw': '8Gbps', 'lsp_bandwidth_usage': '2Gbps/8Gbps', ...}, ...],
+#  'pagination': {...}}
 ```
 
 ## Ruta CSPF, sin declarar un túnel
@@ -209,8 +230,11 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'cost': 42, 'paths': [...], 'reason': '', ...}
-# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 20, 'paths': [{'cost': 20, 'nodes': [...], 'links': [...]}], 'reason': '',
+#  'from': {...}, 'to': {...}}
+# o, si nada encaja:
+# {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...',
+#  'reason_code': 'constraints_unsatisfiable', 'binding_constraints': ['bandwidth'], ...}
 ```
 
 La respuesta tiene en cuenta el ancho de banda que **ya retienen los
@@ -235,8 +259,8 @@ autoroute. Pase `with_lsps=True` para tener en cuenta los túneles con
 `autoroute: true` como atajos de reenvío:
 
 ```python
-graph.paths.shortest("10.10.10.1", "10.10.10.4")               # plain IGP path
-graph.paths.shortest("10.10.10.1", "10.10.10.4", with_lsps=True) # via active autoroute tunnels
+graph.paths.shortest("10.10.10.1", "10.10.10.4")               # ruta IGP simple
+graph.paths.shortest("10.10.10.1", "10.10.10.4", with_lsps=True) # a través de los túneles autoroute activos
 ```
 
 ## Qué se rompe si un enlace cae

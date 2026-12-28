@@ -49,8 +49,8 @@ matriz completa está en la página de
     show isis database detail
     ```
 
-Guarde la salida en un archivo de texto plano. Puede pegar las secciones
-LSA 1 / 2 / 5 en un único archivo.
+Guarde la salida en un archivo de texto plano. Las secciones LSA 1 / 2 / 5 pueden ir
+en un único archivo.
 
 !!! tip "Enlaces más completos (opcional)"
     Para OSPF en FRRouting, agregue la salida de
@@ -62,10 +62,11 @@ LSA 1 / 2 / 5 en un único archivo.
 ## 2. Súbala
 
 1. Abra Topolograph en `http://localhost:8080/`.
-2. Elija subir una topología y pegue (o suba) su archivo de texto.
+2. Abra **Grafos**, pulse **+ Añadir** y elija **Salida de LSDB**.
 3. Seleccione el **proveedor** y el **protocolo** que coinciden con su
    captura.
-4. Envíe — Topolograph analiza la LSDB y renderiza el grafo.
+4. Suelte su archivo de texto en el formulario y pulse **Cargar**. Topolograph
+   analiza la LSDB y renderiza el grafo.
 
 ![Subir una LSDB y obtener un grafo](../static/ui/upload-file-step.png)
 

@@ -1,21 +1,23 @@
 ---
-description: OSPF Watcher 通过 GRE 或 BGP-LS 监听 OSPF 控制平面，并将邻接、开销和网络变化记录到 ELK、Zabbix、WebHooks 及 Topolograph。
+description: OSPF Watcher 通过 GRE、Pure L2 或 BGP-LS 监听 OSPF 控制平面，并将邻接、开销和网络变化发送到 Topolograph。
 ---
 
 # OSPF Watcher
 
 **OSPF Watcher** 是一款用于监控 OSPF 拓扑变化的工具。它通过
-[GRE 邻接关系](../ingestion/gre.md)或 [BGP-LS](../ingestion/bgp-ls.md)被动监听
-OSPF 控制平面——记录每一次变化，并/或（通过 Logstash 或 Fluent Bit）将其导出到
-**ELK**、**Zabbix**、**WebHooks**，以及 **Topolograph** 监控仪表盘。一切都以
-容器形式提供，因此启动速度很快。
+[GRE 邻接关系](../ingestion/gre.md)、
+[Pure L2 邻接关系](../ingestion/index.md#pure-l2-macvlan)或
+[BGP-LS](../ingestion/bgp-ls.md) 被动监听 OSPF 控制平面，并自己将每一次变化
+发送到 Topolograph。
+
+Topolograph 3 配合 Watcher 4.x 使用。Topolograph 2.x 请使用 Watcher 3.x
+（[README](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md)）。参见
+[Watcher 的适用范围](index.md#where-watchers-work)。
 
 !!! tip "使用说明"
     [OSPF Watcher 使用说明](https://topolograph.com/zh/docs/rb-ospf)：在 containerlab 实验环境中每次只做一项变更，并在 Topolograph 中验证。
 
 [:simple-github: vadims06/ospfwatcher](https://github.com/Vadims06/ospfwatcher){ .md-button }
-
-![带有 XDP 规则的 OSPF Watcher + Topolograph 架构](../assets/ospfwatcher_architecture.png)
 
 ## 检测到的事件
 
@@ -25,9 +27,10 @@ OSPF 控制平面——记录每一次变化，并/或（通过 Logstash 或 Flu
 - OSPF **TE 属性**（通过 opaque LSA 或 BGP-LS）：管理组、最大链路带宽、最大
   可预留带宽、未预留带宽、TE 默认度量，以及共享风险链路组（SRLG）
 - OSPF **节点角色变化**：路由器成为（或不再是）**ABR**（区域边界路由器）、
-  **ASBR**（AS 边界路由器），或进入/退出 **max-metric**（RFC 3137 stub
-  router——所有 transit 链路都以最大度量通告，以将 transit 流量引导离开该
-  路由器；这是 OSPF 中与 IS-IS overload bit 相对应的机制）
+  **ASBR**（AS 边界路由器），或进入/退出 **max-metric**
+  （[RFC 6987](https://datatracker.ietf.org/doc/html/rfc6987) stub router：所有
+  transit 链路都以最大度量通告，以将 transit 流量引导离开该路由器；这是 OSPF 中
+  与 IS-IS overload bit 相对应的机制）
 
 ![图和时间线上的事件](../static/ui/events-timeline.png)
 
@@ -37,41 +40,26 @@ OSPF 控制平面——记录每一次变化，并/或（通过 Logstash 或 Flu
 
 ## 建立连接
 
-连接本身的建立方式记录在[获取拓扑数据](../ingestion/index.md)中：
+在**监控**页面添加 Watcher（[安装 Watcher](index.md#deployment-sizes)），并选择
+连接模式：
 
-- [**GRE 模式**](../ingestion/gre.md) —— FRR 通过 GRE 隧道建立 OSPF 邻接关系。
-  **XDP OSPF 过滤器**保证 Watcher 始终保持仅监听状态。
-- [**BGP-LS 模式**](../ingestion/bgp-ls.md) —— 路由器通过 BGP-LS 导出 OSPF
-  拓扑；GoBGP + 转发器为 Watcher 提供数据。需要镜像
-  **`vadims06/ospf-watcher:v3.1.0`** 或更新版本。
-
-!!! note "兼容性"
-    OSPF 网络变化从
-    [topolograph v2.27](https://github.com/Vadims06/topolograph/releases/tag/v2.27)
-    或更高版本开始会显示在 Topolograph 图上。
+- [**GRE**](../ingestion/gre.md)：通过 GRE 隧道建立 OSPF 邻接关系。
+- [**Pure L2 (macvlan)**](../ingestion/index.md#pure-l2-macvlan)：在 Watcher 主机
+  所在网段上建立 OSPF 邻接关系。
+- [**BGP-LS**](../ingestion/bgp-ls.md)：路由器将其 OSPF 数据库导出给 Watcher。
 
 ## 快速实验环境（containerlab） { #quick-lab-containerlab }
 
-`containerlab/ospf01` 下提供了一个现成的实验环境，让您无需任何真实硬件即可
-观察 OSPF 变化：
-
-```bash
-sudo ./containerlab/ospf01/prepare.sh
-sudo clab deploy --topo ./containerlab/ospf01/ospf01.clab.yml
-```
-
-![OSPF Watcher 容器实验环境日志](../assets/ospfwatcher_containerlab.png)
-
-在这个最小化的搭建中，Watcher 会将拓扑变化打印到文本文件中。添加 Topolograph
-和/或 ELK 即可对其进行可视化和搜索——参见[部署规模](index.md#deployment-sizes)表格。
-
-!!! tip "没有设备？使用测试模式"
-    设置 `TEST_MODE=True` 即可端到端回放演示 LSDB 和示例事件（邻接关系丢失、
-    度量变化）。
+[Watcher 代码仓库](https://github.com/Vadims06/ospfwatcher)的 `containerlab/ospf01`
+下有一个由 FRR 路由器组成的实验环境，无需任何真实硬件即可观察 OSPF 变化。
+[OSPF Watcher 使用说明](https://topolograph.com/zh/docs/rb-ospf)会逐步讲解它，包括
+如何在**监控**页面添加其 Watcher。
 
 ## 事件日志格式 { #event-log-format }
 
-Watcher 事件是简单的逗号分隔行。一条主机（邻接关系）事件：
+Watcher 3.x，以及以 Docker compose 安装包方式安装的 Watcher 4.x，还会将每个事件
+以逗号分隔行的形式写入本地日志。一条命令安装的 Watcher 不写本地日志。一条主机
+（邻接关系）事件：
 
 ```text
 2023-01-01T00:00:00Z,demo-watcher,host,10.10.10.4,down,10.10.10.5,01Jan2023_00h00m00s_7_hosts,0,1234,192.168.145.5
@@ -99,58 +87,38 @@ Watcher 事件是简单的逗号分隔行。一条主机（邻接关系）事件
 > `attached`）。进入 max-metric 状态还会为每条链路发出一条 `metric` 事件，
 > 因为每条 transit 链路的开销都会跳变到其最大值。
 
-这些记录就是 Logstash/Fluent Bit 转发给
+这些记录就是您[导出](index.md#exporting-events)到
 [ELK](elk-kibana.md)、[Zabbix](zabbix.md) 和 [Webhooks](webhooks.md) 的内容。
 
-## 仅监听模式（XDP） { #listen-only-mode-xdp }
+## 仅监听模式（通告过滤器） { #listen-only-mode-xdp }
 
-在 GRE 模式下，Watcher 运行一个真实的 FRR 实例——因此至关重要的是，它**绝不能**
-向您的 OSPF 域注入前缀。**XDP 过滤器**会检查 FRR 试图发送的每一条 OSPF 消息，
-并丢弃任何通告了超出 Watcher 自身 GRE 隧道网络范围的内容。
+在 GRE 和 Pure L2 模式下，Watcher 运行一个真实的 FRR 实例，因此它绝不能向您的
+OSPF 域注入前缀。Watcher 接口上的 eBPF 过滤器只放行 Watcher 自身的最小化
+Router LSA：通告了更多内容的 LS Update（例如以 LSA 5 重分发的 `8.8.8.8/32`，或
+LSA 1 中多出的 stub 网络）在发出之前就被丢弃。Hello、Database Description、
+LS Request 和 LS Ack 原样通过。
 
-![XDP 过滤器前后的 Wireshark 抓包对比](../assets/xdp_lsa5_drop.png)
-
-例如，如果 `8.8.8.8/32` 被意外地在 Watcher 上重分发，该 LSA 5 会被 XDP 丢弃，
-永远不会到达网络。同样的保护机制也适用于 Database Description 消息，以及
-LSA 1 中多余的 stub 网络。
-
-常用命令：
-
-```bash
-# Watch XDP drop logs
-sudo cat /sys/kernel/debug/tracing/trace_pipe
-
-# Confirm the XDP program is attached to the Watcher's interface
-ip l show dev it-vhost1025      # look for "prog/xdp id ..."
-
-# Enable / disable the filter
-sudo docker run -it --rm -v ./:/home/watcher/watcher/ --cap-add=NET_ADMIN \
-  -u root --network host vadims06/ospf-watcher:latest \
-  python3 ./client.py --action enable_xdp --watcher_num <num>
-```
-
-## 故障排查
-
-**GRE 模式** —— 确认邻接关系：
+该过滤器在 Pure L2 模式下始终开启。在 GRE 模式下默认开启，添加 Watcher 时位于
+**高级**下。启动时 Watcher 会打印以下之一：
 
 ```text
-show ip ospf neighbor
+Announcement filter is attached to <interface>: only the watcher's own minimal Router LSA can leave
+Announcement filter is off for this watcher
 ```
 
-您的设备应该显示为一个邻居。如果没有，请运行 Watcher 附带的诊断脚本
-（参见代码仓库的故障排查部分）。
+BGP-LS 模式没有 FRR，也没有过滤器。
 
-**BGP-LS 模式** —— Watcher 只有在 BGP 会话建立之后才会向 Topolograph 提交数据。
-检查方法：
+## 故障排查 { #troubleshooting }
 
-```bash
-docker logs watcher<num>-bgpls-ospf-bgplswatcher
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp neighbor
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp global rib -a ls
-```
+Watcher 会打印它正在等待什么。
 
-完整的验证流程请参见
-[BGP-LS 会话](../ingestion/bgp-ls.md#3-verify-the-bgp-ls-session)。
+- `FRR does not have any neighbors, please set up the GRE tunnel or the L2 segment and build OSPF adjacency first.`
+  检查隧道或网段，以及路由器上的 `show ip ospf neighbor`。在 GRE 模式下，检查
+  主机防火墙是否放行 GRE（IP 协议 47）。
+- `FRR does not report an OSPF area yet, please enable OSPF on the GRE or L2 interface.`
+  在路由器一侧的隧道或网段上启用 OSPF。
+- BGP-LS：没有 `BGP-LS session with <router> established` 行。参见
+  [验证会话](../ingestion/bgp-ls.md#3-verify-the-bgp-ls-session)。
 
 ---
 

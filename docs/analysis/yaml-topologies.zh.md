@@ -47,7 +47,7 @@ edges:
 
 requests.post(
     'http://<topolograph-host>/api/diagram',
-    auth=('', ''),
+    headers={'Authorization': 'Bearer <token>'},
     json={'yaml_diagram_str': yaml_diagram},
 )
 ```
@@ -68,18 +68,20 @@ print(f"Diagram uploaded: {graph.graph_time}")
 - **标签是可选的。**可以附加任意 `key: value` 键值对（值可以是字符串、数字、
   字典或列表）——例如 `location`、`ha_role`，或任何对您有意义的信息。
 
-标签让节点变得**可查询**。假设有一个 6 节点的图，您可以选择，例如 DC1 中所有的
-primary 节点：
+标签让节点变得**可查询**。例如，您可以选择 DC1 中所有的 primary 节点：
 
 ```python
 query_params = {'location': 'dc1', 'ha_role': 'primary'}
 r = requests.get(
-    f'http://{HOST}:{PORT}/api/diagram/{graph_time}/nodes',
-    auth=('', ''),
+    f'http://<topolograph-host>/api/diagram/{graph_time}/nodes',
+    headers={'Authorization': 'Bearer <token>'},
     params=query_params,
 )
-# -> [{'ha_role': 'primary', 'id': 1, 'label': '10.10.10.2',
-#      'location': 'dc1', 'name': '10.10.10.2', 'size': 15}]
+print(r.json())
+# {'items': [{'type': 'node', 'node_id': '10.10.10.1', 'display_name': 'Router1',
+#             'router_id': '10.10.10.1', 'systemid': None, 'hostname': None,
+#             'location': 'dc1', 'ha_role': 'primary'}],
+#  'pagination': {'page': 1, 'per_page': 50, 'total': 1, 'total_pages': 1}}
 ```
 
 ## 链路属性
@@ -87,6 +89,14 @@ r = requests.get(
 每条链路至少包含 `src`、`dst` 和 `cost`。链路还可以携带
 [流量工程属性](traffic-engineering.md)（带宽、TE 度量、管理组），随后您可以
 通过拓扑图链路 API 对这些属性进行筛选。
+
+## 添加新链路时的网络反应
+
+在 R3 (10.10.10.3) 与 R4 (10.10.10.4) 之间添加一条 `cost` 为 1 的链路，观察网络的反应：直连的 R3-R4 链路上流量增加，通往 R2 (10.10.10.2) 和 R5 (10.10.10.5) 的流量减少。
+
+在截图中，R3-R4 链路已经以开销 100 存在于图中；在**故障**模式下（**更改 cost…**）将其开销改为 1。
+
+![添加 R3-R4 链路时的网络反应](../static/ui/six-routers-cost.png)
 
 ## 网络属性
 
@@ -130,6 +140,10 @@ lsps:
     dst: 10.10.10.3
     bandwidth: 2G
 ```
+
+在自托管服务器上，添加或修改隧道需要
+[激活码](../getting-started/activation.md)，YAML 图与其他图相同。读取、保留和删除
+已存储的隧道不需要激活码。
 
 [:octicons-arrow-right-24: MPLS TE 隧道](mpls-te-tunnels.md)
 

@@ -4,7 +4,7 @@ description: "Развёртывание self-hosted Topolograph: установ
 
 # Развёртывание и настройка
 
-Эта страница собирает параметры развёртывания для self-hosted Topolograph.
+Эта страница собирает параметры развёртывания своего сервера Topolograph.
 Пошаговый первый запуск описан в разделе
 [Быстрый старт с Docker](../getting-started/quickstart-docker.md).
 
@@ -16,13 +16,13 @@ cd topolograph-docker
 cp env.example .env
 docker-compose pull
 docker-compose up -d
-# or: sudo ./install.sh   (can also bring up the Watchers)
+# or: sudo ./install.sh
 ```
 
 !!! info "Без сторонней аналитики"
     Docker-образ не загружает счётчики Google Analytics и Yandex Metrika, которые использует topolograph.com.
 
-Откройте `http://localhost:8080/`.
+Адрес интерфейса: `http://localhost:8080/`.
 
 ## Переменные окружения
 
@@ -34,33 +34,28 @@ docker-compose up -d
 | `MCP_PORT` | Порт [MCP-сервера](../automation/mcp-server.md) (по умолчанию `8000`). |
 | `DNS` | IP DNS-сервера, используемого для преобразования router ID в имена устройств. |
 | `DNS_LOOKUP_DEADLINE_SEC` | Максимальное время в секундах, которое загрузка ждёт ответа DNS (по умолчанию `5`). Узлы, не разрешённые вовремя, остаются подписаны IP-адресом. |
-| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Учётные данные REST API. |
-| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Список разрешённых диапазонов исходных IP для вызовов API. |
+| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Учётная запись администратора сервера: вход и [активация](../getting-started/activation.md). |
+| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Диапазоны исходных IP-адресов, из которых разрешены запросы к API с логином и паролем. Запросы с токеном по этому списку не проверяются. |
 
-Токен, который используется вместо пароля, создаётся в меню **API → Токен**.
+Скрипты выполняют вход по токену: он создаётся в разделе
+**Настройки → API-токены**.
 
-После изменения любого значения примените его заново командой
+После изменения любого значения оно применяется заново командой
 `docker-compose up -d`.
 
-### Переменные на стороне Watcher-а
+### Watcher-ы
 
-Когда вы также запускаете [Watcher](../monitoring/index.md), в его `.env`
-добавляется ещё несколько переменных:
-
-| Переменная | Назначение |
-| --- | --- |
-| `TOPOLOGRAPH_HOST` | IP хоста, на котором работает Topolograph. **Не используйте `localhost`** - Watcher, ELK и Topolograph работают в собственных сетевых пространствах. |
-| `TOPOLOGRAPH_PORT` | Порт Topolograph (по умолчанию `8080`). |
-| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `_PASSWORD` | Пользователь API, от имени которого Watcher отправляет данные (например, `ospf@topolograph.com`). |
-| `TEST_MODE` | При `True` воспроизводит демонстрационные события из статического файла вместо чтения живого IGP. |
-| `WATCHER_IP` | Переопределяет сообщаемый исходный IP Watcher-а, когда разрешение имени хоста в контейнерах ненадёжно. |
-| `EXPORT_TO_ELASTICSEARCH_BOOL`, `ELASTIC_IP` | Включает и указывает адрес стека [ELK](../monitoring/elk-kibana.md). |
-| `EXPORT_TO_WEBHOOK_URL_BOOL`, `WEBHOOK_URL` | Включает уведомления [WebHook/Slack](../monitoring/webhooks.md). |
+[Watcher](../monitoring/index.md) 4.x не нужен `.env`: параметры подключения
+вводятся на странице **Мониторинг**, а страница выдаёт команду запуска.
 
 ## Создание учётных данных по умолчанию
 
-Выполните один раз, чтобы создать пользователя API из вашего `.env` и
-загрузить разрешённые сети:
+Учётные данные по умолчанию в Docker-версии задаются переменными окружения;
+порядок описан в
+[issue 26](https://github.com/Vadims06/topolograph/issues/26).
+
+Запрос выполняется один раз, чтобы создать пользователя API из `.env` и загрузить
+разрешённые сети:
 
 ```python
 import requests
@@ -68,8 +63,37 @@ print(requests.post('http://localhost:8080/create-default-credentials').json())
 # {'errors': '', 'status': 'ok'}
 ```
 
-Проверка: войдите на `http://localhost:8080/` через **Login → Local
-login**, затем проверьте вкладку **API → Authorised source IP ranges**.
+Проверка: вход на `http://localhost:8080/`, затем раздел
+**Настройки → Разрешённые IP**.
+
+## Активация
+
+Для watcher-ов с событиями и для изменения TE-туннелей нужен активационный код:
+[Активация своего сервера](../getting-started/activation.md). Ключ установки и
+активационный код лежат в томе Docker `activation`; его нужно сохранять при
+обновлениях.
+
+## Оповещения { #alerts }
+
+Оповещения о событиях watcher-ов доставляет сервис `alert-sender`. Его настраивает
+`install.sh`. Если `.env` написан вручную, нужно заполнить `ALERT_SECRET_KEYS`,
+как показывает комментарий в `env.example`, добавить `COMPOSE_PROFILES=alerts` и
+выполнить `docker compose up -d`. Для оповещений по почте также нужны настройки
+`MAIL_SMTP_*` почтового сервера.
+
+## Обновление с Topolograph 2.x { #upgrading-from-2x }
+
+1. Сделать дамп базы данных. После обновления версия 2.x не может читать данные;
+   дамп - это путь назад.
+2. Взять новый `docker-compose.yml`, перенести новые настройки из `env.example` в
+   свой `.env`, затем выполнить `docker compose pull` и `docker compose up -d`.
+3. Сервис `graph-conversion` один раз переводит сохранённые данные в новый
+   формат, и веб-сервисы ждут его. Если они не запускаются, команда
+   `docker logs graph-conversion` показывает строку, начинающуюся с `STOP`, с
+   причиной и необходимыми действиями.
+4. Заменить watcher-ы 3.x на 4.x: каждый добавляется на странице **Мониторинг**,
+   после чего выполняется показанная команда. Watcher-ы 3.x работают только с
+   Topolograph 2.x.
 
 ## Что входит в стек
 
@@ -81,8 +105,8 @@ Compose-файл `topolograph-docker` запускает:
 ## Облачная альтернатива
 
 Облачный экземпляр доступен на [topolograph.com](https://topolograph.com).
-Выбирайте self-hosting, когда ваши данные LSDB должны оставаться внутри
-вашей инфраструктуры.
+Свой сервер подходит, когда данные LSDB должны оставаться внутри своей
+инфраструктуры.
 
 ---
 
