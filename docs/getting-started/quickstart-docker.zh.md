@@ -5,7 +5,7 @@ description: 使用 Docker Compose 运行自托管 Topolograph：克隆 topologr
 # 使用 Docker 快速开始
 
 运行 Topolograph 最快的方式是使用自托管的 Docker 镜像。它打包了 Web 应用、
-数据库，以及（可选的）MCP server 和 Watcher。
+数据库以及 MCP server。
 
 !!! tip "前置条件"
     安装 **Docker** 和 **Docker Compose**。在 Windows/macOS 上，Docker Desktop
@@ -16,6 +16,7 @@ description: 使用 Docker Compose 运行自托管 Topolograph：克隆 topologr
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
 ```
@@ -51,8 +52,9 @@ http://localhost:8080/
 | `DNS_LOOKUP_DEADLINE_SEC` | 上传时等待 DNS 名称的最长秒数（默认 `5`）。未及时解析的节点仍以 IP 作为标签。 |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`、`TOPOLOGRAPH_WEB_API_PASSWORD` | 用于 REST API 请求的凭据。 |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | 允许调用 API 的源 IP 范围白名单。 |
-| `TOPOLOGRAPH_API_TOKEN` | 用于对 REST API 请求进行身份验证的令牌，可替代用户名/密码。 |
 | `MCP_PORT` | 内置 [MCP server](../automation/mcp-server.md) 使用的端口（默认 `8000`）。 |
+
+如需使用令牌代替密码，请在 **API → Token** 中创建。
 
 更改端口或其他值之后，重新应用它：
 
@@ -82,13 +84,11 @@ print(res.json())
 
 ## 包含哪些内容
 
-`topolograph-docker` 中的 `docker-compose.yml` 可以运行的不只是 Web 应用：
+`topolograph-docker` 中的 `docker-compose.yml` 运行的不只是 Web 应用：
 
 - **Topolograph** Web 应用程序 + 数据库。
 - 位于 `http://localhost:8000/mcp` 的 **MCP server**，用于
   [LLM/代理访问](../automation/mcp-server.md)。
-- 可选的 **OSPF/IS-IS Watcher** 与 **ELK** 技术栈，用于
-  [实时监控](../monitoring/index.md)。
 
 !!! note "托管选项"
     不想自托管？可以使用 [topolograph.com](https://topolograph.com) 上的托管实例。

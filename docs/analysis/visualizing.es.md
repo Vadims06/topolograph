@@ -70,10 +70,8 @@ Asegúrese de seguir en el modo **Failure**. Haga clic derecho en un enlace y el
 
 ## Mapa de Calor de Red { #network-heatmap }
 
-El **Mapa de Calor de Red** (en **Analysis**) revela de un vistazo las
-propiedades estructurales de la topología — qué enlaces y nodos transportan
-más rutas, dónde están sus puntos únicos de fallo y qué redes **no tienen
-ruta de respaldo**.
+El **Mapa de Calor de Red** (en **Analysis**) muestra, por router, qué redes **no
+tienen ruta de respaldo**.
 
 ![Mapa de calor de red con redes](../static/ui/network-heatmap.png)
 

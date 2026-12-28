@@ -88,8 +88,7 @@ surbrillance et affiche son coût total.
 - Révéler le **chemin de secours** que le réseau utiliserait si le chemin
   principal tombait en panne.
 - **Couper un lien ou un nœud** et observer le réacheminement du trafic.
-- Ouvrir la **carte de chaleur du réseau** pour repérer vos liens les plus
-  chargés et les moins protégés.
+- Ouvrir la **carte de chaleur du réseau** pour repérer les réseaux sans secours.
 
 Tout cela est couvert dans [Analyse et visualisation](../analysis/index.md).
 

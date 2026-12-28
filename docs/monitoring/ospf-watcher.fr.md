@@ -60,12 +60,12 @@ La connexion elle-même est mise en place sous
 
 ## Laboratoire rapide (containerlab) { #quick-lab-containerlab }
 
-Un laboratoire prêt à l'emploi sous `containerlab/frr01` vous permet
+Un laboratoire prêt à l'emploi sous `containerlab/ospf01` vous permet
 d'observer les changements OSPF sans aucun matériel réel :
 
 ```bash
-./containerlab/frr01/prepare.sh
-sudo clab deploy --topo ./containerlab/frr01/frr01.clab.yml
+sudo ./containerlab/ospf01/prepare.sh
+sudo clab deploy --topo ./containerlab/ospf01/ospf01.clab.yml
 ```
 
 ![Logs du laboratoire containerlab OSPF Watcher](../assets/ospfwatcher_containerlab.png)

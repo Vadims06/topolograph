@@ -16,6 +16,10 @@ LSDB 的 **SSH 采集器**，以及基于其构建的 `topo` **CLI**。
 pip install topolograph-sdk
 ```
 
+!!! info "版本"
+    示例适用于 SDK 1.1 和 topolograph.com。自托管的 2.73 镜像对其中部分调用
+    仍以旧格式返回结果。
+
 ## 连接
 
 ```python
@@ -72,9 +76,11 @@ router2:
   protocol: ospf
 ```
 
-每台主机必须包含：`hostname`、`username`、`password`、`vendor`（`cisco`、`juniper`、`frr`、
-`arista`、`nokia`、`huawei`），以及 `protocol`（`ospf` / `isis`）。`port` 是可选项（默认为
-22）。项目中附带了一个示例文件 `inventory.yaml.example`。
+每台主机必须包含：`hostname`、`username`、`password`、`vendor` 以及 `protocol`（`ospf` / `isis`）。
+`port` 是可选项（默认为 22）。对于 OSPF，`vendor` 可以是[支持的厂商](../reference/supported-vendors.md)中
+标记了 SDK SSH 驱动的任一厂商，使用小写（`cisco_nxos`、`allied_telesis`、`paloalto`）。
+对于 IS-IS：`cisco`、`juniper`、`frr`、`nokia`、`huawei`。项目中附带了一个示例文件
+`inventory.yaml.example`。
 
 ## 处理图
 
@@ -96,25 +102,27 @@ graph.networks.find_by_network("10.10.10.0/24")
 # Shortest path between nodes
 path = graph.paths.shortest("1.1.1.1", "2.2.2.2")
 print(path.cost)
-for hops in path.paths:
-    print(" -> ".join(hops))
+for p in path.paths:
+    print(" -> ".join(n["display_name"] for n in p["nodes"]))
 
 # Between IPs/networks
 graph.paths.shortest_network("192.168.1.1", "192.168.2.1")
 
-# Backup path (remove an edge and recompute)
-graph.paths.shortest("1.1.1.1", "2.2.2.2",
-                     removed_edges=[("1.1.1.1", "3.3.3.3")])
+# Backup path: fail a link and recompute
+link = graph.edges_list(src_node="1.1.1.1", dst_node="3.3.3.3")["items"][0]
+answer = graph.paths.what_if(failed_edges=[link["edge_key"]],
+                             src_node="1.1.1.1", dst_node="2.2.2.2")
+for p in answer["result"]["paths_after"]:
+    print(" -> ".join(n["display_name"] for n in p["nodes"]))
 ```
 
 ## 读取事件
 
 ```python
-net = graph.events.get_network_events(last_minutes=60)
-for e in net['network_up_down_events']:
+for e in graph.events.networks(last_minutes=60)['items']:
     print(e.event_object, e.event_status)
 
-adj = graph.events.get_adjacency_events(
+adj = graph.events.adjacency(
     start_time="2024-01-15T10:00:00Z",
     end_time="2024-01-15T11:00:00Z",
 )
@@ -172,7 +180,7 @@ graph.cspf_path("10.10.10.1", "10.10.10.7",
                 admin_exclude_any=["red"],
                 srlg_exclude=[1001],
                 setup_priority=0)
-# {'path': [...], 'cost': 42, 'reason': ''}
+# {'cost': 42, 'paths': [...], 'reason': '', ...}
 ```
 
 普通的最短路径会忽略隧道，就像未启用 autoroute 时真实的 IP 转发一样。传入 `with_lsps=True`

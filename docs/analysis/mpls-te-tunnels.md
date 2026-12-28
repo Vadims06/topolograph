@@ -21,9 +21,9 @@ it could not be placed, bandwidth and priorities; selecting a node shows the
 tunnels that are ingress, transit or egress on it, and the placed paths are
 drawn on the network diagram.
 
-!!! info "YAML diagrams only, for now"
-    `lsps:` is available on YAML-based diagrams. Support for tunnels reported
-    live by a watcher is planned for a later release.
+!!! info "Where tunnels come from"
+    Declare tunnels in a YAML diagram, or add them with the API or SDK to any
+    graph you own.
 
 ## A tunnel in YAML
 
@@ -134,21 +134,22 @@ return each path's placement outcome alongside its declared config:
 
 ```json
 {
+  "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": "10.10.10.1",
-  "dst": "10.10.10.3",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20,
-      "path": ["10.10.10.1", "10.10.10.2", "10.10.10.3"]
+      "cost": 20
     },
     "secondary": {
       "placed": false,
-      "reason": "insufficient bandwidth",
-      "cost": null,
-      "path": []
+      "reason": "...",
+      "reason_code": "constraints_unsatisfiable",
+      "binding_constraints": ["bandwidth"],
+      "cost": null
     }
   }
 }
@@ -200,8 +201,8 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'path': [...], 'cost': 42, 'reason': ''}
-# or, if nothing fits: {'path': [], 'cost': None, 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 42, 'paths': [...], 'reason': '', ...}
+# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
 ```
 
 The answer accounts for bandwidth the **already declared tunnels hold**: on a
@@ -212,10 +213,9 @@ priority, so a link can be full at one priority and still have room at a
 stronger one.
 
 Affinity constraints (`admin_exclude_any`, `admin_include_any`,
-`admin_include_all`) match affinity **names** on the link. Topologies ingested
-from a live network advertise the admin group as a bitmask, so a name-based
-`include-any`/`include-all` on those graphs matches nothing and the answer is
-"no path" — use `exclude-any` or a YAML topology with named affinities there.
+`admin_include_all`) match affinity **names** on a YAML diagram. On a graph built
+from an LSDB, give the bit number (0-31) of the admin group mask, bit 0 being the
+lowest.
 
 ## End-to-end path via tunnels (`with_lsps`)
 
@@ -236,7 +236,7 @@ links failing — the links that lose traffic and the links that pick it up:
 
 ```python
 graph.paths.edge_failure_reaction([("10.10.10.1", "10.10.10.2")])
-# {'isGraphStillConnected': True, 'affectedLinks': {...}, 'disjointedNodes': []}
+# {'result': {'connected': True, 'subgraphs': [], 'links': [...], ...}, 'pagination': {...}}
 ```
 
 For a per-tunnel view of the same question, combine it with `lsps_list(via_edge=...)`

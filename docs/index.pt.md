@@ -35,6 +35,7 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
 <span>Huawei</span> <span>FRRouting</span> <span>Arista</span> <span>MikroTik</span>
 <span>Palo Alto</span> <span>Fortinet</span> <span>Extreme</span> <span>Bird</span>
 <span>Ruckus</span> <span>Allied Telesis</span> <span>Ericsson</span> <span>Ubiquiti</span>
+<span>IP Infusion OcNOS</span> <span>ZTE</span> <span>Quagga</span>
 </div>
 
 ---
@@ -83,8 +84,8 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
 
     ---
 
-    Use o Mapa de Calor da Rede e as análises para identificar os enlaces mais
-    carregados, pontos únicos de falha e redes sem backup.
+    O Mapa de Calor da Rede mostra, por roteador, quais redes não têm backup. Outros
+    relatórios listam os enlaces mais carregados e os pontos únicos de falha.
 
     [:octicons-arrow-right-24: Mapa de calor da rede](analysis/visualizing.md#network-heatmap)
 
@@ -99,7 +100,7 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
 
 </div>
 
-## Três formas de alimentar sua topologia
+## Quatro formas de alimentar sua topologia
 
 <div class="grid cards" markdown>
 
@@ -117,6 +118,13 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
 
     [:octicons-arrow-right-24: Sessão GRE](ingestion/gre.md)
 
+-   __:material-ethernet: Sessão Pure L2__
+
+    Um Watcher entra no segmento L2 de um roteador com um segundo endereço MAC em
+    uma interface do host. Sem túnel.
+
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+
 -   __:material-transit-connection-variant: Sessão BGP-LS__
 
     Transporte o estado de enlace do OSPF ou IS-IS nativamente via BGP-LS — sem túnel
@@ -131,8 +139,8 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
 | Componente | O que é | Documentação |
 | --- | --- | --- |
 | **Topolograph** | O aplicativo web: visualize, analise, simule, compare | [Análise e visualização](analysis/index.md) |
-| **OSPF Watcher** | Monitoramento de mudanças OSPF em tempo real (GRE ou BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
-| **IS-IS Watcher** | Monitoramento de mudanças IS-IS em tempo real (GRE ou BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
+| **OSPF Watcher** | Monitoramento de mudanças OSPF em tempo real (GRE, Pure L2 ou BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
+| **IS-IS Watcher** | Monitoramento de mudanças IS-IS em tempo real (GRE, Pure L2 ou BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
 | **BMP Watcher** | Sessões BGP, rotas e contexto de VPN em tempo real (BMP) | [BMP Watcher](monitoring/bmp-watcher.md) |
 | **Python SDK** | Cliente de API orientado a objetos + coletor SSH + CLI `topo` | [Python SDK](automation/python-sdk.md) |
 | **MCP Server** | Wrapper do Model Context Protocol para agentes de LLM | [MCP Server](automation/mcp-server.md) |

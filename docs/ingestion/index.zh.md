@@ -1,10 +1,10 @@
 ---
-description: 向 Topolograph 导入 OSPF 或 IS-IS 链路状态数据库的三种方式：文本文件、实时 GRE 邻接或 BGP-LS 会话，并附对比。
+description: 向 Topolograph 导入 OSPF 或 IS-IS 链路状态数据库的四种方式：文本文件、实时 GRE 或 Pure L2 邻接或 BGP-LS 会话，并附对比。
 ---
 
 # 获取拓扑数据
 
-Topolograph 的一切都始于您的链路状态数据库（LSDB）。有三种方式可以导入它——
+Topolograph 的一切都始于您的链路状态数据库（LSDB）。有四种方式可以导入它——
 选择与您希望的参与程度相匹配的方式。
 
 ```mermaid
@@ -14,9 +14,11 @@ flowchart LR
     end
     R -->|copy/paste<br/>show ... database| F[文本文件]
     R -->|OSPF/IS-IS 邻接关系<br/>通过 GRE| W1[Watcher]
+    R -->|OSPF/IS-IS 邻接关系<br/>位于 L2 网段| W3[Watcher]
     R -->|BGP-LS 更新| GB[GoBGP + 转发器] --> W2[Watcher]
     F --> T[Topolograph]
     W1 --> T
+    W3 --> T
     W2 --> T
 ```
 
@@ -45,6 +47,13 @@ flowchart LR
 
     [:octicons-arrow-right-24: GRE 会话](gre.md)
 
+-   :material-ethernet:{ .lg .middle } __Pure L2 (macvlan) 会话__
+
+    ---
+
+    Watcher 以第二个 MAC 地址接入主机的现有接口，并在该网段建立 OSPF/IS-IS 邻接关系。
+    **无需隧道。** 在 topolograph.com 的 Monitoring 页面进行设置。
+
 -   :material-transit-connection-variant:{ .lg .middle } __BGP-LS 会话__
 
     ---
@@ -60,17 +69,17 @@ flowchart LR
 
 ## 一览对比
 
-| | 文本文件 | GRE 会话 | BGP-LS 会话 |
-| --- | --- | --- | --- |
-| 实时更新 | ❌ 仅快照 | ✅ | ✅ |
-| 部署 Watcher | ❌ | ✅ | ✅ |
-| 需要隧道 | — | ✅ GRE | ❌ |
-| 路由器配置 | 无 | GRE 隧道 + OSPF/IS-IS | BGP-LS 导出 |
-| 携带 TE 属性 | ✅（opaque LSA） | ✅ | ✅ |
-| 适合监控/告警 | ❌ | ✅ | ✅ |
+| | 文本文件 | GRE 会话 | Pure L2 会话 | BGP-LS 会话 |
+| --- | --- | --- | --- | --- |
+| 实时更新 | ❌ 仅快照 | ✅ | ✅ | ✅ |
+| 部署 Watcher | ❌ | ✅ | ✅ | ✅ |
+| 需要隧道 | — | ✅ GRE | ❌ | ❌ |
+| 路由器配置 | 无 | GRE 隧道 + OSPF/IS-IS | 接口上配置 point-to-point OSPF/IS-IS | BGP-LS 导出 |
+| 携带 TE 属性 | ✅（opaque LSA） | ✅ | ✅ | ✅ |
+| 适合监控/告警 | ❌ | ✅ | ✅ | ✅ |
 
 !!! tip "程序化上传"
-    以上三种方式都会将拓扑快照存入同一位置。您也可以通过
+    以上所有方式都会将拓扑快照存入同一位置。您也可以通过
     [REST API 和 Python SDK](../automation/python-sdk.md) 推送 LSDB 文本——
     甚至可以自动通过 SSH 从设备上采集数据。
 

@@ -41,6 +41,11 @@ Point de terminaison par défaut : `http://0.0.0.0:8000/mcp`.
 
 ## Outils disponibles
 
+Le serveur est en lecture seule par défaut. `TOPOLOGRAPH_MCP_READ_ONLY=false` ajoute les
+outils qui modifient les données : `upload_graph`, `add_lsp`, `update_lsp` et `delete_lsp`.
+
+La liste correspond à topolograph.com. L'image auto-hébergée 2.73 ne prend pas en charge tous les outils.
+
 | Outil | Fonction |
 | --- | --- |
 | `get_all_graphs` | Lister les graphes disponibles avec filtrage |
@@ -49,12 +54,34 @@ Point de terminaison par défaut : `http://0.0.0.0:8000/mcp`.
 | `get_graph_status` | Vérifier l'état de santé et la connectivité du graphe |
 | `get_network_events` | Récupérer les événements de mise en service/hors service réseau |
 | `get_adjacency_events` | Obtenir les événements de nœud/hôte et de lien |
+| `get_events_summary` | Ce qui a changé sur une période, par lien ou préfixe |
 | `get_nodes` | Interroger les nœuds du diagramme |
 | `get_edges` | Interroger les liens du diagramme |
-| `get_shortest_path` | Calculer les chemins les plus courts (avec prise en charge des chemins de secours) |
+| `get_shortest_path` | Calculer les chemins les plus courts |
+| `get_path_tree` | Arbre des plus courts chemins d'un routeur |
+| `resolve_route` | Chemin vers une destination, une ligne par décision de routage |
+| `get_what_if` | Prévoir l'effet de pannes de liens ou de routeurs et de changements de coût |
+| `get_cspf_path` | Chemin filtré par contraintes (CSPF), sans créer de tunnel |
+| `get_graph_analysis` | Rapports sur tout le graphe : liens les plus chargés, points de défaillance uniques, etc. |
+| `get_vrf_inventory` | VRF par routeur |
 | `list_vpns` | VNI et VRF de la fabric, ou les VPN qu'un routeur voit |
 | `get_routes` | Où se trouve un MAC ou une IP et ce que contient une VRF ou un VNI (BGP, EVPN) |
 | `get_route_events` | Historique des routes, y compris les déplacements de MAC entre VTEP |
+| `list_bgp_graphs` | Lister les graphes BGP |
+| `get_bgp_graph` | Récupérer un graphe BGP |
+| `list_bgp_nodes` | Routeurs BGP d'un graphe |
+| `list_bgp_sessions` | Sessions de peering BGP |
+| `search_bgp_routes` | Rechercher des routes BGP |
+| `get_bgp_node_route_summary` | Totaux des routes d'un routeur BGP |
+| `get_bgp_route_state` | Routes BGP à un instant donné |
+| `compare_bgp_routes` | Comparer les routes BGP entre deux instants |
+| `get_bgp_events` | Événements BGP : sessions up/down et changements de routes |
+| `list_bgp_bindings` | Graphes IGP liés à un graphe BGP |
+| `get_bgp_binding` | Récupérer une liaison BGP-IGP |
+| `get_lsps` | Lister les tunnels MPLS TE LSP et le résultat de leur placement CSPF |
+| `add_lsp` | Ajouter un tunnel MPLS TE LSP à un graphe |
+| `update_lsp` | Modifier ou renommer un tunnel MPLS TE LSP |
+| `delete_lsp` | Supprimer un tunnel LSP ou tous ceux du graphe |
 | `upload_graph` | Importer un nouveau graphe |
 
 ## Ce que cela permet

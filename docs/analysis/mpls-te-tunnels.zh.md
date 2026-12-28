@@ -19,9 +19,8 @@ SR-TE 风格）。Topolograph 会对它们运行 CSPF（Constrained Shortest Pat
 选择一个节点会显示以该节点为 ingress、transit 或 egress 的隧道，已放置的路径
 会绘制在画布上。
 
-!!! info "目前仅支持 YAML 拓扑图"
-    `lsps:` 目前仅在基于 YAML 的拓扑图上可用。对由 watcher 实时上报的隧道的
-    支持计划在后续版本中提供。
+!!! info "隧道的来源"
+    可以在 YAML 拓扑图中声明隧道，也可以通过 API 或 SDK 将隧道添加到您拥有的任何图上。
 
 ## YAML 中的隧道
 
@@ -123,21 +122,22 @@ ECMP 的平局按确定性方式打破：先比较跳数最少，再按节点名
 
 ```json
 {
+  "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": "10.10.10.1",
-  "dst": "10.10.10.3",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20,
-      "path": ["10.10.10.1", "10.10.10.2", "10.10.10.3"]
+      "cost": 20
     },
     "secondary": {
       "placed": false,
-      "reason": "insufficient bandwidth",
-      "cost": null,
-      "path": []
+      "reason": "...",
+      "reason_code": "constraints_unsatisfiable",
+      "binding_constraints": ["bandwidth"],
+      "cost": null
     }
   }
 }
@@ -186,8 +186,8 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'path': [...], 'cost': 42, 'reason': ''}
-# 如果没有路径满足条件：{'path': [], 'cost': None, 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 42, 'paths': [...], 'reason': '', ...}
+# 如果没有路径满足条件：{'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
 ```
 
 该结果会计入**已声明隧道所占用**的带宽：在带有 `lsps:` 部分的拓扑上，
@@ -196,9 +196,8 @@ result = graph.cspf_path(
 链路可能在某个优先级上已满，而在更高优先级上仍有余量。
 
 Affinity 约束（`admin_exclude_any`、`admin_include_any`、`admin_include_all`）
-匹配的是链路上的 affinity **名称**。从真实网络采集的拓扑将管理组通告为位图，
-因此在这些图上基于名称的 `include-any`/`include-all` 不会匹配任何内容，
-结果是"无路径"——请改用 `exclude-any`，或使用带有命名 affinity 的 YAML 拓扑。
+在 YAML 拓扑图上匹配 affinity **名称**。在基于 LSDB 构建的图上，请填写管理组位图中的位号
+（0-31），bit 0 为最低位。
 
 ## 通过隧道的端到端路径（`with_lsps`）
 
@@ -218,7 +217,7 @@ graph.paths.shortest("10.10.10.1", "10.10.10.4", with_lsps=True) # 经由活动�
 
 ```python
 graph.paths.edge_failure_reaction([("10.10.10.1", "10.10.10.2")])
-# {'isGraphStillConnected': True, 'affectedLinks': {...}, 'disjointedNodes': []}
+# {'result': {'connected': True, 'subgraphs': [], 'links': [...], ...}, 'pagination': {...}}
 ```
 
 若要按隧道逐一查看同一个问题，可结合 `lsps_list(via_edge=...)`，在检查故障

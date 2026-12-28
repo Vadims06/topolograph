@@ -17,7 +17,7 @@ Run the commands for your vendor on one router per area or level, save the outpu
 | Vendor | OSPFv2 | OSPFv3 | IS-IS |
 |---|---|---|---|
 | Allied Telesis | `show ip ospf database {router\|network\|external}` |  |  |
-| Arista | `show ip ospf database detail` | `show ipv6 ospf database detail` | `show isis database traffic-engineering` |
+| Arista | `show ip ospf database detail` | `show ospfv3 database detail` | `show isis database traffic-engineering` |
 | Bird | `show ospf state all` |  |  |
 | Cisco | `show ip ospf database {router\|network\|external}` |  | `show isis database detail` |
 | Cisco NX-OS | `show ip ospf database {router\|network\|external} detail` |  |  |
@@ -60,12 +60,12 @@ Switching off the core10 to core30 link on the model recalculates SPF: traffic m
 
 ## Continuous monitoring
 
-The collector (watcher) receives routing protocol updates and passes on events about topology changes. It joins the network through an IGP adjacency over GRE, or through BGP-LS (OSPF and IS-IS), or through BMP (BGP). Each event arrives in Topolograph with a timestamp, and the timeline replays the state of the network at any moment: the T0 snapshot and any later state can be compared.
+The collector (watcher) receives routing protocol updates and passes on events about topology changes. It joins the network through an IGP adjacency over GRE or Pure L2 (macvlan), or through BGP-LS (OSPF and IS-IS), or through BMP (BGP). Each event arrives in Topolograph with a timestamp, and the timeline replays the state of the network at any moment: the T0 snapshot and any later state can be compared.
 
 | Watcher | Protocols | Modes | Available in |
 |---|---|---|---|
-| [ospfwatcher](https://github.com/Vadims06/ospfwatcher) | OSPF | GRE adjacency, BGP-LS | Online |
-| [isiswatcher](https://github.com/Vadims06/isiswatcher) | IS-IS | GRE adjacency, BGP-LS | Online |
+| [ospfwatcher](https://github.com/Vadims06/ospfwatcher) | OSPF | GRE adjacency, Pure L2 (macvlan), BGP-LS | Online |
+| [isiswatcher](https://github.com/Vadims06/isiswatcher) | IS-IS | GRE adjacency, Pure L2 (macvlan), BGP-LS | Online |
 | [bmpwatcher](https://github.com/Vadims06/bmpwatcher) | BGP, EVPN | BMP, Topology only | Self-hosted, Online |
 | [bmpwatcher](https://github.com/Vadims06/bmpwatcher) | BGP, EVPN | BMP, Topology + events | Online |
 
@@ -98,7 +98,7 @@ The engineer asks a question in natural language. Agent 1.0 calls the Topolograp
 
 * **Try it:** open the [interactive demo](https://topolograph.com/graphs?demo=1), or paste an LSDB on [topolograph.com](https://topolograph.com).
 * **Self-hosted:** run [topolograph-docker](https://github.com/Vadims06/topolograph-docker) in your infrastructure; the routing data stays under your control.
-* **Online:** watchers and event history on [topolograph.com](https://topolograph.com): sign in and add a watcher from the UI. Events are kept while your account is active.
+* **Online:** watchers and event history on [topolograph.com](https://topolograph.com): sign in and add a watcher from the UI. Events are kept while the watcher exists. Watcher access lasts 1 year and is renewed with a button; 30 days after it ends the watcher data is deleted.
 
 ### Self-hosted and Online
 
@@ -108,7 +108,7 @@ The engineer asks a question in natural language. Agent 1.0 calls the Topolograp
 | API, SDK, MCP server | Yes | Yes |
 | BGP and EVPN over BMP: peers, sessions, routes | Yes, current state from bmpwatcher in Topology only mode; no events | Yes, with change events |
 | Watchers (OSPF / IS-IS) | No, static topology from the LSDB only; demo graph | Yes, added from the UI and installed with one command |
-| Network event history | No, demo graph only | Yes, while the account is active |
+| Network event history | No, demo graph only | Yes, while the watcher exists |
 
 ## Complements your monitoring
 

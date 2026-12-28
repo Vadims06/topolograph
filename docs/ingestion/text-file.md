@@ -23,51 +23,8 @@ To see the network across several areas, collect the output from an **ABR**
 ## 1. Collect the database
 
 Run the LSA/LSP database commands for your platform and save the output to a
-plain text file. The full matrix is below; see
-[Supported Vendors](../reference/supported-vendors.md) for OSPFv3 and IS-IS TLV
-details.
-
-=== "OSPF (OSPFv2)"
-
-    | Vendor | LSA 1 (router) | LSA 2 (network) | LSA 5 (external) |
-    | --- | --- | --- | --- |
-    | Cisco | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Cisco NX-OS | `show ip ospf database router detail` | `show ip ospf database network detail` | `show ip ospf database external detail` |
-    | Quagga | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Ruckus | `show ip ospf database link-state router` | `show ip ospf database link-state network` | `show ip ospf database external-link-state` |
-    | Juniper | `show ospf database router extensive \| no-more` | `show ospf database network extensive \| no-more` | `show ospf database external extensive \| no-more` |
-    | Bird | `show ospf state all` | `show ospf state all` | `show ospf state all` |
-    | Nokia | `show router ospf database type router detail` | `show router ospf database type network detail` | `show router ospf database type external detail` |
-    | MikroTik | `/routing ospf lsa print detail file=lsa.txt` | `/routing ospf lsa print detail file=lsa.txt` | `/routing ospf lsa print detail file=lsa.txt` |
-    | Huawei | `display ospf lsdb router` | `display ospf lsdb network` | `display ospf lsdb ase` |
-    | IP Infusion OcNOS | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Palo Alto | `show routing protocol ospf dumplsdb` | `show routing protocol ospf dumplsdb` | `show routing protocol ospf dumplsdb` |
-    | Ubiquiti[^ubnt] | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Allied Telesis | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-    | Extreme | `show ospf lsdb detail lstype router` | `show ospf lsdb detail lstype network` | `show ospf lsdb detail lstype as-external` |
-    | Ericsson | `show ospf database router detail` | `show ospf database network detail` | `show ospf database external detail` |
-    | Fortinet | `get router info ospf database router lsa` | `get router info ospf database network lsa` | `get router info ospf database external lsa` |
-    | FRRouting | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` |
-
-    [^ubnt]: Applies to the EdgeRouter line and older UniFi USG gateways. Newer
-        UniFi gateways use the [FRRouting](https://frrouting.org) project.
-
-=== "OSPFv3"
-
-    | Vendor | Command |
-    | --- | --- |
-    | Arista | `show ipv6 ospf database detail` |
-
-=== "IS-IS"
-
-    | Vendor | Database command |
-    | --- | --- |
-    | Cisco | `show isis database detail` |
-    | Juniper | `show isis database extensive` |
-    | Nokia | `show router isis database detail` |
-    | Huawei | `display isis lsdb verbose` |
-    | ZTE | `show isis database verbose` |
-    | MikroTik RouterOS | `/routing/isis/lsp/print detail without-paging` |
+plain text file. The commands for every vendor, for OSPFv2, OSPFv3 and IS-IS,
+are on [Supported Vendors](../reference/supported-vendors.md).
 
 You can place the LSA 1 / 2 / 5 sections (OSPF) into a single file — Topolograph
 parses them together.

@@ -35,6 +35,7 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 <span>Huawei</span> <span>FRRouting</span> <span>Arista</span> <span>MikroTik</span>
 <span>Palo Alto</span> <span>Fortinet</span> <span>Extreme</span> <span>Bird</span>
 <span>Ruckus</span> <span>Allied Telesis</span> <span>Ericsson</span> <span>Ubiquiti</span>
+<span>IP Infusion OcNOS</span> <span>ZTE</span> <span>Quagga</span>
 </div>
 
 ---
@@ -85,8 +86,9 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
     ---
 
-    Используйте тепловую карту сети и аналитику, чтобы найти самые
-    нагруженные линки, единые точки отказа и сети без резервирования.
+    Тепловая карта сети показывает по каждому маршрутизатору сети без
+    резервирования. Самые нагруженные линки и единые точки отказа перечислены в
+    отдельных отчётах.
 
     [:octicons-arrow-right-24: Тепловая карта сети](analysis/visualizing.md#network-heatmap)
 
@@ -101,7 +103,7 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
 </div>
 
-## Три способа передать топологию
+## Четыре способа передать топологию
 
 <div class="grid cards" markdown>
 
@@ -120,6 +122,13 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
     [:octicons-arrow-right-24: Сессия GRE](ingestion/gre.md)
 
+-   __:material-ethernet: Сессия Pure L2__
+
+    Watcher подключается к L2-сегменту маршрутизатора со вторым MAC-адресом на
+    интерфейсе хоста. Туннель не нужен.
+
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+
 -   __:material-transit-connection-variant: Сессия BGP-LS__
 
     Передавайте LSDB OSPF или IS-IS нативно через BGP-LS, без GRE-туннеля,
@@ -134,8 +143,8 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 | Компонент | Что это | Документация |
 | --- | --- | --- |
 | **Topolograph** | Веб-приложение: визуализация, анализ, симуляция, сравнение | [Анализ и визуализация](analysis/index.md) |
-| **OSPF Watcher** | Мониторинг изменений OSPF в реальном времени (GRE или BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
-| **IS-IS Watcher** | Мониторинг изменений IS-IS в реальном времени (GRE или BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
+| **OSPF Watcher** | Мониторинг изменений OSPF в реальном времени (GRE, Pure L2 или BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
+| **IS-IS Watcher** | Мониторинг изменений IS-IS в реальном времени (GRE, Pure L2 или BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
 | **BMP Watcher** | Сессии BGP, маршруты и контекст VPN в реальном времени (BMP) | [BMP Watcher](monitoring/bmp-watcher.md) |
 | **Python SDK** | Объектно-ориентированный API-клиент + SSH-коллектор + CLI `topo` | [Python SDK](automation/python-sdk.md) |
 | **MCP Server** | Model Context Protocol для LLM-агентов | [MCP Server](automation/mcp-server.md) |

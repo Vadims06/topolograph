@@ -59,12 +59,12 @@ A conexão em si é configurada em [Obtendo a topologia](../ingestion/index.md):
 
 ## Laboratório rápido (containerlab) { #quick-lab-containerlab }
 
-Um laboratório pronto em `containerlab/frr01` permite observar mudanças de
+Um laboratório pronto em `containerlab/ospf01` permite observar mudanças de
 OSPF sem nenhum hardware real:
 
 ```bash
-./containerlab/frr01/prepare.sh
-sudo clab deploy --topo ./containerlab/frr01/frr01.clab.yml
+sudo ./containerlab/ospf01/prepare.sh
+sudo clab deploy --topo ./containerlab/ospf01/ospf01.clab.yml
 ```
 
 ![OSPF Watcher container lab logs](../assets/ospfwatcher_containerlab.png)

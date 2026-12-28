@@ -85,37 +85,19 @@ to on TCP 11019, it never connects to a router. It separates the initial table r
 from the changes that follow. Its README covers the router-side BMP configuration for
 FRR, IOS-XR, Junos and SR OS.
 
-You need a Topolograph account: sign up at topolograph.com, or on a self-hosted
-instance log in with the user set in its `.env` (`TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `TOPOLOGRAPH_WEB_API_PASSWORD`).
-Create an API token: **API → Token → Create Token**. The workspace is resolved from
-the token on the server and is never taken from the payload.
+You need a Topolograph account. The watcher token comes with a watcher added on the
+Monitoring page.
 
-### Run with Docker Compose
+### Add the watcher
 
-The compose file of the bmpwatcher repository runs the collector and the Fluent Bit event shipper together:
+On topolograph.com:
 
-```bash
-git clone https://github.com/Vadims06/bmpwatcher.git && cd bmpwatcher
-cp .env.example .env
-docker compose --profile collector up -d
-```
+1. Sign in, open **Monitoring** and press **+ Add watcher**.
+2. Choose **BMP Watcher** and the mode: **Topology + events** or **Topology only**.
+3. Run the command the page shows.
+4. Point BMP on your routers to `<host-ip>:11019`.
 
-Set in `.env`:
-
-- `TOPOLOGRAPH_HOST`: the IP address of the Docker host, not `localhost`, because Topolograph and BMP Watcher run in their own container networks; `topolograph.com` for the public instance.
-- `TOPOLOGRAPH_PORT`: `8080` by default, `443` for topolograph.com.
-- `WEBHOOK_TLS_ON`: `off` for a self-hosted Topolograph, `on` for topolograph.com.
-- `TOPOLOGRAPH_API_TOKEN`: the `sk-...` token.
-- `SOURCE_ID`: the name of this collector in Topolograph, e.g. `dc1-rr`. Keep it stable: a container recreated with the same name keeps its data together.
-- `BMPWATCHER_LOG_DIR`: where the collector writes its files, `/var/log/bmpwatcher` by default.
-
-Stop it with the same profile: `docker compose --profile collector down`. Enable Docker at boot (`systemctl enable docker`): the containers restart after a crash and a reboot.
-
-The first snapshot goes out once every router has replayed its table: about 30 seconds after its routes stop arriving, at most 5 minutes after the first one. Check that it was sent:
-
-```bash
-docker logs bmpwatcher 2>&1 | grep 'topology posted'
-```
+The first snapshot goes out once every router has replayed its table: about 30 seconds after its routes stop arriving, at most 5 minutes after the first one. The watcher then prints `topology posted`.
 
 ### EVPN: first messages
 

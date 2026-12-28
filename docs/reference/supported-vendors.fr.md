@@ -28,7 +28,7 @@ puis [importez-la](../ingestion/text-file.md).
 | Ericsson | `show ospf database router detail` | `show ospf database network detail` | `show ospf database external detail` | | ✅ |
 | Fortinet | `get router info ospf database router lsa` | `get router info ospf database network lsa` | `get router info ospf database external lsa` | | ✅ |
 | FRRouting | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` | ✅ | ✅ |
-| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | |
+| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | ✅ |
 
 [^ubnt]: S'applique à la gamme EdgeRouter et aux anciennes passerelles UniFi
     USG. Les passerelles UniFi plus récentes utilisent le projet
@@ -54,7 +54,7 @@ puis [importez-la](../ingestion/text-file.md).
 
 | Fournisseur | Commande | Réseau stub | External (redistribué) |
 | --- | --- | :---: | :---: |
-| Arista | `show ipv6 ospf database detail` | ✅ | ✅ |
+| Arista | `show ospfv3 database detail` | ✅ | ✅ |
 | IP Infusion OcNOS | `show ipv6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | Fortinet FortiOS | `get router info6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | MikroTik RouterOS | `/routing/ospf/lsa/print detail without-paging where instance=v3` | ✅ | ✅ |
@@ -160,7 +160,7 @@ RFC implémentés dans les analyseurs et les calculs de Topolograph.
 | --- | --- | --- |
 | OSPFv2 | RFC 2328 | LSA Router (1), Network (2) et AS-External (5) |
 | OSPFv2 | RFC 3630 | Attributs TE des liens issus des LSA opaque-area (type 10) |
-| OSPFv2 | RFC 4203 | Groupe de liens à risque partagé (SRLG), lorsque les valeurs proviennent d'un Watcher |
+| OSPFv2 | RFC 4203 | Groupe de liens à risque partagé (SRLG), à partir de la sortie Arista ou d'un Watcher |
 | OSPFv2 | RFC 6987 | Drapeau stub router (max-metric) sur les nœuds |
 | OSPFv3 | RFC 5340 | LSA Router, Network, AS-External et Intra-Area-Prefix |
 | IS-IS | ISO/IEC 10589 | IS Reachability (TLV 2), bases Level 1 / Level 2, bits overload et attached |

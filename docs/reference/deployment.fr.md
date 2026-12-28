@@ -13,13 +13,14 @@ auto-hébergé. Pour une première exécution pas à pas, voir le
 ```bash
 git clone https://github.com/Vadims06/topolograph-docker.git
 cd topolograph-docker
+cp env.example .env
 docker-compose pull
 docker-compose up -d
+# ou : sudo ./install.sh   (peut aussi démarrer les Watchers)
+```
 
 !!! info "Pas d'analyse tierce"
     L'image Docker ne charge pas les compteurs Google Analytics et Yandex Metrika utilisés par topolograph.com.
-# ou : sudo ./install.sh   (peut aussi démarrer les Watchers)
-```
 
 Ouvrez `http://localhost:8080/`.
 
@@ -35,7 +36,8 @@ La configuration se trouve dans `.env`, à côté de `docker-compose.yml`.
 | `DNS_LOOKUP_DEADLINE_SEC` | Durée maximale en secondes pendant laquelle un import attend les noms DNS (`5` par défaut). Les nœuds non résolus à temps gardent leur IP comme étiquette. |
 | `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Identifiants de l'API REST. |
 | `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Liste blanche des plages d'IP source autorisées pour les appels API. |
-| `TOPOLOGRAPH_API_TOKEN` | Jeton pour authentifier les requêtes de l'API REST à la place d'un couple identifiant/mot de passe. |
+
+Pour utiliser un jeton à la place d'un mot de passe, créez-le sous **API → Token**.
 
 Après toute modification, réappliquez avec `docker-compose up -d`.
 
@@ -70,13 +72,10 @@ Local login**, puis vérifiez **API → Authorised source IP ranges**.
 
 ## Ce que contient la stack
 
-Le compose `topolograph-docker` peut exécuter, dans n'importe quelle
-combinaison :
+Le compose `topolograph-docker` exécute :
 
 - **Topolograph** — application web + base de données
 - **Serveur MCP** (`/mcp` sur `MCP_PORT`)
-- **Watchers OSPF / IS-IS**
-- Pile **ELK** pour la recherche d'événements
 
 ## Alternative hébergée
 

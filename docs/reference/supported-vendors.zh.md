@@ -27,7 +27,7 @@ Topolograph 从单台设备的链路状态数据库构建图。使用下面的�
 | Ericsson | `show ospf database router detail` | `show ospf database network detail` | `show ospf database external detail` | | ✅ |
 | Fortinet | `get router info ospf database router lsa` | `get router info ospf database network lsa` | `get router info ospf database external lsa` | | ✅ |
 | FRRouting | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` | ✅ | ✅ |
-| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | |
+| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | ✅ |
 
 [^ubnt]: 适用于 EdgeRouter 系列以及较旧的 UniFi USG 网关。较新的 UniFi
     网关使用 [FRRouting](https://frrouting.org) 项目。
@@ -49,7 +49,7 @@ Topolograph 从单台设备的链路状态数据库构建图。使用下面的�
 
 | 厂商 | 命令 | Stub 网络 | External（重分发） |
 | --- | --- | :---: | :---: |
-| Arista | `show ipv6 ospf database detail` | ✅ | ✅ |
+| Arista | `show ospfv3 database detail` | ✅ | ✅ |
 | IP Infusion OcNOS | `show ipv6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | Fortinet FortiOS | `get router info6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | MikroTik RouterOS | `/routing/ospf/lsa/print detail without-paging where instance=v3` | ✅ | ✅ |
@@ -152,7 +152,7 @@ Topolograph 的解析器和计算中已实现的 RFC。
 | --- | --- | --- |
 | OSPFv2 | RFC 2328 | Router (1)、Network (2) 和 AS-External (5) LSA |
 | OSPFv2 | RFC 3630 | 来自 opaque-area LSA（类型 10）的 TE 链路属性 |
-| OSPFv2 | RFC 4203 | 共享风险链路组（SRLG），当数值来自 Watcher 时 |
+| OSPFv2 | RFC 4203 | 共享风险链路组（SRLG），来自 Arista 输出或 Watcher |
 | OSPFv2 | RFC 6987 | 节点上的 stub router（max-metric）标志 |
 | OSPFv3 | RFC 5340 | Router、Network、AS-External 和 Intra-Area-Prefix LSA |
 | IS-IS | ISO/IEC 10589 | IS Reachability（TLV 2）、Level 1 / Level 2 数据库、overload 与 attached 位 |

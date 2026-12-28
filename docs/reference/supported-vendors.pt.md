@@ -28,7 +28,7 @@ dispositivo. Use os comandos abaixo para capturar a LSDB e depois
 | Ericsson | `show ospf database router detail` | `show ospf database network detail` | `show ospf database external detail` | | ✅ |
 | Fortinet | `get router info ospf database router lsa` | `get router info ospf database network lsa` | `get router info ospf database external lsa` | | ✅ |
 | FRRouting | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` | ✅ | ✅ |
-| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | |
+| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | ✅ |
 
 [^ubnt]: Aplica-se à linha EdgeRouter e a gateways UniFi USG mais antigos. Os
     gateways UniFi mais novos usam o projeto [FRRouting](https://frrouting.org).
@@ -53,7 +53,7 @@ dispositivo. Use os comandos abaixo para capturar a LSDB e depois
 
 | Fornecedor | Comando | Rede stub | External (redistribuída) |
 | --- | --- | :---: | :---: |
-| Arista | `show ipv6 ospf database detail` | ✅ | ✅ |
+| Arista | `show ospfv3 database detail` | ✅ | ✅ |
 | IP Infusion OcNOS | `show ipv6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | Fortinet FortiOS | `get router info6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | MikroTik RouterOS | `/routing/ospf/lsa/print detail without-paging where instance=v3` | ✅ | ✅ |
@@ -159,7 +159,7 @@ RFCs implementados nos parsers e nos cálculos do Topolograph.
 | --- | --- | --- |
 | OSPFv2 | RFC 2328 | LSAs Router (1), Network (2) e AS-External (5) |
 | OSPFv2 | RFC 3630 | Atributos de TE dos enlaces, a partir de LSAs opaque-area (tipo 10) |
-| OSPFv2 | RFC 4203 | Shared risk link group (SRLG), quando os valores chegam de um Watcher |
+| OSPFv2 | RFC 4203 | Shared risk link group (SRLG), a partir da saída da Arista ou de um Watcher |
 | OSPFv2 | RFC 6987 | Flag de stub router (max-metric) nos nós |
 | OSPFv3 | RFC 5340 | LSAs Router, Network, AS-External e Intra-Area-Prefix |
 | IS-IS | ISO/IEC 10589 | IS Reachability (TLV 2), bancos Level 1 / Level 2, bits overload e attached |

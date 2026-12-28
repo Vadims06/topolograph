@@ -22,10 +22,9 @@ sa raison d'échec, sa bande passante et ses priorités ; sélectionner un
 nœud affiche les tunnels qui y entrent, y transitent ou en sortent, et les
 chemins placés sont dessinés sur le canevas.
 
-!!! info "Diagrammes YAML uniquement, pour l'instant"
-    `lsps:` est disponible sur les diagrammes basés sur YAML. La prise en
-    charge des tunnels rapportés en direct par un watcher est prévue pour
-    une version ultérieure.
+!!! info "D'où viennent les tunnels"
+    Les tunnels se déclarent dans un diagramme YAML ou s'ajoutent avec l'API ou
+    le SDK à tout graphe dont vous êtes propriétaire.
 
 ## Un tunnel en YAML
 
@@ -143,21 +142,22 @@ placement de chaque chemin aux côtés de sa configuration déclarée :
 
 ```json
 {
+  "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": "10.10.10.1",
-  "dst": "10.10.10.3",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20,
-      "path": ["10.10.10.1", "10.10.10.2", "10.10.10.3"]
+      "cost": 20
     },
     "secondary": {
       "placed": false,
-      "reason": "insufficient bandwidth",
-      "cost": null,
-      "path": []
+      "reason": "...",
+      "reason_code": "constraints_unsatisfiable",
+      "binding_constraints": ["bandwidth"],
+      "cost": null
     }
   }
 }
@@ -210,8 +210,8 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'path': [...], 'cost': 42, 'reason': ''}
-# or, if nothing fits: {'path': [], 'cost': None, 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 42, 'paths': [...], 'reason': '', ...}
+# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
 ```
 
 La réponse tient compte de la bande passante que **les tunnels déjà
@@ -223,12 +223,9 @@ résultat ne promet jamais une capacité déjà prise. Les contraintes sont
 priorité et avoir encore de la place à une priorité plus forte.
 
 Les contraintes d'affinité (`admin_exclude_any`, `admin_include_any`,
-`admin_include_all`) correspondent aux **noms** d'affinité sur le lien.
-Les topologies importées depuis un réseau en direct annoncent le groupe
-administratif sous forme de masque de bits, donc un `include-any`/
-`include-all` basé sur les noms sur ces graphes ne correspond à rien et la
-réponse est « aucun chemin » — utilisez `exclude-any` ou une topologie YAML
-avec des affinités nommées dans ce cas.
+`admin_include_all`) correspondent aux **noms** d'affinité sur un diagramme
+YAML. Sur un graphe construit à partir d'une LSDB, indiquez le numéro de bit
+(0-31) du masque de groupe administratif, le bit 0 étant le moins significatif.
 
 ## Chemin de bout en bout via les tunnels (`with_lsps`)
 
@@ -250,7 +247,7 @@ perdent du trafic :
 
 ```python
 graph.paths.edge_failure_reaction([("10.10.10.1", "10.10.10.2")])
-# {'isGraphStillConnected': True, 'affectedLinks': {...}, 'disjointedNodes': []}
+# {'result': {'connected': True, 'subgraphs': [], 'links': [...], ...}, 'pagination': {...}}
 ```
 
 Pour une vue par tunnel de la même question, combinez-le avec

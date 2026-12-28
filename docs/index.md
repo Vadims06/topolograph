@@ -35,6 +35,7 @@ offline, no logins or passwords required.
 <span>Huawei</span> <span>FRRouting</span> <span>Arista</span> <span>MikroTik</span>
 <span>Palo Alto</span> <span>Fortinet</span> <span>Extreme</span> <span>Bird</span>
 <span>Ruckus</span> <span>Allied Telesis</span> <span>Ericsson</span> <span>Ubiquiti</span>
+<span>IP Infusion OcNOS</span> <span>ZTE</span> <span>Quagga</span>
 </div>
 
 ---
@@ -83,8 +84,8 @@ offline, no logins or passwords required.
 
     ---
 
-    Use the Network Heatmap and analytics to spot the most loaded links, single
-    points of failure, and networks without backup.
+    The Network heatmap shows, per router, which networks have no backup. Separate
+    reports list the most loaded links and single points of failure.
 
     [:octicons-arrow-right-24: Network heatmap](analysis/visualizing.md#network-heatmap)
 
@@ -99,7 +100,7 @@ offline, no logins or passwords required.
 
 </div>
 
-## Three ways to feed your topology in
+## Four ways to feed your topology in
 
 <div class="grid cards" markdown>
 
@@ -117,6 +118,13 @@ offline, no logins or passwords required.
 
     [:octicons-arrow-right-24: GRE session](ingestion/gre.md)
 
+-   __:material-ethernet: Pure L2 session__
+
+    A Watcher joins a router's L2 segment with a second MAC address on a host
+    interface. No tunnel.
+
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+
 -   __:material-transit-connection-variant: BGP-LS session__
 
     Carry OSPF or IS-IS link-state natively over BGP-LS, no GRE tunnel, via
@@ -131,8 +139,8 @@ offline, no logins or passwords required.
 | Component | What it is | Docs |
 | --- | --- | --- |
 | **Topolograph** | The web app: visualize, analyze, simulate, compare | [Analysis & Visualization](analysis/index.md) |
-| **OSPF Watcher** | Live OSPF change monitoring (GRE or BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
-| **IS-IS Watcher** | Live IS-IS change monitoring (GRE or BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
+| **OSPF Watcher** | Live OSPF change monitoring (GRE, Pure L2 or BGP-LS) | [OSPF Watcher](monitoring/ospf-watcher.md) |
+| **IS-IS Watcher** | Live IS-IS change monitoring (GRE, Pure L2 or BGP-LS) | [IS-IS Watcher](monitoring/isis-watcher.md) |
 | **BMP Watcher** | Live BGP sessions, routes and VPN context (BMP) | [BMP Watcher](monitoring/bmp-watcher.md) |
 | **Python SDK** | Object-oriented API client + SSH collector + `topo` CLI | [Python SDK](automation/python-sdk.md) |
 | **MCP Server** | Model Context Protocol for LLM agents | [MCP Server](automation/mcp-server.md) |

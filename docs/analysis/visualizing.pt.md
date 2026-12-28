@@ -71,10 +71,8 @@ Verifique se você ainda está no modo **Failure**. Clique com o botão direito 
 
 ## Mapa de Calor da Rede { #network-heatmap }
 
-O **Mapa de Calor da Rede** (em **Analysis**) revela propriedades estruturais
-da topologia rapidamente — quais enlaces e nós carregam mais caminhos, onde
-estão seus pontos únicos de falha e quais redes **não têm caminho de
-backup**.
+O **Mapa de Calor da Rede** (em **Analysis**) mostra, por roteador, quais redes
+**não têm caminho de backup**.
 
 ![Network heatmap with networks](../static/ui/network-heatmap.png)
 

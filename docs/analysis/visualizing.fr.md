@@ -73,10 +73,8 @@ Assurez-vous d'être toujours en mode **Failure**. Faites un clic droit sur un l
 
 ## Carte de chaleur du réseau { #network-heatmap }
 
-La **carte de chaleur du réseau** (sous **Analysis**) révèle en un coup d'œil
-les propriétés structurelles de la topologie — quels liens et nœuds portent
-le plus de chemins, où se trouvent vos points de défaillance uniques, et
-quels réseaux n'ont **aucun chemin de secours**.
+La **carte de chaleur du réseau** (sous **Analysis**) montre, par routeur, les
+réseaux qui n'ont **aucun chemin de secours**.
 
 ![Carte de chaleur du réseau avec les réseaux](../static/ui/network-heatmap.png)
 

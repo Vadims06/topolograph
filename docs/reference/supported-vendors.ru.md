@@ -27,7 +27,7 @@ LSDB, а затем [загрузите её](../ingestion/text-file.md).
 | Ericsson | `show ospf database router detail` | `show ospf database network detail` | `show ospf database external detail` | | ✅ |
 | Fortinet | `get router info ospf database router lsa` | `get router info ospf database network lsa` | `get router info ospf database external lsa` | | ✅ |
 | FRRouting | `show ip ospf database router` | `show ip ospf database network` | `show ip ospf database external` | ✅ | ✅ |
-| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | |
+| Arista | `show ip ospf database detail` | `show ip ospf database detail` | `show ip ospf database detail` | | ✅ |
 
 [^ubnt]: Применимо к линейке EdgeRouter и более старым шлюзам UniFi USG.
     Новые шлюзы UniFi используют проект [FRRouting](https://frrouting.org).
@@ -51,7 +51,7 @@ LSDB, а затем [загрузите её](../ingestion/text-file.md).
 
 | Производитель | Команда | Stub-сеть | External (перераспределённая) |
 | --- | --- | :---: | :---: |
-| Arista | `show ipv6 ospf database detail` | ✅ | ✅ |
+| Arista | `show ospfv3 database detail` | ✅ | ✅ |
 | IP Infusion OcNOS | `show ipv6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | Fortinet FortiOS | `get router info6 ospf database router`, `network`, `external`, `intra-prefix` | ✅ | ✅ |
 | MikroTik RouterOS | `/routing/ospf/lsa/print detail without-paging where instance=v3` | ✅ | ✅ |
@@ -156,7 +156,7 @@ RFC, реализованные в парсерах и расчётах Topologr
 | --- | --- | --- |
 | OSPFv2 | RFC 2328 | LSA Router (1), Network (2) и AS-External (5) |
 | OSPFv2 | RFC 3630 | Атрибуты TE линков из LSA opaque-area (тип 10) |
-| OSPFv2 | RFC 4203 | Shared risk link group (SRLG), если значения приходят от Watcher |
+| OSPFv2 | RFC 4203 | Shared risk link group (SRLG) из вывода Arista или от Watcher |
 | OSPFv2 | RFC 6987 | Флаг stub router (max-metric) на узлах |
 | OSPFv3 | RFC 5340 | LSA Router, Network, AS-External и Intra-Area-Prefix |
 | IS-IS | ISO/IEC 10589 | IS Reachability (TLV 2), базы Level 1 / Level 2, биты overload и attached |

@@ -22,10 +22,9 @@ affinity и SRLG, что и у реального маршрутизатора, 
 приоритетами; выбор узла показывает туннели, для которых он является ingress,
 transit или egress, а размещённые пути отрисовываются на сетевой диаграмме.
 
-!!! info "Пока только диаграммы YAML"
-    `lsps:` доступен на диаграммах, основанных на YAML. Поддержка туннелей,
-    сообщаемых Watcher-ом в реальном времени, планируется в одном из
-    следующих релизов.
+!!! info "Откуда берутся туннели"
+    Туннели объявляются в YAML-диаграмме или добавляются через API или SDK
+    в любой ваш граф.
 
 ## Туннель в YAML
 
@@ -142,21 +141,22 @@ lsps:
 
 ```json
 {
+  "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": "10.10.10.1",
-  "dst": "10.10.10.3",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20,
-      "path": ["10.10.10.1", "10.10.10.2", "10.10.10.3"]
+      "cost": 20
     },
     "secondary": {
       "placed": false,
-      "reason": "insufficient bandwidth",
-      "cost": null,
-      "path": []
+      "reason": "...",
+      "reason_code": "constraints_unsatisfiable",
+      "binding_constraints": ["bandwidth"],
+      "cost": null
     }
   }
 }
@@ -209,8 +209,8 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'path': [...], 'cost': 42, 'reason': ''}
-# or, if nothing fits: {'path': [], 'cost': None, 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 42, 'paths': [...], 'reason': '', ...}
+# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
 ```
 
 Ответ учитывает пропускную способность, которую **удерживают уже
@@ -222,10 +222,9 @@ setup отдельно, так что линк может быть заполн�
 ещё иметь запас на более сильном.
 
 Ограничения affinity (`admin_exclude_any`, `admin_include_any`,
-`admin_include_all`) сопоставляются с **именами** affinity на линке.
-Топологии, полученные из реальной сети, анонсируют административную группу
-как битовую маску, поэтому `include-any`/`include-all` по именам на таких
-графах не находит совпадений, и ответом будет "путь отсутствует" - используйте там `exclude-any` или топологию YAML с именованными affinity.
+`admin_include_all`) на YAML-диаграмме сопоставляются с **именами** affinity.
+На графе, построенном из LSDB, указывается номер бита (0-31) маски
+административной группы; бит 0 - младший.
 
 ## Путь из конца в конец через туннели (`with_lsps`)
 
@@ -247,7 +246,7 @@ graph.paths.shortest("10.10.10.1", "10.10.10.4", with_lsps=True) # via active au
 
 ```python
 graph.paths.edge_failure_reaction([("10.10.10.1", "10.10.10.2")])
-# {'isGraphStillConnected': True, 'affectedLinks': {...}, 'disjointedNodes': []}
+# {'result': {'connected': True, 'subgraphs': [], 'links': [...], ...}, 'pagination': {...}}
 ```
 
 Чтобы посмотреть на тот же вопрос в разрезе туннелей, объедините это с
