@@ -116,6 +116,7 @@ nav:
       - What is Topolograph?: getting-started/what-is-topolograph.md
       - Quick Start with Docker: getting-started/quickstart-docker.md
       - Your First Topology: getting-started/first-topology.md
+      - Activating a Self-Hosted Server: getting-started/activation.md
   - Getting Topology In:
       - ingestion/index.md
       - Text File Upload: ingestion/text-file.md
@@ -134,7 +135,7 @@ nav:
       - OSPF Watcher: monitoring/ospf-watcher.md
       - IS-IS Watcher: monitoring/isis-watcher.md
       - BMP Watcher (BGP): monitoring/bmp-watcher.md
-      - Events, Timeline & Status: monitoring/events-timeline.md
+      - Events, Summary & Status: monitoring/events-timeline.md
       - ELK / Kibana: monitoring/elk-kibana.md
       - Zabbix: monitoring/zabbix.md
       - Webhooks & Slack: monitoring/webhooks.md
@@ -170,6 +171,7 @@ plugins:
             What is Topolograph?: Что такое Topolograph?
             Quick Start with Docker: Быстрый старт с Docker
             Your First Topology: Ваша первая топология
+            Activating a Self-Hosted Server: Активация своего сервера
             Getting Topology In: Получение топологии
             Text File Upload: Загрузка текстового файла
             GRE Session: Сессия GRE
@@ -180,7 +182,7 @@ plugins:
             YAML-based Topologies: Топологии на основе YAML
             MPLS TE Tunnels: Туннели MPLS TE
             Real-Time Monitoring: Мониторинг в реальном времени
-            Events, Timeline & Status: События, таймлайн и статус
+            Events, Summary & Status: События, сводка и статус
             Webhooks & Slack: Webhooks и Slack
             Automation & APIs: Автоматизация и API
             Reference: Справочник

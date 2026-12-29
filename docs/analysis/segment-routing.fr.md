@@ -83,28 +83,35 @@ n'est pas annoncé ; la liste stricte vaut aussi `null` lorsqu'un saut a plusieu
 liens parallèles de même coût. Avant la 3.2.2, les listes venaient de la
 topologie la plus basse où chaque routeur du chemin avait un locator.
 
-L'API publique les renvoie sous `sid_lists`, une entrée par chemin. Chaque SID
-porte aussi son comportement et les routeurs auxquels il appartient, omis
+L'API publique les renvoie sous `sid_list` sur chaque élément de `paths`. Chaque
+SID porte aussi son comportement et les routeurs auxquels il appartient, omis
 ci-dessous :
 
 ```bash
-curl -H "Authorization: Bearer $TOKEN" \
+curl -H "Authorization: Bearer <token>" \
   "https://topolograph.com/api/graph/<graph_time>/path/router1/router6?mt_id=2"
 ```
 
 ```json
 {
-  "spt_path_nodes_name_as_ll_in_ll": [["router1", "router3", "router6"]],
   "cost": 20,
-  "sid_lists": [{
-    "mt_id": 2,
-    "minimal": [{"sid": "fc00:0:6::"}],
-    "strict": [
-      {"sid": "fc00:0:1:1::"},
-      {"sid": "fc00:0:3:4::"},
-      {"sid": "fc00:0:6::"}
-    ]
-  }]
+  "paths_count": 1,
+  "paths": [{
+    "cost": 20,
+    "nodes": ["..."],
+    "links": ["..."],
+    "sid_list": {
+      "mt_id": 2,
+      "minimal": [{"sid": "fc00:0:6::"}],
+      "strict": [
+        {"sid": "fc00:0:1:1::"},
+        {"sid": "fc00:0:3:4::"},
+        {"sid": "fc00:0:6::"}
+      ],
+      "compressed": {"...": "see below"}
+    }
+  }],
+  "...": "..."
 }
 ```
 
@@ -113,8 +120,9 @@ accepte `mt_id`) :
 
 ```python
 path = graph.paths.shortest("router1", "router6", mt_id=2)
-for sid_list in path.sid_lists or []:
-    print([sid["sid"] for sid in sid_list["minimal"] or []])
+for p in path.paths:
+    sid_list = p.get("sid_list") or {}
+    print([sid["sid"] for sid in sid_list.get("minimal") or []])
 ```
 
 ## Type de chemin SR { #sr-path-type }
@@ -216,7 +224,7 @@ un bloc de locator et un schéma de compression
 ([RFC 9800 §6.4](https://www.rfc-editor.org/rfc/rfc9800#section-6.4)). Topolograph
 empaquette, compose et parcourt aussi les séquences REPLACE-CSID.
 
-Dans l'API, chaque entrée de `sid_lists` a `compressed` : le format utilisé
+Dans l'API, chaque `sid_list` a `compressed` : le format utilisé
 (`compression`), les formats dans lesquels ce chemin peut s'écrire
 (`offered_formats`) et, pour chaque liste, un élément par adresse avec les SID
 qu'elle porte. Une liste vaut `null` lorsque le format ne peut pas l'exprimer :
@@ -225,9 +233,12 @@ qu'elle porte. Une liste vaut `null` lorsque le format ne peut pas l'exprimer :
 "compressed": {
   "compression": "next",
   "offered_formats": ["none", "next"],
+  "minimal": [
+    {"sid": "fc00:0:6::", "sids": [{"sid": "fc00:0:6::", "...": "..."}]}
+  ],
   "strict": [
-    {"sid": "fc00:0:1:e000:2:e001:3:e001",
-     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+    {"sid": "fc00:0:1:1:3:4:6:0",
+     "sids": [{"sid": "fc00:0:1:1::"}, {"sid": "fc00:0:3:4::"}, {"sid": "fc00:0:6::"}]}
   ]
 }
 ```
@@ -262,7 +273,7 @@ Une liste qui s'arrête plus tôt indique où et pourquoi :
 ![Une liste de SID qui s'arrête sur r3 sur un SID qu'aucun routeur n'annonce](../static/ui/sr-sid-list-stop.png)
 
 ```bash
-curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+curl -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
   -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
 ```

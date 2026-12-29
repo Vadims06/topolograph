@@ -1,22 +1,23 @@
 ---
-description: IS-IS Watcher listens to the IS-IS control plane over GRE or BGP-LS and exports adjacency, cost, network and TE changes to ELK, Zabbix, WebHooks, Topolograph.
+description: IS-IS Watcher listens to the IS-IS control plane over GRE, Pure L2 or BGP-LS and sends adjacency, cost, network and TE changes to Topolograph.
 ---
 
 # IS-IS Watcher
 
 **IS-IS Watcher** is the IS-IS counterpart of the [OSPF Watcher](ospf-watcher.md).
-It passively listens to the IS-IS control plane — over a
-[GRE adjacency](../ingestion/gre.md) or [BGP-LS](../ingestion/bgp-ls.md) — and logs
-or exports every change to **ELK**, **Zabbix**, **WebHooks**, and the
-**Topolograph** monitoring dashboard. Like the OSPF Watcher, it ships as
-containers.
+It passively listens to the IS-IS control plane over a
+[GRE adjacency](../ingestion/gre.md), a
+[Pure L2 adjacency](../ingestion/index.md#pure-l2-macvlan) or
+[BGP-LS](../ingestion/bgp-ls.md), and sends every change to Topolograph itself.
+
+Topolograph 3 works with watcher 4.x. For Topolograph 2.x use watcher 3.x
+([README](https://github.com/Vadims06/isiswatcher/blob/v3/README.md)). See
+[where watchers work](index.md#where-watchers-work).
 
 !!! tip "Hands-on runbook"
     [IS-IS Watcher runbook](https://topolograph.com/docs/rb-isis): one change at a time on a containerlab lab, checked in Topolograph.
 
 [:simple-github: vadims06/isiswatcher](https://github.com/Vadims06/isiswatcher){ .md-button }
-
-![IS-IS Watcher + Topolograph architecture](../assets/isiswatcher_architecture.png)
 
 ## Detected events
 
@@ -27,7 +28,6 @@ containers.
   reservable bandwidth, unreserved bandwidth, TE default metric, and shared risk
   link group (SRLG)
 - IS-IS **node flags**: **overload (OL)** and **attached (ATT)** transitions
-  (plus ABR/ASBR derived over BGP-LS)
 
 Everything is grouped by **IS-IS level (L1/L2)** on the timeline:
 
@@ -41,26 +41,25 @@ Everything is grouped by **IS-IS level (L1/L2)** on the timeline:
 
 ## Connecting it
 
-Connection setup lives under [Getting Topology In](../ingestion/index.md):
+Add the watcher on **Monitoring** ([installing a watcher](index.md#deployment-sizes))
+and choose the connection mode:
 
-- [**GRE mode**](../ingestion/gre.md) — FRR forms an IS-IS adjacency over a GRE
-  tunnel; an **XDP IS-IS filter** keeps the Watcher listen-only by dropping any
-  LSP that advertises more than the Watcher's own network.
-- [**BGP-LS mode**](../ingestion/bgp-ls.md) — the router exports IS-IS topology
-  over BGP-LS; GoBGP + the forwarder feed the Watcher.
+- [**GRE**](../ingestion/gre.md): an IS-IS adjacency over a GRE tunnel.
+- [**Pure L2 (macvlan)**](../ingestion/index.md#pure-l2-macvlan): an IS-IS
+  adjacency on a segment of the watcher host. Set `isis network point-to-point`
+  on the router ([RFC 5309](https://datatracker.ietf.org/doc/html/rfc5309)): on a
+  broadcast segment one side becomes DIS, and priority 0 does not prevent that.
+- [**BGP-LS**](../ingestion/bgp-ls.md): the router exports its IS-IS database to
+  the watcher.
 
-![GRE FRR individual instances per area](../assets/gre_frr_instances.png)
+In GRE and Pure L2 mode an announcement filter lets out only the watcher's own
+minimal LSP. It is always on in Pure L2 mode and on by default in GRE mode.
 
-!!! warning "One GRE tunnel per area"
-    IS-IS, like OSPF, floods per area/level. In GRE mode you need **at least one
-    GRE tunnel into each area** you want to monitor — this is a property of
-    link-state flooding, not a tool limitation. BGP-LS avoids this by carrying the
-    whole domain over a single session.
-
-!!! note "Compatibility"
-    IS-IS network changes appear on the graph with
-    [topolograph v2.38](https://github.com/Vadims06/topolograph/releases/tag/v2.38)
-    or later.
+!!! warning "One adjacency per flooding scope"
+    IS-IS floods Level 1 inside an area and Level 2 across the backbone. In GRE
+    or Pure L2 mode a watcher sees only what is flooded on its adjacency, so add
+    a watcher for each L1 area you want to monitor. In BGP-LS mode it sees what
+    the router exports.
 
 ## TLV and metric support
 
@@ -72,30 +71,22 @@ matrix — are summarized on the
 Key TLVs: IS Reachability (2), Extended IS Reachability (22), IPv4 Internal/
 Extended Reachability (128/135), and IPv6 Reachability (236).
 
-!!! info "Custom FRR build"
-    Running IS-IS over GRE requires an FRR build capable of it; the IS-IS Watcher
-    repo provides the necessary build. See the
-    [repository](https://github.com/Vadims06/isiswatcher) for details.
-
 ## Quick lab (containerlab)
 
-The repo ships a containerlab topology for trying IS-IS monitoring end to end —
-see the `containerlab/` directory and the
-[deployment sizes](index.md#deployment-sizes) table for how to layer on
-Topolograph and ELK.
-
-!!! tip "No device? Test mode"
-    As with the OSPF Watcher, `TEST_MODE` replays demo IS-IS events from a static
-    file so you can exercise the whole pipeline without hardware.
+A lab under `containerlab/isis01` in the
+[watcher repository](https://github.com/Vadims06/isiswatcher) lets you try IS-IS
+monitoring end to end. The
+[IS-IS Watcher runbook](https://topolograph.com/docs/rb-isis) walks through it,
+including how to add its watcher on **Monitoring**.
 
 ## Event log format
 
-IS-IS Watcher emits the same comma-separated event records as the OSPF Watcher
-(with the IS-IS **level** carried alongside) — so the
-[ELK](elk-kibana.md), [Zabbix](zabbix.md) and [Webhook](webhooks.md) integrations
-work identically. See the
-[OSPF Watcher log format](ospf-watcher.md#event-log-format) for a field-by-field
-breakdown.
+Watcher 3.x, and watcher 4.x installed as the Docker compose bundle, also write
+a local event log with the same comma-separated records as the OSPF Watcher, plus
+the IS-IS **level**. See the
+[OSPF Watcher log format](ospf-watcher.md#event-log-format) for examples, and
+[exporting events](index.md#exporting-events). The one-command watcher writes no
+local log.
 
 ---
 

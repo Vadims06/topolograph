@@ -15,8 +15,8 @@ hide:
 Topolograph construye su topología OSPF/IS-IS a partir de la base de datos de estado de
 enlace (LSDB) de un solo dispositivo — luego le permite trazar rutas más cortas y de
 respaldo, simular fallos de enlaces y nodos, planificar costos de enlace y observar los
-cambios del IGP en tiempo real. Autoalojado, sin conexión, sin inicios de sesión ni
-contraseñas.
+cambios del IGP en tiempo real. Autoalojado o en
+topolograph.com; un archivo de texto basta para empezar, sin acceso a sus dispositivos.
 </p>
 
 <div class="tg-hero__buttons" markdown>
@@ -77,7 +77,7 @@ contraseñas.
     ---
 
     Ejecute OSPF Watcher o IS-IS Watcher para capturar cada cambio de adyacencia, costo y
-    red, y envíe eventos a ELK, Zabbix o Slack.
+    red, y reciba alertas por webhook, Slack, Telegram o correo.
 
     [:octicons-arrow-right-24: Monitoreo en tiempo real](monitoring/index.md)
 
@@ -124,12 +124,12 @@ contraseñas.
     Un Watcher se une al segmento L2 de un router con una segunda dirección MAC en
     una interfaz del host. Sin túnel.
 
-    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md#pure-l2-macvlan)
 
 -   __:material-transit-connection-variant: Sesión BGP-LS__
 
-    Transporte el estado de enlace de OSPF o IS-IS de forma nativa a través de BGP-LS —
-    sin túnel GRE — mediante GoBGP y el reenviador del Watcher.
+    El router exporta su base de datos de estado de enlace OSPF o IS-IS a un Watcher
+    mediante BGP-LS. Sin túnel.
 
     [:octicons-arrow-right-24: Sesión BGP-LS](ingestion/bgp-ls.md)
 

@@ -26,6 +26,11 @@ são desenhados no canvas.
     Os túneis são declarados em um diagrama YAML ou adicionados com a API ou o
     SDK a qualquer grafo seu.
 
+!!! info "Código de ativação"
+    Em um servidor self-hosted, adicionar ou alterar um túnel TE exige um
+    [código de ativação](../getting-started/activation.md), em qualquer grafo,
+    também em diagramas YAML. Ler, manter e excluir um túnel armazenado não exige.
+
 ## Um túnel em YAML
 
 ```yaml
@@ -78,6 +83,11 @@ Os enlaces declaram os mesmos atributos de TE cobertos na
 [página de Traffic Engineering](traffic-engineering.md#what-topolograph-parses)
 (`temetric`, `max_rsrv_link_bw`, `admin_group`/affinity, `srlg`, `unreserved_bw_0`…`unreserved_bw_7`)
 — sem nomenclatura separada para fins de MPLS.
+
+Os valores de largura de banda dos enlaces são em bytes por segundo, como nas RFCs,
+enquanto o `bandwidth` de um túnel é em bits por segundo:
+`unreserved_bw_7: 1250000000` são 10 Gbps. Um túnel que pede largura de banda não é
+posicionado em um enlace sem `unreserved_bw_N` para a sua prioridade de setup.
 
 ### `autoroute`
 
@@ -136,28 +146,37 @@ hops, depois ordem lexicográfica dos nomes dos nós.
 
 `GET /api/graph/{graph_time}/lsps` e `GET /api/graph/{graph_time}/lsps/{name}`
 retornam o resultado de posicionamento de cada caminho junto com sua
-configuração declarada:
+configuração declarada. Aqui o caminho standby pede mais largura de banda do que os
+enlaces têm:
 
 ```json
 {
   "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
-  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
+  "bandwidth": "2G",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "Router1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "Router3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20
+      "reason_code": null,
+      "binding_constraints": [],
+      "cost": 20,
+      "path": {"cost": 20, "nodes": ["..."], "links": ["..."]}
     },
     "secondary": {
+      "role": "standby",
+      "bandwidth": "20G",
       "placed": false,
-      "reason": "...",
+      "reason": "no path from '10.10.10.1' to '10.10.10.3' satisfies the requested constraints: bandwidth >= 20Gbps at setup priority 7; blocked by '10.10.10.1' -> '10.10.10.3' (1Gbps available), '10.10.10.2' -> '10.10.10.3' (8Gbps available)",
       "reason_code": "constraints_unsatisfiable",
       "binding_constraints": ["bandwidth"],
-      "cost": null
+      "cost": null,
+      "path": null
     }
-  }
+  },
+  "revision": 0
 }
 ```
 
@@ -173,7 +192,7 @@ Junto com ele, `reason_code` fornece a categoria legível por máquina e
 | `endpoint_not_found` | `src`/`dst` não está no grafo | corrija o endpoint |
 
 Várias entradas em `binding_constraints` significam que elas só bloqueiam
-em combinação — remover qualquer uma delas já é suficiente.
+em combinação: relaxar apenas uma delas não é suficiente.
 
 Filtros úteis no endpoint de listagem:
 
@@ -191,8 +210,10 @@ contabilizar todos os túneis posicionados:
 
 ```python
 graph.edges_list(include=["lsp_left_bw"])
-# -> ..., "lsp_left_bw_7": ..., "lsp_reserved_bw": "7Gbps",
-#    "lsp_left_bw": "3Gbps", "lsp_bandwidth_usage": "7Gbps/3Gbps"
+# {'items': [{'edge_key': '10.10.10.1|10.10.10.2|ord:0', 'unreserved_bw_7': 1250000000,
+#             'lsp_left_bw_7': 1000000000.0, 'lsp_reserved_bw': '2Gbps',
+#             'lsp_left_bw': '8Gbps', 'lsp_bandwidth_usage': '2Gbps/8Gbps', ...}, ...],
+#  'pagination': {...}}
 ```
 
 ## Caminho CSPF, sem declarar um túnel
@@ -208,8 +229,11 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'cost': 42, 'paths': [...], 'reason': '', ...}
-# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 20, 'paths': [{'cost': 20, 'nodes': [...], 'links': [...]}], 'reason': '',
+#  'from': {...}, 'to': {...}}
+# or, if nothing fits:
+# {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...',
+#  'reason_code': 'constraints_unsatisfiable', 'binding_constraints': ['bandwidth'], ...}
 ```
 
 A resposta leva em conta a largura de banda que os **túneis já declarados

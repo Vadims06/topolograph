@@ -15,8 +15,8 @@ hide:
 Topolograph construit votre topologie OSPF/IS-IS à partir de la base de données d'état de
 liens (LSDB) d'un seul équipement — puis vous permet de tracer les chemins les plus
 courts et de secours, de simuler des pannes de liens et de nœuds, de planifier les coûts
-de liens et de suivre les changements IGP en temps réel. Auto-hébergé, hors ligne, sans
-identifiants ni mots de passe.
+de liens et de suivre les changements IGP en temps réel. Auto-hébergé ou sur
+topolograph.com ; un fichier texte suffit pour commencer, sans accès à vos équipements.
 </p>
 
 <div class="tg-hero__buttons" markdown>
@@ -77,7 +77,7 @@ identifiants ni mots de passe.
     ---
 
     Exécutez OSPF Watcher ou IS-IS Watcher pour capturer chaque changement d'adjacence,
-    de coût et de réseau, et envoyez les événements vers ELK, Zabbix ou Slack.
+    de coût et de réseau, et recevez des alertes par webhook, Slack, Telegram ou e-mail.
 
     [:octicons-arrow-right-24: Surveillance en temps réel](monitoring/index.md)
 
@@ -125,12 +125,12 @@ identifiants ni mots de passe.
     Un Watcher rejoint le segment L2 d'un routeur avec une seconde adresse MAC sur
     une interface de l'hôte. Aucun tunnel.
 
-    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md#pure-l2-macvlan)
 
 -   __:material-transit-connection-variant: Session BGP-LS__
 
-    Transportez l'état de liens OSPF ou IS-IS nativement via BGP-LS — sans tunnel GRE —
-    grâce à GoBGP et au forwarder du Watcher.
+    Le routeur exporte sa base d'états de liens OSPF ou IS-IS vers un Watcher via
+    BGP-LS. Aucun tunnel.
 
     [:octicons-arrow-right-24: Session BGP-LS](ingestion/bgp-ls.md)
 

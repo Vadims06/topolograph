@@ -16,7 +16,7 @@ cd topolograph-docker
 cp env.example .env
 docker-compose pull
 docker-compose up -d
-# or: sudo ./install.sh   (can also bring up the Watchers)
+# or: sudo ./install.sh
 ```
 
 !!! info "No third-party analytics"
@@ -34,26 +34,17 @@ Configuration lives in `.env` next to `docker-compose.yml`.
 | `MCP_PORT` | [MCP server](../automation/mcp-server.md) port (default `8000`). |
 | `DNS` | DNS server IP used to resolve router IDs into device names. |
 | `DNS_LOOKUP_DEADLINE_SEC` | Max seconds an upload waits for DNS names (default `5`). Nodes not resolved in time keep their IP as a label. |
-| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | REST API credentials. |
-| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Allow-list of source IP ranges for API calls. |
+| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Administrator account of the server: sign-in and [activation](../getting-started/activation.md). |
+| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Source IP ranges allowed to call the API with login and password. Requests with a token are not checked against it. |
 
-To use a token instead of a password, create one under **API → Token**.
+Scripts sign in with a token: create one under **Settings → API tokens**.
 
 After changing any value, re-apply with `docker-compose up -d`.
 
-### Watcher-side variables
+### Watchers
 
-When you also run a [Watcher](../monitoring/index.md), its `.env` adds a few more:
-
-| Variable | Purpose |
-| --- | --- |
-| `TOPOLOGRAPH_HOST` | IP of the host running Topolograph. **Don't use `localhost`** — the Watcher, ELK and Topolograph each run in their own network space. |
-| `TOPOLOGRAPH_PORT` | Topolograph port (default `8080`). |
-| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `_PASSWORD` | API user the Watcher posts as (e.g. `ospf@topolograph.com`). |
-| `TEST_MODE` | If `True`, replays demo events from a static file instead of reading the live IGP. |
-| `WATCHER_IP` | Override the Watcher's reported source IP when hostname resolution is unreliable in containers. |
-| `EXPORT_TO_ELASTICSEARCH_BOOL`, `ELASTIC_IP` | Enable and target an [ELK](../monitoring/elk-kibana.md) stack. |
-| `EXPORT_TO_WEBHOOK_URL_BOOL`, `WEBHOOK_URL` | Enable [WebHook/Slack](../monitoring/webhooks.md) notifications. |
+A [Watcher](../monitoring/index.md) 4.x needs no `.env`: its connection settings are entered
+on the **Monitoring** page, and the page gives the command that starts it.
 
 ## Create default credentials
 
@@ -67,8 +58,32 @@ print(requests.post('http://localhost:8080/create-default-credentials').json())
 # {'errors': '', 'status': 'ok'}
 ```
 
-Verify: log in at `http://localhost:8080/` via **Login → Local login**, then check
-**API → Authorised source IP ranges**.
+Verify: sign in at `http://localhost:8080/`, then check **Settings → Allowed IPs**.
+
+## Activation
+
+Watchers with events and changes of TE tunnels need an activation code:
+[Activating a Self-Hosted Server](../getting-started/activation.md). The installation key
+and the code lie in the Docker volume `activation`; keep it across upgrades.
+
+## Alerts { #alerts }
+
+Alerts on Watcher events are delivered by the `alert-sender` service. `install.sh` sets
+it up. If you wrote `.env` by hand, fill `ALERT_SECRET_KEYS` as the comment in
+`env.example` shows, add `COMPOSE_PROFILES=alerts` and run `docker compose up -d`. Alerts
+by email also need the `MAIL_SMTP_*` settings of your mail server.
+
+## Upgrading from Topolograph 2.x { #upgrading-from-2x }
+
+1. Dump the database. Version 2.x cannot read the data after the upgrade; the dump is
+   the way back.
+2. Take the new `docker-compose.yml`, copy the new settings of `env.example` into your
+   `.env`, then run `docker compose pull` and `docker compose up -d`.
+3. The `graph-conversion` service brings the stored data to the new format once, and the
+   web services wait for it. If they do not start, `docker logs graph-conversion` shows
+   a line that begins with `STOP`, with the reason and what to do.
+4. Replace Watchers 3.x with 4.x: add each one on the **Monitoring** page and run the
+   command it shows. Watchers 3.x work with Topolograph 2.x only.
 
 ## What's in the stack
 

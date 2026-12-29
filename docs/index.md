@@ -14,8 +14,8 @@ hide:
 <p class="tg-hero__tagline">
 Topolograph builds your OSPF/IS-IS topology from a single device's Link-State
 Database — then lets you trace shortest and backup paths, simulate link and node
-failures, plan link costs, and watch your IGP change in real time. Self-hosted,
-offline, no logins or passwords required.
+failures, plan link costs, and watch your IGP change in real time. Self-hosted or
+on topolograph.com; a text file is enough to start, with no access to your devices.
 </p>
 
 <div class="tg-hero__buttons" markdown>
@@ -76,7 +76,7 @@ offline, no logins or passwords required.
     ---
 
     Run OSPF Watcher or IS-IS Watcher to capture every adjacency, cost and
-    network change, and ship events to ELK, Zabbix, or Slack.
+    network change, and get alerts by webhook, Slack, Telegram or email.
 
     [:octicons-arrow-right-24: Real-time monitoring](monitoring/index.md)
 
@@ -123,12 +123,12 @@ offline, no logins or passwords required.
     A Watcher joins a router's L2 segment with a second MAC address on a host
     interface. No tunnel.
 
-    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md#pure-l2-macvlan)
 
 -   __:material-transit-connection-variant: BGP-LS session__
 
-    Carry OSPF or IS-IS link-state natively over BGP-LS, no GRE tunnel, via
-    GoBGP and the BGP-LS Watcher.
+    The router exports its OSPF or IS-IS link-state database to a Watcher over
+    BGP-LS. No tunnel.
 
     [:octicons-arrow-right-24: BGP-LS session](ingestion/bgp-ls.md)
 

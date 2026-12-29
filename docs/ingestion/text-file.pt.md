@@ -5,7 +5,7 @@ description: "Envio da LSDB OSPF ou IS-IS como arquivo de texto: por que um rote
 # Envio de arquivo de texto
 
 A forma mais simples de trazer uma topologia para o Topolograph: copie o
-banco de dados de estado de enlace de **um** roteador e cole-o (ou envie-o).
+banco de dados de estado de enlace de **um** roteador para um arquivo de texto e envie-o.
 Sem agentes, sem túneis, nada que toque a rede em produção.
 
 ![Upload an LSDB text file and build short paths](../static/ui/upload-lsdb.png)
@@ -40,9 +40,12 @@ Topolograph as analisa em conjunto.
 
 1. Abra o Topolograph (`http://localhost:8080/` para uma
    [instalação local](../getting-started/quickstart-docker.md)).
-2. Inicie um envio de topologia e cole ou anexe seu arquivo de texto.
+2. Abra **Grafos**, pressione **+ Adicionar** e escolha **Saída de LSDB**.
 3. Selecione o **fornecedor** e o **protocolo** correspondentes (OSPF / IS-IS).
-4. Envie. O Topolograph analisa o banco de dados e renderiza o grafo.
+4. Solte o arquivo de texto no formulário.
+5. Opcionalmente, adicione uma **Descrição** (por exemplo, `dc1-core, before R5 replacement`)
+   para encontrar o snapshot depois.
+6. Pressione **Carregar**. O Topolograph analisa o banco de dados e renderiza o grafo.
 
 ![Uploading an LSDB text file and building short paths](../static/ui/upload-lsdb.png)
 
@@ -59,7 +62,7 @@ Veja [Comparando estados da rede](../analysis/comparing-states.md).
 
 ## Enviando via API em vez disso
 
-Tudo que você pode colar, você também pode enviar via `POST`. O
+O mesmo texto de LSDB pode ser enviado com uma requisição `POST`. O
 [SDK em Python](../automation/python-sdk.md) encapsula isso — e pode até
 coletar a LSDB dos seus dispositivos via SSH e enviá-la em uma única etapa:
 

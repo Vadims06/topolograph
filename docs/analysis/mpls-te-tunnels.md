@@ -25,6 +25,11 @@ drawn on the network diagram.
     Declare tunnels in a YAML diagram, or add them with the API or SDK to any
     graph you own.
 
+!!! info "Activation code"
+    On a self-hosted server, adding or changing a TE tunnel needs an
+    [activation code](../getting-started/activation.md), in every graph, YAML
+    diagrams too. Reading, keeping and deleting a stored tunnel does not.
+
 ## A tunnel in YAML
 
 ```yaml
@@ -78,6 +83,11 @@ Edges declare the same TE attributes covered on the
 (`temetric`, `max_rsrv_link_bw`, `admin_group`/affinity, `srlg`, `unreserved_bw_0`…`unreserved_bw_7`)
 — no separate naming for MPLS purposes.
 
+Link bandwidth values are bytes per second, as in the RFCs, while a tunnel's
+`bandwidth` is in bits per second: `unreserved_bw_7: 1250000000` is 10 Gbps. A
+tunnel that asks for bandwidth is not placed over a link without
+`unreserved_bw_N` for its setup priority.
+
 ### `autoroute`
 
 A **signaled LSP does not redirect traffic on its own** — that matches real
@@ -130,28 +140,37 @@ of node names.
 ## Retrieving LSP placement results
 
 `GET /api/graph/{graph_time}/lsps` and `GET /api/graph/{graph_time}/lsps/{name}`
-return each path's placement outcome alongside its declared config:
+return each path's placement outcome alongside its declared config. Here the
+standby path asks for more bandwidth than the links have:
 
 ```json
 {
   "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
-  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
+  "bandwidth": "2G",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "Router1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "Router3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20
+      "reason_code": null,
+      "binding_constraints": [],
+      "cost": 20,
+      "path": {"cost": 20, "nodes": ["..."], "links": ["..."]}
     },
     "secondary": {
+      "role": "standby",
+      "bandwidth": "20G",
       "placed": false,
-      "reason": "...",
+      "reason": "no path from '10.10.10.1' to '10.10.10.3' satisfies the requested constraints: bandwidth >= 20Gbps at setup priority 7; blocked by '10.10.10.1' -> '10.10.10.3' (1Gbps available), '10.10.10.2' -> '10.10.10.3' (8Gbps available)",
       "reason_code": "constraints_unsatisfiable",
       "binding_constraints": ["bandwidth"],
-      "cost": null
+      "cost": null,
+      "path": null
     }
-  }
+  },
+  "revision": 0
 }
 ```
 
@@ -166,8 +185,8 @@ names what is actually blocking:
 | `ero_strict_hop_unreachable` | a strict hop has no edge from the previous hop | fix the `ero` |
 | `endpoint_not_found` | `src`/`dst` is not in the graph | fix the endpoint |
 
-Several entries in `binding_constraints` mean lifting any one of them is enough
-to place the LSP.
+Several entries in `binding_constraints` mean they only block in combination:
+relaxing one of them is not enough.
 
 Useful filters on the list endpoint:
 
@@ -185,8 +204,10 @@ tunnel:
 
 ```python
 graph.edges_list(include=["lsp_left_bw"])
-# -> ..., "lsp_left_bw_7": ..., "lsp_reserved_bw": "7Gbps",
-#    "lsp_left_bw": "3Gbps", "lsp_bandwidth_usage": "7Gbps/3Gbps"
+# {'items': [{'edge_key': '10.10.10.1|10.10.10.2|ord:0', 'unreserved_bw_7': 1250000000,
+#             'lsp_left_bw_7': 1000000000.0, 'lsp_reserved_bw': '2Gbps',
+#             'lsp_left_bw': '8Gbps', 'lsp_bandwidth_usage': '2Gbps/8Gbps', ...}, ...],
+#  'pagination': {...}}
 ```
 
 ## CSPF path, without declaring a tunnel
@@ -201,8 +222,11 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'cost': 42, 'paths': [...], 'reason': '', ...}
-# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 20, 'paths': [{'cost': 20, 'nodes': [...], 'links': [...]}], 'reason': '',
+#  'from': {...}, 'to': {...}}
+# or, if nothing fits:
+# {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...',
+#  'reason_code': 'constraints_unsatisfiable', 'binding_constraints': ['bandwidth'], ...}
 ```
 
 The answer accounts for bandwidth the **already declared tunnels hold**: on a

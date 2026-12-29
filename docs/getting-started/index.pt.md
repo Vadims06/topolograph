@@ -25,6 +25,16 @@ Novo no Topolograph? Comece por aqui.
 
     [:octicons-arrow-right-24: Instalar com Docker](quickstart-docker.md)
 
+-   :material-rocket-launch-outline:{ .lg .middle } __Use a topologia de demonstração__
+
+    ---
+
+    Uma topologia de demonstração com 13 roteadores é carregada automaticamente na
+    primeira inicialização e fica disponível para todos: os caminhos podem ser
+    construídos de imediato, sem enviar nada.
+
+    [:octicons-arrow-right-24: Análise e visualização](../analysis/index.md)
+
 -   :material-flag-checkered:{ .lg .middle } __Sua Primeira Topologia__
 
     ---
@@ -36,12 +46,17 @@ Novo no Topolograph? Comece por aqui.
 
 </div>
 
-## Em 60 segundos
+## Por onde começar
 
 1. **Execute o Topolograph** localmente com [Docker](quickstart-docker.md).
-2. **Alimente sua topologia** — [cole um arquivo de texto LSDB](../ingestion/text-file.md),
-   ou transmita-a ao vivo por meio de uma sessão de Watcher via [GRE](../ingestion/gre.md) ou
+2. **Abra Grafos** e clique no grafo de demonstração pré-carregado, marcado como **demo**.
+3. **Analise o grafo de demonstração**: [construa caminhos, simule falhas, encontre
+   pontos fracos](../analysis/index.md).
+
+## Próximos passos
+
+1. **Envie a sua própria topologia**: [envie um arquivo de texto LSDB](../ingestion/text-file.md),
+   ou transmita-a ao vivo por uma sessão de Watcher via [GRE](../ingestion/gre.md) ou
    [BGP-LS](../ingestion/bgp-ls.md).
-3. **Analise-a** — [construa caminhos, simule falhas, encontre pontos fracos](../analysis/index.md).
-4. **Monitore-a** — ative um [Watcher](../monitoring/index.md) para capturar cada
-   mudança e alertar sobre ela.
+2. **Ative o monitoramento**: execute um [Watcher](../monitoring/index.md) para capturar
+   cada mudança e alertar sobre ela.

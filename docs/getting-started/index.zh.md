@@ -1,5 +1,5 @@
 ---
-description: Topolograph 新用户入口：产品概览、Docker 安装、内置演示拓扑，以及基于路由器 LSDB 文本文件的首次分析。
+description: "Topolograph 新用户入口：产品概览、Docker 安装、内置演示拓扑，以及基于路由器 LSDB 文本文件的首次分析。"
 ---
 
 # 快速入门
@@ -24,21 +24,35 @@ description: Topolograph 新用户入口：产品概览、Docker 安装、内置
 
     [:octicons-arrow-right-24: 使用 Docker 安装](quickstart-docker.md)
 
+-   :material-rocket-launch-outline:{ .lg .middle } __使用演示拓扑__
+
+    ---
+
+    首次启动时会自动加载一个包含 13 台路由器的演示拓扑，所有用户都可以使用，
+    无需上传任何内容即可立即构建路径。
+
+    [:octicons-arrow-right-24: 分析与可视化](../analysis/index.md)
+
 -   :material-flag-checkered:{ .lg .middle } __您的第一个拓扑__
 
     ---
 
-    从一台路由器上传链路状态数据库，构建您的第一条最短路径。
+    上传一台路由器的 LSDB 输出，构建您的第一条路径。
 
     [:octicons-arrow-right-24: 构建您的第一个图](first-topology.md)
 
 </div>
 
-## 60 秒了解 Topolograph
+## 从哪里开始
 
 1. 使用 [Docker](quickstart-docker.md) 在本地**运行 Topolograph**。
-2. **导入您的拓扑数据** —— [粘贴 LSDB 文本文件](../ingestion/text-file.md)，
+2. **打开“图”**，点击预加载的演示图，它带有**演示**标记。
+3. **分析演示图**：[构建路径、模拟故障、发现薄弱环节](../analysis/index.md)。
+
+## 下一步
+
+1. **上传您自己的拓扑**：[上传 LSDB 文本文件](../ingestion/text-file.md)，
    或通过 [GRE](../ingestion/gre.md) 或 [BGP-LS](../ingestion/bgp-ls.md) 的
    Watcher 会话实时流式获取。
-3. **分析拓扑** —— [构建路径、模拟故障、发现薄弱环节](../analysis/index.md)。
-4. **监控拓扑** —— 启用 [Watcher](../monitoring/index.md) 以捕获每一次变化并发出告警。
+2. **开启监控**：运行 [Watcher](../monitoring/index.md) 以捕获每一次变化并
+   发出告警。

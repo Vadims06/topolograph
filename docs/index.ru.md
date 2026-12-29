@@ -9,13 +9,14 @@ hide:
 <div class="tg-hero" markdown>
 <div class="tg-hero__copy" markdown>
 
-<h1 class="tg-hero__title">Смотрите на свою сеть OSPF и IS-IS так же, как это делает протокол</h1>
+<h1 class="tg-hero__title">Сеть OSPF и IS-IS так, как её видит протокол</h1>
 
 <p class="tg-hero__tagline">
 Topolograph строит топологию OSPF/IS-IS по LSDB с одного устройства - затем
 позволяет строить основные и резервные пути, моделировать отказы линков и
 узлов, планировать метрики и следить за изменениями в IGP в реальном времени.
-Локальный запуск, работа офлайн, без логинов и паролей.
+Свой сервер или topolograph.com; для начала достаточно текстового файла, без
+доступа к устройствам.
 </p>
 
 <div class="tg-hero__buttons" markdown>
@@ -26,7 +27,7 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
 </div>
 <div class="tg-hero__media" markdown>
-![Topolograph - загрузите LSDB и постройте кратчайшие пути](static/ui/paths.png)
+![Topolograph - загрузка LSDB и построение кратчайших путей](static/ui/paths.png)
 </div>
 </div>
 
@@ -48,8 +49,8 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
     ---
 
-    Загрузите текстовый файл LSDB или получайте его в реальном времени - и
-    получите интерактивный граф OSPF/IS-IS, который в точности отражает то,
+    Текстовый файл LSDB или поток в реальном времени превращается в
+    интерактивный граф OSPF/IS-IS, который в точности отражает то,
     что видят маршрутизаторы.
 
     [:octicons-arrow-right-24: Получение топологии](ingestion/index.md)
@@ -58,7 +59,7 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
     ---
 
-    Вычисляйте кратчайшие пути между любыми двумя узлами, а затем смотрите
+    Кратчайшие пути между любыми двумя узлами,
     основные и резервные пути и поведение ECMP.
 
     [:octicons-arrow-right-24: Анализ и визуализация](analysis/visualizing.md)
@@ -67,7 +68,7 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
     ---
 
-    Выключите линк или маршрутизатор и сразу увидьте, как перестроится
+    После выключения линка или маршрутизатора сразу видно, как перестроится
     трафик - до того как настройки будут добавлены в реальную сеть.
 
     [:octicons-arrow-right-24: Симуляция отказов](analysis/visualizing.md#simulating-failures)
@@ -76,9 +77,9 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
     ---
 
-    Запустите OSPF Watcher или IS-IS Watcher, чтобы фиксировать каждое
-    изменение соседства, метрики и сети, и отправляйте события в ELK,
-    Zabbix или Slack.
+    OSPF Watcher или IS-IS Watcher позволяет фиксировать каждое
+    изменение соседства, метрики и сети и получать оповещения по webhook,
+    в Slack, Telegram или на почту.
 
     [:octicons-arrow-right-24: Мониторинг в реальном времени](monitoring/index.md)
 
@@ -96,7 +97,7 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
     ---
 
-    Управляйте всем через Python SDK и CLI, REST API, MCP-сервер или
+    Всем можно управлять через Python SDK и CLI, REST API, MCP-сервер или
     AI-агента на естественном языке.
 
     [:octicons-arrow-right-24: Автоматизация и API](automation/index.md)
@@ -109,7 +110,7 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 
 -   __:material-file-document-outline: Текстовый файл__
 
-    Выполните команды показа LSDB на одном маршрутизаторе и сохраните вывод
+    Вывод команд показа LSDB с одного маршрутизатора сохраняется
     в файл. Отлично подходит для разовых разборов, аудита и
     офлайн-планирования "что если".
 
@@ -127,12 +128,12 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
     Watcher подключается к L2-сегменту маршрутизатора со вторым MAC-адресом на
     интерфейсе хоста. Туннель не нужен.
 
-    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md#pure-l2-macvlan)
 
 -   __:material-transit-connection-variant: Сессия BGP-LS__
 
-    Передавайте LSDB OSPF или IS-IS нативно через BGP-LS, без GRE-туннеля,
-    через GoBGP и BGP-LS Watcher.
+    Маршрутизатор экспортирует свою LSDB OSPF или IS-IS в Watcher по BGP-LS.
+    Туннель не нужен.
 
     [:octicons-arrow-right-24: Сессия BGP-LS](ingestion/bgp-ls.md)
 
@@ -153,5 +154,5 @@ Topolograph строит топологию OSPF/IS-IS по LSDB с одного
 ---
 
 <p style="text-align:center; margin-top:2rem;">
-Готовы попробовать? <a href="getting-started/quickstart-docker.md"><strong>Разверните локальный экземпляр в Docker за несколько минут →</strong></a>
+Готовы попробовать? <a href="getting-started/quickstart-docker.md"><strong>Локальный экземпляр в Docker разворачивается за несколько минут →</strong></a>
 </p>

@@ -1,28 +1,37 @@
 ---
-description: Отправка событий OSPF и IS-IS watcher-ов в WebHook; настройка Slack Incoming Webhooks за четыре шага, работает с профилями Logstash и Fluent Bit.
+description: Отправка событий OSPF и IS-IS watcher-ов в WebHook; из локального журнала событий, с настройкой Slack Incoming Webhooks за четыре шага.
 ---
 
 # Webhooks и Slack
 
-Для мгновенных уведомлений, ориентированных на человека, Watcher-ы могут
-отправлять каждое событие через `POST` на **WebHook** - который такие
-мессенджеры, как **Slack**, принимают напрямую. В момент разрыва соседства
-или изменения метрики сообщение попадает в ваш канал.
+!!! note "Для какого watcher-а это"
+    OSPF и IS-IS Watcher **3.x** (Topolograph 2.x) и watcher **4.x**, установленный
+    как **bundle с docker compose**, который ведёт локальный журнал событий, пока
+    он подключён к Topolograph. Watcher, установленный одной командой, локальный
+    журнал не пишет.
+
+Для уведомлений экспорт не нужен: есть
+[оповещения, встроенные в Topolograph](index.md#alerts) (webhook,
+Slack / Mattermost, Telegram, email).
+
+Экспортёр watcher-а также может отправлять каждое событие через `POST` на
+**WebHook** - такие мессенджеры, как **Slack**, принимают его напрямую. В момент
+разрыва соседства или изменения метрики сообщение попадает в канал.
 
 ## Slack за четыре шага
 
-1. **Создайте приложение Slack.**
-2. **Включите Incoming Webhooks** для приложения.
-3. **Создайте Incoming Webhook** - Slack сгенерирует URL.
-4. В `.env` Watcher-а раскомментируйте `EXPORT_TO_WEBHOOK_URL_BOOL` и
-   укажите сгенерированный URL в `WEBHOOK_URL`.
+1. **Создать приложение Slack.**
+2. **Включить Incoming Webhooks** для приложения.
+3. **Создать Incoming Webhook** - Slack сгенерирует URL.
+4. В `.env` Watcher-а раскомментировать `EXPORT_TO_WEBHOOK_URL_BOOL` и
+   указать сгенерированный URL в `WEBHOOK_URL`.
 
 Вот и всё - события топологии теперь приходят как сообщения Slack.
 
-!!! tip "Работает с Fluent Bit"
-    Путь вывода WebHook/HTTP доступен **как** с Logstash, **так** и с более
-    лёгким профилем [Fluent Bit](elk-kibana.md), поэтому уведомления можно
-    получать даже в минимальном развёртывании без ELK.
+!!! tip "Fluent Bit"
+    Эти шаги относятся к Logstash. Fluent Bit тоже может отправлять на
+    HTTP-эндпоинт, заданный через `WEBHOOK_HOST`, `WEBHOOK_PORT`, `WEBHOOK_URI`
+    и `WEBHOOK_TLS_ON`, но с другим форматом данных.
 
 ## Что содержит уведомление
 

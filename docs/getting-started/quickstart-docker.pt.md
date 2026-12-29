@@ -1,5 +1,5 @@
 ---
-description: "Execute o Topolograph auto-hospedado com Docker Compose: clone o topolograph-docker, inicie a aplicação web e o banco de dados, com MCP server e Watchers opcionais."
+description: "Execute o Topolograph self-hosted com Docker Compose: clone o topolograph-docker, inicie a aplicação web e o banco de dados, entre, crie um token de API e conecte o servidor MCP."
 ---
 
 # Início Rápido com Docker
@@ -22,7 +22,7 @@ docker-compose pull
 docker-compose up -d
 ```
 
-Prefere um instalador de um único passo que também suba os Watchers? Use o
+Em vez disso, também é possível usar o
 script `install.sh`:
 
 ```bash
@@ -53,11 +53,11 @@ variáveis mais úteis:
 | `TOPOLOGRAPH_PORT` | Porta da interface web (padrão `8080`). Abra `http://localhost:<port>/` após reiniciar. |
 | `DNS` | IP de um servidor DNS, usado para resolver router IDs em nomes de dispositivos no grafo. |
 | `DNS_LOOKUP_DEADLINE_SEC` | Tempo máximo em segundos que um upload aguarda os nomes DNS (padrão `5`). Nós não resolvidos a tempo mantêm o IP como rótulo. |
-| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Credenciais para requisições à API REST. |
-| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Lista de permissão de intervalos de IP de origem autorizados a chamar a API. |
+| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`, `TOPOLOGRAPH_WEB_API_PASSWORD` | Conta de administrador do servidor: login e [ativação](activation.md). |
+| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | Intervalos de IP de origem autorizados a chamar a API com login e senha. Requisições com token não são verificadas contra essa lista. |
 | `MCP_PORT` | Porta do [servidor MCP](../automation/mcp-server.md) empacotado (padrão `8000`). |
 
-Para usar um token em vez de uma senha, crie-o em **API → Token**.
+Scripts se autenticam com um token: crie-o em **Configurações → Tokens de API**.
 
 Depois de alterar uma porta ou outro valor, reaplique-o:
 
@@ -80,9 +80,10 @@ print(res.json())
 Verifique se funcionou:
 
 1. Abra `http://localhost:8080/` em um navegador.
-2. Vá em **Login → Local login** e entre com
+2. Pressione **Entrar** e entre com
    `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `TOPOLOGRAPH_WEB_API_PASSWORD`.
-3. A aba **API → Authorised source IP ranges** deve listar os intervalos de
+   Essa conta é o administrador do servidor.
+3. **Configurações → IPs permitidos** deve listar os intervalos de
    `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS`.
 
 ## O que está incluído
@@ -93,6 +94,9 @@ apenas o aplicativo web:
 - **Topolograph** aplicativo web + banco de dados.
 - **Servidor MCP** em `http://localhost:8000/mcp` para
   [acesso de LLM/agente](../automation/mcp-server.md).
+
+Os [Watchers](../monitoring/index.md) rodam em hosts Linux próprios e são adicionados na
+página **Monitoramento** depois que o servidor é [ativado](activation.md).
 
 !!! note "Opção hospedada"
     Não quer auto-hospedar? Uma instância hospedada está disponível em

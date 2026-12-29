@@ -5,7 +5,7 @@ description: "Upload an OSPF or IS-IS LSDB as a text file: why one router is eno
 # Text File Upload
 
 The simplest way to get a topology into Topolograph: copy the Link-State
-Database from **one** router and paste (or upload) it. No agents, no tunnels,
+Database from **one** router into a text file and upload it. No agents, no tunnels,
 nothing that touches the live network.
 
 ![Upload an LSDB text file and build short paths](../static/ui/upload-lsdb.png)
@@ -39,11 +39,12 @@ parses them together.
 
 1. Open Topolograph (`http://localhost:8080/` for a
    [local install](../getting-started/quickstart-docker.md)).
-2. Start a topology upload and paste or attach your text file.
+2. Open **Graphs**, press **+ Add** and choose **LSDB output**.
 3. Select the matching **vendor** and **protocol** (OSPF / IS-IS).
-4. Optionally, give the upload a **name** (e.g. `before router upgrade` or
-   `before maintenance`) so you can find the snapshot later.
-5. Click **Upload**. Topolograph parses the database and renders the graph.
+4. Drop your text file into the form.
+5. Optionally, add a **Description** (e.g. `dc1-core, before R5 replacement`) so
+   you can find the snapshot later.
+6. Press **Upload**. Topolograph parses the database and renders the graph.
 
 ![Uploading an LSDB text file and building short paths](../static/ui/upload-lsdb.png)
 
@@ -59,7 +60,7 @@ changes, and appearing/disappearing networks. See
 
 ## Uploading via API instead
 
-Anything you can paste, you can also `POST`. The
+The same LSDB text can be sent with a `POST` request. The
 [Python SDK](../automation/python-sdk.md) wraps this — and can even collect the
 LSDB from your devices over SSH and upload it in one step:
 

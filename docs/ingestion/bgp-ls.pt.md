@@ -1,117 +1,89 @@
 ---
-description: "Modo BGP-LS dos Watchers OSPF e IS-IS (RFC 7752): uma sessão GoBGP recebe atualizações link-state sem túnel GRE nem adjacência IGP, em várias áreas e níveis."
+description: "Modo BGP-LS dos Watchers OSPF e IS-IS (RFC 9552): o roteador exporta seu banco de dados de estado de enlace ao watcher, sem túnel GRE nem adjacência IGP."
 ---
 
 # Sessão BGP-LS
 
-O **BGP-LS** (BGP Link-State, [RFC 7752](https://datatracker.ietf.org/doc/html/rfc7752))
+O **BGP-LS** (BGP Link-State, [RFC 9552](https://datatracker.ietf.org/doc/html/rfc9552))
 permite que um roteador exporte seu banco de dados de estado de enlace do
-OSPF ou IS-IS para o BGP. No **modo BGP-LS**, um Watcher recebe essas
-atualizações e alimenta a topologia no Topolograph **sem nenhum túnel GRE
-ou adjacência IGP** — o que o torna o método ao vivo mais fácil de
-implantar, especialmente em múltiplas áreas ou níveis do IS-IS.
-
-!!! note "Versões mínimas"
-    A ingestão via BGP-LS é suportada a partir da imagem Docker
-    **`vadims06/ospf-watcher:v3.1.0`** (e a imagem equivalente do IS-IS
-    Watcher). Imagens mais antigas são apenas GRE.
+OSPF ou IS-IS para o BGP. No **modo BGP-LS**, o Watcher o recebe e alimenta o
+Topolograph **sem túnel GRE nem adjacência IGP**.
 
 ## Como funciona
 
 ```mermaid
 flowchart LR
-    R[Router<br/>OSPF / IS-IS] -->|BGP-LS update<br/>AFI/SAFI Link-State| GB[GoBGP<br/>bgplswatcher]
-    GB -->|gRPC| W[Watcher<br/>OSPF / IS-IS]
-    W -->|topology + events| T[Topolograph]
-    W --> ELK[ELK / Zabbix / Slack]
+    R[Roteador<br/>OSPF / IS-IS] <-->|Sessão BGP-LS<br/>TCP 179| W[Watcher<br/>OSPF / IS-IS]
+    W -->|snapshot + eventos| T[Topolograph]
 ```
 
-1. O **roteador** é configurado para anunciar sua topologia OSPF/IS-IS via
-   **BGP-LS**.
-2. O **GoBGP** — empacotado como o componente `bgplswatcher` — estabelece a
-   sessão BGP e recebe as atualizações da address-family de Link-State.
-3. O `bgplswatcher` encaminha essas atualizações para o Watcher via
-   **gRPC**.
-4. O **Watcher** as processa e envia a topologia (e os eventos de mudança)
-   para o Topolograph.
+O próprio Watcher faz peering com o roteador. Ele recebe o que o roteador exporta,
+envia a topologia ao Topolograph e depois envia cada mudança como um evento.
 
-Como não há túnel GRE nem adjacência OSPF/IS-IS para manter, o modo BGP-LS
-é mais simples de implantar em ambientes onde túneis não são práticos, e
-uma única sessão pode carregar a topologia de todo o domínio IGP.
+## 1. Adicione o watcher
 
-!!! info "Por que um encaminhador?"
-    O GoBGP cuida da mecânica do BGP e fala a address-family de Link-State;
-    o `bgplswatcher` (Go) faz a ponte entre o GoBGP e o Watcher em Python
-    via gRPC, de forma que o mesmo pipeline de eventos do Watcher é
-    reutilizado tanto para o modo GRE quanto para o BGP-LS.
+Em **Monitoramento**, pressione **+ Adicionar watcher**, escolha **OSPF Watcher** ou
+**IS-IS Watcher**, depois **BGP-LS**. Informe o endereço do roteador, os números de AS
+do roteador e do watcher e o router-id do watcher, e execute o comando que a página
+mostra. Veja [instalando um watcher](../monitoring/index.md#deployment-sizes).
 
-## 1. Configure o BGP-LS no roteador
+Por padrão, o watcher conecta à porta TCP 179 do roteador. Com o **Passive mode**
+(em Avançado), o roteador conecta à porta TCP 179 do host do watcher: libere-a apenas
+para o endereço do roteador; um watcher passivo por host.
 
-Habilite a **address family de Link-State** do BGP e faça o BGP distribuir
-as informações de estado de enlace do IGP, depois estabeleça peering com o
-host que executa o GoBGP do Watcher. Os comandos exatos são específicos de cada
-fornecedor: consulte a documentação do seu fornecedor para a configuração da
-address family BGP-LS. Aponte o peer BGP-LS para o host do Watcher para
-que o GoBGP possa receber as atualizações.
+## 2. Configure o BGP-LS no roteador
 
-## 2. Implante o Watcher em modo BGP-LS
+Habilite a address family BGP link-state em direção ao host do watcher e exporte o
+banco de dados do IGP para ela. A página **+ Adicionar watcher** mostra um exemplo
+(Cisco IOS-XR para OSPF, Juniper Junos para IS-IS). No IOS-XR:
 
-Use a variante BGP-LS do Watcher, que sobe o contêiner `bgplswatcher`
-(GoBGP) junto com o Watcher. Os detalhes de configuração e os arquivos
-compose estão nos repositórios do Watcher:
-[OSPF Watcher](https://github.com/Vadims06/ospfwatcher) ·
-[IS-IS Watcher](https://github.com/Vadims06/isiswatcher).
+```text
+router ospf 1
+ distribute link-state
+!
+router bgp <router-as>
+ address-family link-state link-state
+ !
+ neighbor <watcher-host-ip>
+  remote-as <watcher-as>
+  ! for eBGP: ebgp-multihop 255
+  address-family link-state link-state
+```
 
 ## 3. Verifique a sessão BGP-LS { #3-verify-the-bgp-ls-session }
 
-O Watcher envia a topologia para o Topolograph **depois** que a sessão BGP
-fica ativa, então comece confirmando a sessão e as rotas de Link-State.
+O watcher imprime
 
-Verifique os logs do contêiner `bgplswatcher`:
-
-```bash
-docker logs watcher<num>-bgpls-ospf-bgplswatcher
+```text
+BGP-LS session with <router> established
 ```
 
-Inspecione a sessão com a CLI `gobgp` incluída:
-
-```bash
-# List BGP neighbors and session state
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp neighbor
-
-# Detailed status for one neighbor
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp neighbor <neighbor-ip>
-
-# Link-State routes received from a neighbor
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp neighbor <neighbor-ip> adj-in -a ls
-
-# Everything in the Link-State RIB
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp global rib -a ls
-```
-
-Assim que o vizinho mostrar **Established** e as rotas de Link-State
-aparecerem na RIB, o Watcher começará a enviar a topologia para o
-Topolograph.
+A topologia chega assim que a exportação do roteador é coletada, e em
+**Monitoramento** o watcher passa a **conectado**. Se a linha não aparecer, verifique
+no roteador se o vizinho está ativo na address family link-state e se a porta TCP 179
+está aberta.
 
 ## Traffic Engineering via BGP-LS
 
-O BGP-LS carrega atributos de TE nativamente — administrative group/color,
-largura de banda máxima e reservável, largura de banda não reservada e a
-métrica padrão de TE — então você obtém dados de enlace ricos sem o truque
-da LSA opaca necessário para envios de arquivo de texto. Veja
-[Traffic Engineering](../analysis/traffic-engineering.md).
+O BGP-LS carrega atributos de enlace de TE: administrative group/color, largura de
+banda máxima e reservável, largura de banda não reservada e a métrica padrão de TE
+([RFC 9552, seção 5.3.2](https://datatracker.ietf.org/doc/html/rfc9552#section-5.3.2)).
+Veja [Traffic Engineering](../analysis/traffic-engineering.md).
 
 ## BGP-LS vs GRE
 
 | | GRE | BGP-LS |
 | --- | --- | --- |
 | Túnel necessário | ✅ GRE | ❌ |
-| Adjacência IGP | ✅ (FRR sobre GRE) | ❌ |
+| Adjacência IGP | ✅ | ❌ |
 | Recurso do roteador | GRE + OSPF/IS-IS | Exportação BGP-LS |
-| Escala entre áreas/níveis | por ponto de conexão | sessão única |
-| Imagem mínima do Watcher | qualquer | `v3.1.0`+ |
+| O que o watcher vê | a área ou o nível da sua adjacência | o que o roteador exporta |
 
 [:octicons-arrow-right-24: Compare com o GRE](gre.md)
+
+Para o Topolograph 2.x (watcher 3.x), siga o README do
+[OSPF Watcher](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md) ou do
+[IS-IS Watcher](https://github.com/Vadims06/isiswatcher/blob/v3/README.md).
 
 ---
 

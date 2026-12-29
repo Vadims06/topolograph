@@ -15,7 +15,7 @@ cd topolograph-docker
 cp env.example .env
 docker-compose pull
 docker-compose up -d
-# or: sudo ./install.sh   (can also bring up the Watchers)
+# 或者：sudo ./install.sh
 ```
 
 !!! info "不含第三方统计"
@@ -33,29 +33,22 @@ docker-compose up -d
 | `MCP_PORT` | [MCP server](../automation/mcp-server.md) 端口（默认 `8000`）。 |
 | `DNS` | 用于将路由器 ID 解析为设备名称的 DNS 服务器 IP。 |
 | `DNS_LOOKUP_DEADLINE_SEC` | 上传时等待 DNS 名称的最长秒数（默认 `5`）。未及时解析的节点仍以 IP 作为标签。 |
-| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`、`TOPOLOGRAPH_WEB_API_PASSWORD` | REST API 凭据。 |
-| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | 允许调用 API 的源 IP 范围白名单。 |
+| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL`、`TOPOLOGRAPH_WEB_API_PASSWORD` | 服务器的管理员账户：用于登录和[激活](../getting-started/activation.md)。 |
+| `TOPOLOGRAPH_WEB_API_AUTHORISED_NETWORKS` | 允许使用登录名和密码调用 API 的源 IP 范围。带令牌的请求不按此列表检查。 |
 
-如需使用令牌代替密码，请在 **API → Token** 中创建。
+脚本使用令牌登录：在**设置 → API 令牌**中创建。
 
 更改任何值之后，使用 `docker-compose up -d` 重新应用。
 
-### Watcher 端变量
+### Watchers
 
-当您同时运行一个 [Watcher](../monitoring/index.md) 时，它的 `.env` 会
-添加几个额外的变量：
-
-| 变量 | 用途 |
-| --- | --- |
-| `TOPOLOGRAPH_HOST` | 运行 Topolograph 的主机的 IP。**不要使用 `localhost`**——Watcher、ELK 和 Topolograph 各自运行在自己的网络空间中。 |
-| `TOPOLOGRAPH_PORT` | Topolograph 端口（默认 `8080`）。 |
-| `TOPOLOGRAPH_WEB_API_USERNAME_EMAIL` / `_PASSWORD` | Watcher 用于提交数据的 API 用户（例如 `ospf@topolograph.com`）。 |
-| `TEST_MODE` | 如果为 `True`，则从静态文件回放演示事件，而不是读取实时 IGP。 |
-| `WATCHER_IP` | 在容器中主机名解析不可靠时，覆盖 Watcher 上报的源 IP。 |
-| `EXPORT_TO_ELASTICSEARCH_BOOL`、`ELASTIC_IP` | 启用并指向一个 [ELK](../monitoring/elk-kibana.md) 技术栈。 |
-| `EXPORT_TO_WEBHOOK_URL_BOOL`、`WEBHOOK_URL` | 启用 [WebHook/Slack](../monitoring/webhooks.md) 通知。 |
+[Watcher](../monitoring/index.md) 4.x 不需要 `.env`：它的连接设置在**监控**页面上
+填写，页面会给出启动它的命令。
 
 ## 创建默认凭据
+
+Docker 版本中的默认凭据通过环境变量设置；步骤见
+[issue 26](https://github.com/Vadims06/topolograph/issues/26)。
 
 运行一次，即可根据您的 `.env` 创建 API 用户并加载允许的网络：
 
@@ -65,8 +58,31 @@ print(requests.post('http://localhost:8080/create-default-credentials').json())
 # {'errors': '', 'status': 'ok'}
 ```
 
-验证：通过 **Login → Local login** 在 `http://localhost:8080/` 登录，然后
-检查 **API → Authorised source IP ranges**。
+验证：在 `http://localhost:8080/` 登录，然后检查**设置 → 允许的 IP**。
+
+## 激活
+
+带事件的 Watcher 以及 TE 隧道的修改需要激活码：
+[激活自托管服务器](../getting-started/activation.md)。安装密钥和激活码存放在
+Docker 卷 `activation` 中；升级时请保留它。
+
+## 告警 { #alerts }
+
+Watcher 事件的告警由 `alert-sender` 服务发送。`install.sh` 会设置好它。如果您是
+手动编写的 `.env`，请按 `env.example` 中注释的说明填写 `ALERT_SECRET_KEYS`，添加
+`COMPOSE_PROFILES=alerts`，然后运行 `docker compose up -d`。通过电子邮件告警还
+需要您邮件服务器的 `MAIL_SMTP_*` 设置。
+
+## 从 Topolograph 2.x 升级 { #upgrading-from-2x }
+
+1. 导出数据库备份。升级后 2.x 版本无法读取数据；该备份是回退的途径。
+2. 获取新的 `docker-compose.yml`，将 `env.example` 中的新设置复制到您的 `.env`，
+   然后运行 `docker compose pull` 和 `docker compose up -d`。
+3. `graph-conversion` 服务会一次性将已存储的数据转换为新格式，Web 服务会等待它
+   完成。如果 Web 服务没有启动，`docker logs graph-conversion` 会显示以 `STOP`
+   开头的一行，说明原因和处理方法。
+4. 将 Watcher 3.x 替换为 4.x：在**监控**页面逐一添加，并运行页面显示的命令。
+   Watcher 3.x 只能配合 Topolograph 2.x 使用。
 
 ## 技术栈包含哪些内容
 

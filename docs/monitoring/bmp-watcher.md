@@ -86,11 +86,10 @@ from the changes that follow. Its README covers the router-side BMP configuratio
 FRR, IOS-XR, Junos and SR OS.
 
 You need a Topolograph account. The watcher token comes with a watcher added on the
-Monitoring page.
+Monitoring page. On a self-hosted server, **Topology only** works as it is;
+**Topology + events** needs an [activation code](../getting-started/activation.md).
 
 ### Add the watcher
-
-On topolograph.com:
 
 1. Sign in, open **Monitoring** and press **+ Add watcher**.
 2. Choose **BMP Watcher** and the mode: **Topology + events** or **Topology only**.
@@ -236,15 +235,15 @@ GET /api/bgp-graph/{bgp_graph_time}/node/{router_id}/routes?evidence=loc_rib
 | `rd` | Route Distinguisher |
 | `vrf` | VRF name, resolved to its RDs through the inventory |
 | `rt` | any Route Target on the route |
-| `policy` / `evidence` | raw stream, or `pre_policy` / `post_policy` / `loc_rib` / `fib` |
+| `bmp_rib` / `evidence` | raw stream (`pre`, `post`, `loc-rib`, ...), or `pre_policy` / `post_policy` / `loc_rib` / `fib` |
 | `as_path_contains` | substring match anywhere in AS_PATH |
 | `community` / `large_community` / `extended_community` | community search |
 | `origin`, `local_pref`, `med`, `originator_id`, `label` | attribute filters |
 | `peer_ip`, `nexthop`, `bmp_source` | who advertised it, and how it is reached |
 | `page`, `per_page` | pagination (`per_page` capped at 500) |
 
-Every route carries VRF/RD/RT, AFI/SAFI, policy and evidence, path ID,
-communities, next hop, labels and origin.
+Every route carries VRF/RD/RT, AFI/SAFI, the streams it was seen in
+(`bmp_ribs`), path ID, communities, next hop, labels and origin.
 
 ### History and comparison
 
@@ -278,21 +277,45 @@ Route lookup answers "what does this router actually do with this destination",
 as opposed to a pure topology SPF.
 
 ```bash
-GET /api/graph/{graph_time}/route-lookup/{start_node}?destination=192.0.2.5&vrf=Red&with_lsps=1
+curl -sS -X POST "$TOPOLOGRAPH_URL/api/graph/<graph_time>/route-resolution/pe14" \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"destination": "10.100.31.5", "vrf": "Red", "with_lsps": true}'
 ```
+
+The answer has one row per routing decision, and the IGP paths of each leg in
+`paths`. This one is from the built-in demo graph:
 
 ```json
 {
-  "prefix": "192.0.2.0/24",
-  "start_node": "10.0.0.1",
-  "route_source": "BGP",
-  "admin_distance": 200,
-  "nexthop": "10.0.0.9",
-  "resolution_chain": ["192.0.2.0/24", "10.0.0.9/32"],
-  "path_segments": [{"domain": "17Aug2026_09h05m00s_6_hosts",
-                     "path": ["10.0.0.1", "10.0.0.4", "10.0.0.9"]}],
-  "warning": null
+  "from": {"type": "node", "node_id": "123.14.14.14", "display_name": "pe14", "router_id": "123.14.14.14", "systemid": null},
+  "to": {"type": "network", "prefix": "10.100.31.5/32"},
+  "status": "delivered",
+  "warning": null,
+  "rows": [
+    {"router": {"display_name": "pe14", "...": "..."}, "vrf": "Red",
+     "matched": {"type": "network", "prefix": "10.100.31.0/24"},
+     "route_source": "BGP", "admin_distance": 200,
+     "nexthop": {"display_name": "pe31", "...": "..."}, "nexthop_address": null},
+    {"router": {"display_name": "pe14", "...": "..."}, "path": 1, "hop": 1,
+     "matched": null, "route_source": "IGP", "admin_distance": 110,
+     "nexthop": {"display_name": "core111", "...": "..."}, "nexthop_address": null},
+    "..."
+  ],
+  "paths": [{"cost": 41, "nodes": ["..."], "links": ["..."],
+             "matched": {"type": "network", "prefix": "10.100.31.0/24"}}, "..."],
+  "paths_count": 2,
+  "evidence": {"rib_view": "adj_rib_in", "assumptions": ["import_not_observed"],
+               "observed_by": [{"display_name": "rr1", "...": "..."}, {"display_name": "rr2", "...": "..."}]},
+  "overload": null
 }
+```
+
+`paths` lists at most 100 equal-cost paths of each IGP leg; `paths_count` is how
+many there are in all legs together. With the
+[Python SDK](../automation/python-sdk.md):
+
+```python
+graph.paths.resolve_route("pe14", "10.100.31.5", vrf="Red")
 ```
 
 The decision order is deliberate:
@@ -442,6 +465,6 @@ the lab it was captured on is
 
 - [bmpwatcher on GitHub](https://github.com/Vadims06/bmpwatcher)
 - [OSPF Watcher](ospf-watcher.md) · [IS-IS Watcher](isis-watcher.md)
-- [Events, Timeline & Status](events-timeline.md)
+- [Events, Summary & Status](events-timeline.md)
 - [BGP-LS Session](../ingestion/bgp-ls.md) - BGP-LS carries *IGP* topology, a
   different subject from the BGP routing state on this page

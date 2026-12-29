@@ -1,5 +1,5 @@
 ---
-description: BMP Watcher — пассивная BMP-станция, собирающая сессии BGP, маршруты, контекст VPN и EVPN и их изменения с привязкой к графам OSPF и IS-IS.
+description: BMP Watcher - пассивная BMP-станция, собирающая сессии BGP, маршруты, контекст VPN и EVPN и их изменения с привязкой к графам OSPF и IS-IS.
 ---
 
 # BMP Watcher
@@ -9,12 +9,14 @@ description: BMP Watcher — пассивная BMP-станция, собира
 того и другого.
 
 !!! tip "Практикум"
-    [Практикум по BGP](https://topolograph.com/ru/docs/rb-bgp) — выбор лучшего пути, изменения маршрутов, VPN/EVPN и next hop BGP поверх OSPF, шаг за шагом на встроенном демо-графе.
+    [Практикум по BGP](https://topolograph.com/ru/docs/rb-bgp): выбор лучшего пути, изменения маршрутов, VPN/EVPN и next hop BGP поверх OSPF, шаг за шагом на встроенном демо-графе.
 
 Это пассивная станция [BMP](https://datatracker.ietf.org/doc/html/rfc7854).
 Маршрутизаторы сами открывают к ней TCP-сессию и передают свой Adj-RIB-In.
 Watcher не говорит на BGP, не поднимает пиринг и никогда не подключается к
 маршрутизатору сам, поэтому не добавляет состояния BGP в наблюдаемую сеть.
+
+[:simple-github: vadims06/bmpwatcher](https://github.com/Vadims06/bmpwatcher){ .md-button }
 
 !!! info "Состояние BGP хранится отдельно от графа IGP"
     Сессия BGP - это отношение управляющей плоскости, а не линк передачи
@@ -72,6 +74,11 @@ ID, Ethernet Tag, MAC, IP.
 
 ## Установка коллектора
 
+!!! note "Совместимость"
+    Для графа BGP и этого коллектора нужен
+    [topolograph v2.69](https://github.com/Vadims06/topolograph/releases/tag/v2.69)
+    или новее; для EVPN - v2.73 и BMP Watcher v1.1.0.
+
 Попробовать без реальной сети можно на containerlab-лабе [13-hosts-demo-bgp](https://github.com/Vadims06/bmpwatcher/tree/master/containerlab/13-hosts-demo-bgp) из репозитория bmpwatcher.
 
 Коллектор - [**bmpwatcher**](https://github.com/Vadims06/bmpwatcher), опубликованный
@@ -81,13 +88,13 @@ ID, Ethernet Tag, MAC, IP.
 настройка BMP на стороне маршрутизатора для FRR, IOS-XR, Junos и SR OS.
 
 Нужен аккаунт Topolograph. Токен выдаётся вместе с watcher-ом, добавленным на
-странице Monitoring.
+странице **Мониторинг**. На своём сервере режим **Topology only** работает
+сразу; для **Topology + events** нужен
+[активационный код](../getting-started/activation.md).
 
 ### Добавление watcher-а
 
-На topolograph.com:
-
-1. Вход в аккаунт, страница **Monitoring**, кнопка **+ Add watcher**.
+1. Вход в аккаунт, страница **Мониторинг**, кнопка **+ Добавить watcher**.
 2. Выбор **BMP Watcher** и режима: **Topology + events** или **Topology only**.
 3. Запуск команды, показанной на странице.
 4. Настройка BMP на маршрутизаторах с адресом `<host-ip>:11019`.
@@ -101,14 +108,14 @@ ID, Ethernet Tag, MAC, IP.
 На вопросы про EVPN отвечает граф OSPF или IS-IS, поэтому в Topolograph нужен
 граф, в котором Router ID совпадают с BGP-спикерами.
 
-1. **Возьмите граф IGP.** Для своей сети загрузите LSDB или запустите
+1. **Получить граф IGP.** Для своей сети загружается LSDB или запускается
    [OSPF Watcher](ospf-watcher.md) / [IS-IS Watcher](isis-watcher.md). Для лабы
    [13-hosts-demo-bgp](https://github.com/Vadims06/bmpwatcher/tree/master/containerlab/13-hosts-demo-bgp) её OSPF-underlay - это демо-граф на 13 роутеров,
    который Topolograph создаёт в каждом аккаунте при первом входе; для IS-IS
-   загрузите [demo_isis_LSDB.txt](https://github.com/Vadims06/topolograph/blob/master/demo_isis_LSDB.txt) как FRR IS-IS.
-2. **Включите BMP на route reflector'ах**: на них есть EVPN-маршруты всех
+   загружается [demo_isis_LSDB.txt](https://github.com/Vadims06/topolograph/blob/master/demo_isis_LSDB.txt) как FRR IS-IS.
+2. **Включить BMP на route reflector'ах**: на них есть EVPN-маршруты всех
    leaf, а leaf отдаёт только то, что узнал сам. FRR подключает BMP модулем,
-   поэтому добавьте `-M bmp` в `bgpd_options` и перезапустите FRR:
+   поэтому `-M bmp` добавляется в `bgpd_options`, после чего FRR перезапускается:
 
 ```
 # /etc/frr/daemons
@@ -123,13 +130,13 @@ router bgp 65000
   bmp monitor l2vpn evpn post-policy
 ```
 
-В containerlab отредактируйте файл `daemons` лабы и пересоздайте лабу: перезапуск
-FRR внутри работающего контейнера рвёт её линки. В `bmp connect` укажите адрес хоста
+В containerlab нужно изменить файл `daemons` лабы и пересоздать лабу: перезапуск
+FRR внутри работающего контейнера рвёт её линки. В `bmp connect` указывается адрес хоста
 коллектора, до которого роутеры доходят по TCP 11019; в containerlab это шлюз
 management-сети лабы (`docker network inspect <mgmt-network>`).
 
-3. **Запустите коллектор**, как описано выше.
-4. **Проверьте ответ на графе IGP**: граф, у которого в `protocols` есть
+3. **Запустить коллектор**, как описано выше.
+4. **Проверить ответ на графе IGP**: граф, у которого в `protocols` есть
    `bgp`, его VNI и VRF, и leaf одного VNI.
 
 ```bash
@@ -140,7 +147,7 @@ curl -sS "$TOPOLOGRAPH_URL/api/graph/<graph_time>/nodes?protocol=bgp&vni=<vni>" 
 ```
 
 Пустой список `?protocol=bgp` означает, что граф BGP ещё не привязан:
-проверьте `GET /api/bgp-graph/<bgp_graph_time>/bindings`. Первоначальная
+проверяется `GET /api/bgp-graph/<bgp_graph_time>/bindings`. Первоначальная
 таблица приходит в снимке, а поток событий несёт только последующие изменения.
 
 В каждом аккаунте есть демо-граф BGP, снятый с лабы
@@ -187,7 +194,7 @@ curl -sS -X DELETE ".../api/bgp-graph/<bgp_graph_time>/<igp_graph_time>/binding"
     которого нет нигде в сети. Идентичностью считается только **TE Router ID**,
     анонсированный самим устройством. Устройство, которое его не анонсирует,
     не вносит вклада в оценку пересечения - это честный результат, а не ошибка.
-    Включите TE на устройстве или задайте Router ID вручную на странице
+    Нужно включить TE на устройстве или задать Router ID вручную на странице
     **сопоставления имён хостов**; дальше он переносится на следующие графы так
     же, как имя хоста.
 
@@ -227,19 +234,20 @@ GET /api/bgp-graph/{bgp_graph_time}/node/{router_id}/routes?evidence=loc_rib
 |---|---|
 | `prefix=192.0.2.0/24` | точное совпадение по полному префиксу |
 | `prefix=192.0.2.5` | вхождение - все маршруты, покрывающие адрес, сначала самый длинный префикс |
-| `mac`, `vni` | только EVPN, см. [EVPN](#evpn) |
 | `afi` / `safi` | числовое семейство |
+| `mac`, `vni` | только EVPN, см. [EVPN](#evpn) |
 | `rd` | Route Distinguisher |
 | `vrf` | имя VRF, раскрывается в его RD через инвентарь |
 | `rt` | любой Route Target маршрута |
-| `policy` / `evidence` | исходный поток либо `pre_policy` / `post_policy` / `loc_rib` / `fib` |
+| `bmp_rib` / `evidence` | исходный поток (`pre`, `post`, `loc-rib`, ...) либо `pre_policy` / `post_policy` / `loc_rib` / `fib` |
 | `as_path_contains` | подстрока в любом месте AS_PATH |
 | `community` / `large_community` / `extended_community` | поиск по community |
 | `origin`, `local_pref`, `med`, `originator_id`, `label` | фильтры по атрибутам |
 | `peer_ip`, `nexthop`, `bmp_source` | кто анонсировал и как достигается |
 | `page`, `per_page` | постраничный вывод (`per_page` не больше 500) |
 
-Каждый маршрут несёт VRF/RD/RT, AFI/SAFI, политику и evidence, path ID,
+Каждый маршрут несёт VRF/RD/RT, AFI/SAFI, потоки, в которых он замечен
+(`bmp_ribs`), path ID,
 community, next hop, метки и origin.
 
 ### История и сравнение
@@ -275,29 +283,64 @@ Route lookup отвечает на вопрос «что этот маршрут
 назначением», в отличие от чистого SPF по топологии.
 
 ```bash
-GET /api/graph/{graph_time}/route-lookup/{start_node}?destination=192.0.2.5&vrf=Red&with_lsps=1
+curl -sS -X POST "$TOPOLOGRAPH_URL/api/graph/<graph_time>/route-resolution/pe14" \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"destination": "10.100.31.5", "vrf": "Red", "with_lsps": true}'
 ```
+
+В ответе по строке на каждое решение о маршрутизации, а IGP-пути каждого участка -
+в `paths`. Этот ответ получен на встроенном демо-графе:
 
 ```json
 {
-  "prefix": "192.0.2.0/24",
-  "start_node": "10.0.0.1",
-  "route_source": "BGP",
-  "admin_distance": 200,
-  "nexthop": "10.0.0.9",
-  "resolution_chain": ["192.0.2.0/24", "10.0.0.9/32"],
-  "path_segments": [{"domain": "17Aug2026_09h05m00s_6_hosts",
-                     "path": ["10.0.0.1", "10.0.0.4", "10.0.0.9"]}],
-  "warning": null
+  "from": {"type": "node", "node_id": "123.14.14.14", "display_name": "pe14", "router_id": "123.14.14.14", "systemid": null},
+  "to": {"type": "network", "prefix": "10.100.31.5/32"},
+  "status": "delivered",
+  "warning": null,
+  "rows": [
+    {"router": {"display_name": "pe14", "...": "..."}, "vrf": "Red",
+     "matched": {"type": "network", "prefix": "10.100.31.0/24"},
+     "route_source": "BGP", "admin_distance": 200,
+     "nexthop": {"display_name": "pe31", "...": "..."}, "nexthop_address": null},
+    {"router": {"display_name": "pe14", "...": "..."}, "path": 1, "hop": 1,
+     "matched": null, "route_source": "IGP", "admin_distance": 110,
+     "nexthop": {"display_name": "core111", "...": "..."}, "nexthop_address": null},
+    "..."
+  ],
+  "paths": [{"cost": 41, "nodes": ["..."], "links": ["..."],
+             "matched": {"type": "network", "prefix": "10.100.31.0/24"}}, "..."],
+  "paths_count": 2,
+  "evidence": {"rib_view": "adj_rib_in", "assumptions": ["import_not_observed"],
+               "observed_by": [{"display_name": "rr1", "...": "..."}, {"display_name": "rr2", "...": "..."}]},
+  "overload": null
 }
+```
+
+`paths` перечисляет не более 100 равноценных путей каждого IGP-участка;
+`paths_count` - их общее число по всем участкам. С
+[Python SDK](../automation/python-sdk.md):
+
+```python
+graph.paths.resolve_route("pe14", "10.100.31.5", vrf="Red")
 ```
 
 Порядок принятия решения задан намеренно:
 
 1. **Самый длинный совпадающий префикс** в выбранной таблице или VRF.
-2. **Выбор лучшего пути BGP** - один путь на префикс, по LOCAL_PREF, длине
-   AS_PATH, ORIGIN и MED, прежде чем что-либо начнёт сравнивать протоколы.
-   Наблюдение Loc-RIB завершает сравнение: это собственный выбор роутера.
+2. **Выбор лучшего пути BGP** - один путь на префикс (RFC 4271 §9.1;
+    RFC 4456 для отражённых маршрутов, RFC 4364 для VPN), по атрибутам, которые
+    несёт поток коллектора:
+
+    1. наибольший `LOCAL_PREF`
+    2. самый короткий `AS_PATH`
+    3. наименьший `ORIGIN` (IGP < EGP < incomplete)
+    4. наименьший `MED`, сравнивается только внутри одной соседней AS
+    5. выученный по eBGP предпочтительнее выученного по iBGP
+    6. наименьший `ORIGINATOR_ID` / BGP Identifier
+
+    Наблюдение Loc-RIB завершает сравнение до этих шагов: это собственный выбор
+    роутера, а не кандидат для повторного ранжирования.
+
 3. **Административная дистанция** между оставшимися кандидатами разных
    протоколов.
 4. **Рекурсивное разрешение next hop** с защитой от петель и по глубине.
@@ -321,6 +364,8 @@ GET /api/graph/{graph_time}/route-lookup/{start_node}?destination=192.0.2.5&vrf=
 Кандидаты ограничены тем, что реально видит стартовый узел: его собственная
 сообщённая таблица плюс таблицы его непосредственных соседей по сессиям.
 Маршрутизатор без BGP не наследует ничего.
+
+---
 
 ## EVPN
 
@@ -420,10 +465,10 @@ BGP Routes, где для каждого поля выше есть колонк
 
 ---
 
-## Смотрите также
+## См. также
 
 - [bmpwatcher на GitHub](https://github.com/Vadims06/bmpwatcher)
 - [OSPF Watcher](ospf-watcher.md) · [IS-IS Watcher](isis-watcher.md)
-- [События, таймлайн и статус](events-timeline.md)
+- [События, сводка и статус](events-timeline.md)
 - [Сессия BGP-LS](../ingestion/bgp-ls.md) - BGP-LS переносит топологию *IGP*,
   это другой предмет, чем состояние маршрутизации BGP на этой странице

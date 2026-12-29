@@ -47,14 +47,13 @@ New to Topolograph? Start here.
 ## Where to start
 
 1. **Run Topolograph** locally with [Docker](quickstart-docker.md).
-2. **Open the "Upload topology" tab** and start working with the pre-loaded
-   demo graph.
+2. **Open Graphs** and click the pre-loaded demo graph, marked **demo**.
 3. **Analyze the demo graph** - [build paths, simulate failures, find weak
    spots](../analysis/index.md).
 
 ## Next steps
 
-1. **Upload your own topology** - [paste an LSDB text file](../ingestion/text-file.md),
+1. **Upload your own topology** - [upload an LSDB text file](../ingestion/text-file.md),
    or stream it live via a [GRE](../ingestion/gre.md) or
    [BGP-LS](../ingestion/bgp-ls.md) Watcher session.
 2. **Turn on monitoring** - run a [Watcher](../monitoring/index.md) to capture

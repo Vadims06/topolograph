@@ -1,5 +1,5 @@
 ---
-description: Enlaces a las notas de versión de Topolograph, OSPF Watcher, IS-IS Watcher, el SDK de Python y el servidor MCP, con la versión mínima de Topolograph que exige cada Watcher.
+description: Enlaces a las notas de versión de Topolograph, OSPF Watcher, IS-IS Watcher, el SDK de Python y el servidor MCP, con la versión de OSPF e IS-IS Watcher que necesita cada Topolograph.
 ---
 
 # Registro de cambios
@@ -18,7 +18,6 @@ lugar de duplicarlas aquí, esta página enlaza directamente a la fuente.
 | MCP Server | <https://github.com/Vadims06/topolograph-mcp-server/releases> |
 
 !!! note "Compatibilidad entre versiones"
-    Las funciones del Watcher que se representan en el grafo de Topolograph
-    dependen de una versión mínima de Topolograph (OSPF Watcher → v2.27,
-    IS-IS Watcher → v2.38). Mantenga Topolograph y sus Watchers
-    razonablemente alineados.
+    OSPF e IS-IS Watcher: Topolograph 3 funciona con watcher 4.x, Topolograph 2.x
+    con watcher 3.x (los cambios de OSPF necesitan v2.27 o posterior, los de IS-IS
+    v2.38 o posterior).

@@ -4,12 +4,18 @@ description: Отправка событий OSPF и IS-IS watcher-ов в Elast
 
 # Интеграция ELK / Kibana
 
-Для полнотекстового поиска, дашбордов и долгосрочной истории событий
-топологии отправляйте вывод Watcher-а в **Elastic Stack (ELK)**.
-**Logstash** (или **Fluent Bit**) пересылает каждое событие;
-**Elasticsearch** индексирует его; **Kibana** позволяет его исследовать.
+!!! note "Для какого watcher-а это"
+    OSPF и IS-IS Watcher **3.x** (Topolograph 2.x) и watcher **4.x**, установленный
+    как **bundle с docker compose**, который ведёт локальный журнал событий, пока
+    он подключён к Topolograph. Watcher, установленный одной командой, локальный
+    журнал не пишет.
 
-Это соответствует [размеру развёртывания №3](index.md#deployment-sizes).
+Для полнотекстового поиска, дашбордов и долгосрочной истории событий топологии
+вывод Watcher-а отправляется в **Elastic Stack (ELK)**. **Logstash** (или
+**Fluent Bit**) пересылает каждое событие; **Elasticsearch** индексирует его;
+**Kibana** позволяет его исследовать.
+
+События можно смотреть и в самом Topolograph, без ELK.
 
 ## Конвейер
 
@@ -21,31 +27,25 @@ flowchart LR
 ```
 
 !!! info "Logstash или Fluent Bit"
-    - **Logstash** (профиль по умолчанию) запускается вместе с контейнером
-      создания индексов и включает путь к Zabbix. Поднимите его командой
-      `docker compose up -d`.
-    - **Fluent Bit** - более лёгкая альтернатива (профиль `fluent-bit`,
-      только вывод HTTP/Webhook):
-      ```bash
-      docker compose --profile fluent-bit up -d fluent-bit
-      ```
-      Оба отправляют HTTP-полезную нагрузку в слегка разных форматах - учитывайте это, если пишете собственных потребителей.
+    Logstash индексирует в Elasticsearch и передаёт данные в Zabbix; Fluent Bit -
+    более лёгкий shipper только с выводом HTTP/WebHook. HTTP-данные они отправляют
+    в разных форматах. Команды запуска каждого из них различаются у watcher-ов,
+    см. руководства
+    [OSPF](https://github.com/Vadims06/ospfwatcher/blob/compose-v4.0.0/docs/exporters.md) и
+    [IS-IS](https://github.com/Vadims06/isiswatcher/blob/main/docs/exporters.md)
+    (3.x: [OSPF](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md),
+    [IS-IS](https://github.com/Vadims06/isiswatcher/blob/v3/README.md)).
 
-## Подключение вашего ELK
+## Подключение своего ELK
 
-Если у вас уже есть ELK, задайте `ELASTIC_IP` в `.env` Watcher-а и
-раскомментируйте блок Elastic в `logstash/pipeline/logstash.conf`. Шаблоны
-индексов можно создать так:
+Если ELK уже есть, в `.env` Watcher-а задаётся `ELASTIC_IP` и раскомментируется
+блок Elastic в `logstash/pipeline/logstash.conf`. Для ELK с включённой защитой
+шаблоны индексов создаются из `logstash/index_template/`, как описано в
+руководстве репозитория.
 
-```bash
-sudo docker run -it --rm --env-file=./.env \
-  -v ./logstash/index_template/create.py:/home/watcher/watcher/create.py \
-  vadims06/ospf-watcher:latest python3 ./create.py
-```
-
-Ещё нет ELK? Разверните его из
+Ещё нет ELK? Его можно развернуть из
 [docker-elk](https://github.com/deviantony/docker-elk). Для демонстрации
-установите лицензию basic и отключите безопасность в
+устанавливается лицензия basic и отключается безопасность в
 `docker-elk/elasticsearch/config/elasticsearch.yml`:
 
 ```yaml
@@ -56,13 +56,12 @@ xpack.security.enabled: false
 !!! tip "Вывод Elastic блокирует остальные при сбое"
     Если вывод Elastic не может достучаться до своего хоста, он блокирует
     *остальные* выводы и продолжает повторные попытки независимо от
-    `EXPORT_TO_ELASTICSEARCH_BOOL`. Включайте (раскомментируйте)
-    конфигурацию Elastic только тогда, когда ELK реально запущен.
+    `EXPORT_TO_ELASTICSEARCH_BOOL`. Конфигурацию Elastic стоит включать
+    (раскомментировать) только тогда, когда ELK реально запущен.
 
 ## Настройка Kibana
 
-**Шаблоны индексов** создаются автоматически контейнером создания
-индексов. В разделе **Management → Stack Management → Index Management →
+**Шаблоны индексов** создаются контейнером создания индексов. В разделе **Management → Stack Management → Index Management →
 Index Templates** должны появиться записи вроде:
 
 - `ospf-watcher-costs-changes`
@@ -70,8 +69,7 @@ Index Templates** должны появиться записи вроде:
 
 ![Шаблон индекса Kibana](../assets/kibana_index_template.png)
 
-Затем создайте **data view** поверх индексов Watcher-а, чтобы начать
-исследование:
+Затем для начала работы создаётся **data view** поверх индексов Watcher-а:
 
 ![Data view в Kibana](../assets/kibana_data_view.png)
 

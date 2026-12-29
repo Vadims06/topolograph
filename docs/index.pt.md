@@ -15,7 +15,8 @@ hide:
 O Topolograph constrói a topologia OSPF/IS-IS a partir do banco de dados de estado de
 enlace (LSDB) de um único dispositivo — depois permite traçar caminhos mais curtos e de
 backup, simular falhas de enlaces e nós, planejar custos de enlace e acompanhar mudanças
-no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
+no IGP em tempo real. Self-hosted ou no topolograph.com; um arquivo de texto basta para
+começar, sem acesso aos seus dispositivos.
 </p>
 
 <div class="tg-hero__buttons" markdown>
@@ -76,7 +77,7 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
     ---
 
     Execute o OSPF Watcher ou o IS-IS Watcher para capturar cada mudança de adjacência,
-    custo e rede, e envie eventos para ELK, Zabbix ou Slack.
+    custo e rede, e receba alertas por webhook, Slack, Telegram ou e-mail.
 
     [:octicons-arrow-right-24: Monitoramento em tempo real](monitoring/index.md)
 
@@ -106,7 +107,7 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
 
 -   __:material-file-document-outline: Arquivo de texto__
 
-    Cole ou envie a saída da LSDB de um roteador. Ótimo para análises pontuais,
+    Execute os comandos show da LSDB em um roteador e salve a saída em um arquivo. Ótimo para análises pontuais,
     auditorias e planejamento offline de cenários hipotéticos.
 
     [:octicons-arrow-right-24: Envio de arquivo de texto](ingestion/text-file.md)
@@ -123,12 +124,12 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
     Um Watcher entra no segmento L2 de um roteador com um segundo endereço MAC em
     uma interface do host. Sem túnel.
 
-    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md#pure-l2-macvlan)
 
 -   __:material-transit-connection-variant: Sessão BGP-LS__
 
-    Transporte o estado de enlace do OSPF ou IS-IS nativamente via BGP-LS — sem túnel
-    GRE — usando o GoBGP e o encaminhador do Watcher.
+    O roteador exporta seu banco de dados de estado de enlace OSPF ou IS-IS a um Watcher
+    via BGP-LS. Sem túnel.
 
     [:octicons-arrow-right-24: Sessão BGP-LS](ingestion/bgp-ls.md)
 
@@ -144,7 +145,7 @@ no IGP em tempo real. Auto-hospedado, offline, sem logins ou senhas.
 | **BMP Watcher** | Sessões BGP, rotas e contexto de VPN em tempo real (BMP) | [BMP Watcher](monitoring/bmp-watcher.md) |
 | **Python SDK** | Cliente de API orientado a objetos + coletor SSH + CLI `topo` | [Python SDK](automation/python-sdk.md) |
 | **MCP Server** | Wrapper do Model Context Protocol para agentes de LLM | [MCP Server](automation/mcp-server.md) |
-| **AI Agent** | Assistente em linguagem natural para o seu IGP | [AI Agent](automation/ai-agent.md) |
+| **AI Agent** | Assistente de rede em linguagem natural | [AI Agent](automation/ai-agent.md) |
 
 ---
 

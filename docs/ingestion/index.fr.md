@@ -1,5 +1,5 @@
 ---
-description: "Les quatre façons d'alimenter Topolograph en base d'états de liens OSPF ou IS-IS : fichier texte, adjacence GRE ou Pure L2 en direct ou session BGP-LS, avec comparatif."
+description: "Les quatre façons d'alimenter Topolograph en base d'états de liens OSPF ou IS-IS : fichier texte, ou watcher via GRE, Pure L2 (macvlan) ou BGP-LS, comparées."
 ---
 
 # Importer la topologie
@@ -16,7 +16,7 @@ flowchart LR
     R -->|copier/coller<br/>show ... database| F[Fichier texte]
     R -->|adjacence OSPF/IS-IS<br/>via GRE| W1[Watcher]
     R -->|adjacence OSPF/IS-IS<br/>dans le segment L2| W3[Watcher]
-    R -->|mise à jour BGP-LS| GB[GoBGP + forwarder] --> W2[Watcher]
+    R -->|session BGP-LS| W2[Watcher]
     F --> T[Topolograph]
     W1 --> T
     W3 --> T
@@ -31,7 +31,7 @@ flowchart LR
 
     ---
 
-    Copiez la sortie `show ... database` d'**un seul** routeur et collez-la.
+    Copiez la sortie `show ... database` d'**un seul** routeur et importez-la.
     Rien à déployer ; rien ne touche au réseau.
 
     **Idéal pour :** audits, analyses ponctuelles, planification hors ligne de
@@ -56,19 +56,18 @@ flowchart LR
     ---
 
     Un Watcher rejoint une interface existante de l'hôte avec une seconde adresse
-    MAC et établit une adjacence OSPF/IS-IS sur ce segment. **Aucun tunnel.** La
-    configuration se fait sur la page Monitoring de topolograph.com.
+    MAC et établit une adjacence OSPF/IS-IS sur ce segment. **Aucun tunnel.**
+
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](#pure-l2-macvlan)
 
 -   :material-transit-connection-variant:{ .lg .middle } __Session BGP-LS__
 
     ---
 
-    Le routeur exporte sa topologie OSPF/IS-IS via **BGP-LS** ; GoBGP et le
-    forwarder du Watcher la transforment en flux en direct. **Aucun tunnel
-    GRE.**
+    Le routeur exporte sa topologie OSPF/IS-IS via **BGP-LS** vers le Watcher.
+    **Aucun tunnel, aucune adjacence IGP.**
 
-    **Idéal pour :** réseaux modernes, multi-zones/niveaux, déploiement
-    simple.
+    **Idéal pour :** les routeurs qui prennent déjà en charge BGP-LS.
 
     [:octicons-arrow-right-24: Session BGP-LS](bgp-ls.md)
 
@@ -91,11 +90,25 @@ flowchart LR
     [API REST et le SDK Python](../automation/python-sdk.md) — y compris en
     la collectant automatiquement depuis vos équipements via SSH.
 
+## Pure L2 (macvlan) { #pure-l2-macvlan }
+
+- **Hôte du watcher :** une interface dans le segment L2 du routeur, par exemple
+  `ens192` ou l'interface VLAN `ens192.100`, et le module noyau `macvlan`. Un
+  seul watcher par interface parente.
+- **Commutateur ou hyperviseur :** le port doit accepter la seconde adresse MAC
+  du watcher (sur VMware : promiscuous mode ou forged transmits).
+- **Routeur :** type de réseau point à point sur l'interface de ce segment
+  ([RFC 5309](https://datatracker.ietf.org/doc/html/rfc5309)) :
+  `ip ospf network point-to-point` ou `isis network point-to-point`, et la même
+  MTU que du côté du watcher.
+
+Ajoutez un watcher sur **Supervision**, choisissez **Pure L2 (macvlan)** et
+utilisez l'exemple de configuration du routeur affiché par la page. Le filtre
+d'annonces est toujours actif dans ce mode.
+
 ## Qu'en est-il de la surveillance ?
 
-Les sessions GRE et BGP-LS reposent sur **OSPF Watcher** et **IS-IS
-Watcher**. Une fois un Watcher connecté, il n'alimente pas seulement le
-graphe — il enregistre aussi chaque changement comme un événement que vous
-pouvez rechercher, visualiser et sur lequel vous pouvez déclencher des
-alertes. Ce volet des Watchers est couvert dans
+Les sessions GRE, Pure L2 et BGP-LS sont assurées par **OSPF Watcher** et
+**IS-IS Watcher**. Un Watcher alimente le graphe et enregistre chaque changement
+comme un événement, consultable par recherche et source d'alertes, voir
 [Surveillance en temps réel](../monitoring/index.md).

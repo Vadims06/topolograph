@@ -4,13 +4,21 @@ description: 基于 OSPF Watcher 事件触发 Zabbix 告警：邻居上下线、
 
 # Zabbix 集成
 
+!!! note "适用于哪些 Watcher"
+    OSPF 和 IS-IS Watcher **3.x**（Topolograph 2.x），以及以 **Docker compose
+    安装包**方式安装的 Watcher **4.x**，后者在与 Topolograph 保持连接期间写入
+    本地事件日志。一条命令安装的 Watcher 不写本地日志。
+
+接收通知无需导出：使用
+[Topolograph 内置的告警](index.md#alerts)（webhook、Slack / Mattermost、
+Telegram、电子邮件）。
+
 如果 Zabbix 是您的告警权威系统，Watcher 可以针对拓扑变化——邻居丢失、
 transit 链路开销变化、网络被撤销——直接触发**告警**，与您其余的监控内容
 放在一起查看。
 
 !!! note "需要 Logstash"
-    Zabbix 路径使用默认的（Logstash）profile。在 Fluent Bit profile 下
-    **不可用**。
+    Zabbix 路径经过 Logstash。使用 Fluent Bit 时**不可用**。
 
 ## 哪些内容会触发告警
 

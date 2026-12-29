@@ -1,14 +1,14 @@
 ---
-description: "Supervision en temps réel avec les Watchers OSPF, IS-IS et BMP : événements détectés, modes GRE et BGP-LS, tailles de déploiement, heartbeats et export des événements."
+description: "Supervision en temps réel avec les Watchers OSPF, IS-IS et BMP : événements détectés, modes GRE, Pure L2 et BGP-LS, installation, état des watchers et alertes."
 ---
 
 # Surveillance en temps réel
 
 Un instantané de fichier texte vous montre à quoi ressemble le réseau
-*maintenant*. Les **Watchers** vous montrent ce qu'il *fait* — chaque
-adjacence qui flappe, chaque coût qui change, chaque préfixe qui apparaît
-et disparaît — et transforment chacun en un événement consultable et
-générateur d'alertes.
+*maintenant*. Les **Watchers** vous montrent ce qu'il *fait* (chaque adjacence
+qui flappe, chaque coût qui change, chaque préfixe qui apparaît et disparaît) et
+transforment chaque changement en un événement consultable et générateur
+d'alertes.
 
 Il existe trois Watchers, un par protocole, construits sur la même
 architecture :
@@ -19,7 +19,7 @@ architecture :
 
     ---
 
-    Surveille les changements de topologie OSPF en direct via GRE ou
+    Surveille les changements de topologie OSPF en direct via GRE, Pure L2 ou
     BGP-LS.
 
     [:octicons-arrow-right-24: OSPF Watcher](ospf-watcher.md)
@@ -28,7 +28,7 @@ architecture :
 
     ---
 
-    La même chose pour IS-IS — y compris les niveaux L1/L2 et IPv6.
+    La même chose pour IS-IS, y compris les niveaux L1/L2 et IPv6.
 
     [:octicons-arrow-right-24: IS-IS Watcher](isis-watcher.md)
 
@@ -43,13 +43,31 @@ architecture :
 </div>
 
 
+## Où fonctionnent les watchers { #where-watchers-work }
+
+Topolograph 3 fonctionne avec OSPF et IS-IS Watcher 4.x ; Topolograph 2.x avec
+les watchers 3.x ([OSPF](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md),
+[IS-IS](https://github.com/Vadims06/isiswatcher/blob/v3/README.md)).
+
+- Les watchers fonctionnent sur topolograph.com et sur un serveur auto-hébergé
+  qui a été [activé](../getting-started/activation.md).
+- Sur un serveur auto-hébergé sans code d'activation, seul le
+  [BMP Watcher](bmp-watcher.md) en mode **Topology only** fonctionne.
+- Jusqu'à 3 watchers par compte sur topolograph.com, et par installation sur un
+  serveur auto-hébergé. Les BMP Watchers en mode **Topology only** ne sont pas
+  comptés.
+- Sur topolograph.com, l'accès aux watchers dure 1 an à partir du premier watcher
+  et se renouvelle avec un bouton. À son terme, les watchers s'arrêtent ; 30 jours
+  plus tard, ils sont supprimés avec leurs graphes et leurs événements. Un serveur
+  auto-hébergé ne supprime pas ces données.
+
 ## Ce que l'on voit dans Topolograph
 
-Les événements d'un watcher apparaissent sur le graphe et sur sa chronologie, dans la page Monitoring et dans l'onglet Events d'un graphe.
+Les événements d'un watcher apparaissent sur le graphe et sur sa chronologie, dans la page Supervision et dans l'onglet Événements d'un graphe.
 
 ![Événements sur le graphe et sur la chronologie](../static/ui/events-timeline.png)
 
-![Monitoring : événements par catégorie sur la période](../static/ui/monitoring-histogram.png)
+![Supervision : événements par catégorie sur la période](../static/ui/monitoring-histogram.png)
 
 ![Recherche d'événements : le tableau filtré par routeur, type d'événement et période](../static/ui/event-search.png)
 
@@ -59,22 +77,17 @@ Les événements d'un watcher apparaissent sur le graphe et sur sa chronologie, 
 
 ## Ce que fait un Watcher
 
-Un Watcher écoute passivement le plan de contrôle de l'IGP — via une
-[adjacence GRE](../ingestion/gre.md) ou une
-[session BGP-LS](../ingestion/bgp-ls.md) — et pour chaque changement il :
-
-1. **alimente la topologie** dans Topolograph (pour que le graphe reste à
-   jour), et
-2. **émet un événement** qui peut être transmis vers une ou plusieurs
-   destinations :
+Un Watcher écoute passivement le plan de contrôle de l'IGP, via une
+[adjacence GRE](../ingestion/gre.md), une [adjacence Pure L2](../ingestion/index.md#pure-l2-macvlan)
+ou une [session BGP-LS](../ingestion/bgp-ls.md). Il envoie lui-même la topologie
+et chaque changement à Topolograph. Topolograph enregistre les événements, tient
+le graphe à jour et envoie vos alertes.
 
 ```mermaid
 flowchart LR
-    W[Watcher] --> T[Topolograph<br/>chronologie + graphe]
-    W --> L[Logstash / Fluent Bit]
-    L --> E[ELK / Kibana<br/>recherche et tableaux de bord]
-    L --> Z[Zabbix<br/>alarmes]
-    L --> H[WebHook / Slack<br/>notifications instantanées]
+    W[Watcher] -->|instantané + événements| T[Topolograph<br/>chronologie + graphe]
+    T --> A[Alertes<br/>webhook, Slack / Mattermost,<br/>Telegram, e-mail]
+    W -.->|journal d'événements local,<br/>votre propre export| E[ELK / Zabbix / WebHook]
 ```
 
 ![Le Watcher collecte les changements ; Topolograph montre le passé, le présent et le futur](../assets/functional-watcher-role.png)
@@ -88,8 +101,8 @@ Les deux Watchers détectent les mêmes classes de changements :
 - Adjacence de **voisin** en service / hors service
 - Changements de **coût de lien** (ancienne → nouvelle métrique)
 - **Réseaux/préfixes** apparaissant ou disparaissant
-- **Attributs TE** — groupe administratif, bande passante max/réservable/non
-  réservée, métrique TE
+- **Attributs TE** ajoutés, modifiés ou supprimés : groupe administratif, bande
+  passante maximale/réservable/non réservée, métrique TE
   (voir [Ingénierie de trafic](../analysis/traffic-engineering.md))
 
 IS-IS regroupe en plus tout par **niveau (L1/L2)**.
@@ -99,41 +112,78 @@ IS-IS regroupe en plus tout par **niveau (L1/L2)**.
 La mise en place de la connexion se trouve sous
 [Importer la topologie](../ingestion/index.md) :
 
-- [**Session GRE**](../ingestion/gre.md) — largement compatible ; nécessite
-  un tunnel GRE et une adjacence IGP par zone/niveau.
-- [**Session BGP-LS**](../ingestion/bgp-ls.md) — aucun tunnel ; une seule
-  session transporte tout le domaine. Nécessite l'image Watcher `v3.1.0`+.
+- [**Session GRE**](../ingestion/gre.md) : un tunnel GRE et une adjacence IGP.
+- [**Session Pure L2 (macvlan)**](../ingestion/index.md#pure-l2-macvlan) : une
+  adjacence IGP sur un segment de l'hôte du watcher, sans tunnel.
+- [**Session BGP-LS**](../ingestion/bgp-ls.md) : ni tunnel ni adjacence ; le
+  watcher reçoit ce que le routeur exporte.
 
-## Tailles de déploiement { #deployment-sizes }
+## Installer un watcher { #deployment-sizes }
 
-Vous pouvez commencer aussi petit qu'une démo containerlab et évoluer vers
-une pile complète Watcher + Topolograph + ELK. Une progression typique :
+Ouvrez **Supervision**, appuyez sur **+ Ajouter un watcher**, choisissez le type
+de watcher et le mode de connexion, renseignez les paramètres et choisissez
+l'installation :
 
-| # | Déploiement | Logs texte | Vue sur la carte | Zabbix / Slack | Recherche d'événements |
-| --- | --- | :---: | :---: | :---: | :---: |
-| 1 | Minimum absolu (containerlab) | ✅ | ❌ | ❌ | ❌ |
-| 2 | Topolograph local + Watcher (ELK désactivé) | ✅ | ✅ | ✅ | ❌ |
-| 3 | Topolograph local + Watcher + ELK | ✅ | ✅ | ✅ | ✅ |
-| 4 | Comme #2 mais **Fluent Bit** au lieu de Logstash | ✅ | ✅ | HTTP/Webhook uniquement | ❌ |
+| Installation | Disponible sur | Hôte du watcher | Journal d'événements local |
+| --- | --- | --- | :---: |
+| **Watcher en une commande** | topolograph.com | Linux x86_64 avec sudo et iproute2 ; sans Docker | ❌ |
+| **Bundle docker compose** | topolograph.com et auto-hébergé | Linux avec sudo, Docker, Docker Compose v2, containerlab, git, curl, systemd | ✅ |
 
-Le script `install.sh` de
-[topolograph-docker](https://github.com/Vadims06/topolograph-docker) peut
-démarrer Topolograph et un Watcher ensemble.
+Exécutez la commande affichée par la page, puis configurez le routeur à partir de
+l'exemple sur la même page. La commande du watcher en une commande contient un
+code qui fonctionne une seule fois, pendant 10 minutes.
 
-## Battements de cœur du Watcher
+## Pourquoi le watcher a besoin de root { #root }
 
-Chaque Watcher peut envoyer périodiquement un **battement de cœur**
-(heartbeat) en POST vers Topolograph, afin que l'interface liste chaque
-Watcher enregistré avec un statut de disponibilité (`up` / `stale` /
-`down`) — indépendamment du fait que le réseau produise actuellement des
-événements ou non.
+La commande d'installation commence par `sudo`, car le watcher crée son propre réseau sur l'hôte :
 
-!!! note "Organisations multi-watcher"
-    Les Watchers qui doivent apparaître ensemble dans l'interface doivent
-    partager **un seul utilisateur / jeton API Topolograph**. Nécessite
-    Topolograph v3.x ou ultérieur.
+| Mode | Ce qui exige root |
+| --- | --- |
+| GRE, macvlan | un network namespace avec le tunnel GRE ou le macvlan, le filtre d'annonces, les processus FRR, la lecture des paquets OSPF ou IS-IS |
+| BGP-LS | le répertoire d'état, et TCP 179 lorsque le routeur ouvre la session |
 
-## Exporter les événements
+Le watcher et son FRR s'exécutent en root jusqu'à leur arrêt. L'installation avec Docker exige aussi root pour containerlab, le service systemd et, en mode GRE, les règles iptables.
+
+À l'arrêt, le watcher supprime le namespace, le tunnel ou le macvlan et les règles iptables qu'il a ajoutées. Son jeton reste sur l'hôte pour le démarrage suivant, lisible par root uniquement. Le BMP Watcher n'a pas besoin de root.
+
+## État des watchers
+
+La page **Supervision** liste vos watchers avec le type, le mode, l'hôte, le
+statut, le dernier événement et le graphe.
+
+| Statut | Signification |
+| --- | --- |
+| **en attente de connexion** | ajouté, mais le watcher n'a pas encore contacté Topolograph |
+| **pas encore de données** | le watcher tourne ; aucun graphe n'est arrivé |
+| **connecté** | le watcher tourne et a un graphe |
+| **non connecté** | le watcher ne répond plus |
+
+Chaque watcher a son propre jeton. Les watchers d'un même compte apparaissent
+ensemble sur **Supervision**.
+
+## Quand Topolograph est injoignable
+
+Un watcher 4.x a besoin de Topolograph pour démarrer. Si la connexion est perdue
+ensuite, il conserve jusqu'à 500 Mo de changements et les envoie dans l'ordre au
+retour de la connexion. Un redémarrage les supprime et envoie un nouvel
+instantané. Un watcher ne tourne jamais au-delà de la fin de l'activation ; après
+un renouvellement, il redémarre avec un nouvel instantané.
+
+## Alertes { #alerts }
+
+Topolograph envoie des alertes sur les événements des watchers par **Webhook**,
+**Slack / Mattermost**, **Telegram** ou **E-mail** : **Paramètres** → **Alertes**
+→ **Ajouter un canal**, puis **Ajouter une règle** (adjacence tombée, route par
+défaut perdue, nœud passé en maintenance, peu de bande passante libre sur un
+lien, ou une règle personnalisée).
+
+Sur un serveur auto-hébergé, le service `alert-sender` les distribue ; voir
+[Alertes](../reference/deployment.md#alerts) dans Déploiement.
+
+## Exporter les événements { #exporting-events }
+
+Votre propre export lit le journal d'événements local du watcher : watcher 3.x,
+ou watcher 4.x installé en bundle docker compose.
 
 <div class="grid cards" markdown>
 

@@ -82,28 +82,35 @@ necesario; la lista estricta también es `null` cuando un salto tiene varios
 enlaces paralelos de igual coste. Antes de 3.2.2 las listas salían de la
 topología más baja en la que todos los routers de la ruta tenían un locator.
 
-La API pública las devuelve como `sid_lists`, una entrada por ruta. Cada SID
+La API pública las devuelve como `sid_list` en cada elemento de `paths`. Cada SID
 lleva además su comportamiento y los routers a los que pertenece, omitidos a
 continuación:
 
 ```bash
-curl -H "Authorization: Bearer $TOKEN" \
+curl -H "Authorization: Bearer <token>" \
   "https://topolograph.com/api/graph/<graph_time>/path/router1/router6?mt_id=2"
 ```
 
 ```json
 {
-  "spt_path_nodes_name_as_ll_in_ll": [["router1", "router3", "router6"]],
   "cost": 20,
-  "sid_lists": [{
-    "mt_id": 2,
-    "minimal": [{"sid": "fc00:0:6::"}],
-    "strict": [
-      {"sid": "fc00:0:1:1::"},
-      {"sid": "fc00:0:3:4::"},
-      {"sid": "fc00:0:6::"}
-    ]
-  }]
+  "paths_count": 1,
+  "paths": [{
+    "cost": 20,
+    "nodes": ["..."],
+    "links": ["..."],
+    "sid_list": {
+      "mt_id": 2,
+      "minimal": [{"sid": "fc00:0:6::"}],
+      "strict": [
+        {"sid": "fc00:0:1:1::"},
+        {"sid": "fc00:0:3:4::"},
+        {"sid": "fc00:0:6::"}
+      ],
+      "compressed": {"...": "see below"}
+    }
+  }],
+  "...": "..."
 }
 ```
 
@@ -112,8 +119,9 @@ Con el [Python SDK](../automation/python-sdk.md) (1.0.0 o posterior, que admite
 
 ```python
 path = graph.paths.shortest("router1", "router6", mt_id=2)
-for sid_list in path.sid_lists or []:
-    print([sid["sid"] for sid in sid_list["minimal"] or []])
+for p in path.paths:
+    sid_list = p.get("sid_list") or {}
+    print([sid["sid"] for sid in sid_list.get("minimal") or []])
 ```
 
 ## Tipo de ruta SR { #sr-path-type }
@@ -215,7 +223,7 @@ todos comparten un bloque de locator y un esquema de compresión
 ([RFC 9800 §6.4](https://www.rfc-editor.org/rfc/rfc9800#section-6.4)). Topolograph
 también empaqueta, compone y recorre secuencias REPLACE-CSID.
 
-En la API cada entrada de `sid_lists` tiene `compressed`: el formato aplicado
+En la API cada `sid_list` tiene `compressed`: el formato aplicado
 (`compression`), los formatos en los que se puede escribir esta ruta
 (`offered_formats`) y, por cada lista, un elemento por dirección con los SID que
 lleva. Una lista es `null` cuando el formato no puede expresarla:
@@ -224,9 +232,12 @@ lleva. Una lista es `null` cuando el formato no puede expresarla:
 "compressed": {
   "compression": "next",
   "offered_formats": ["none", "next"],
+  "minimal": [
+    {"sid": "fc00:0:6::", "sids": [{"sid": "fc00:0:6::", "...": "..."}]}
+  ],
   "strict": [
-    {"sid": "fc00:0:1:e000:2:e001:3:e001",
-     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+    {"sid": "fc00:0:1:1:3:4:6:0",
+     "sids": [{"sid": "fc00:0:1:1::"}, {"sid": "fc00:0:3:4::"}, {"sid": "fc00:0:6::"}]}
   ]
 }
 ```
@@ -260,7 +271,7 @@ Una lista que se detiene antes muestra dónde y por qué:
 ![Una lista de SID que se detiene en r3 en un SID que ningún router anuncia](../static/ui/sr-sid-list-stop.png)
 
 ```bash
-curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+curl -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
   -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
 ```

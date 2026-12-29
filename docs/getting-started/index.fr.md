@@ -25,23 +25,37 @@ Nouveau sur Topolograph ? Commencez ici.
 
     [:octicons-arrow-right-24: Installer avec Docker](quickstart-docker.md)
 
+-   :material-rocket-launch-outline:{ .lg .middle } __Utiliser la topologie de démonstration__
+
+    ---
+
+    Une topologie de démonstration de 13 routeurs est chargée automatiquement au
+    premier démarrage et disponible pour tous : construisez des chemins tout de
+    suite, sans rien importer.
+
+    [:octicons-arrow-right-24: Analyse et visualisation](../analysis/index.md)
+
 -   :material-flag-checkered:{ .lg .middle } __Votre première topologie__
 
     ---
 
-    Importez une base de données d'état de liens depuis un routeur et construisez
-    votre premier chemin le plus court.
+    Importez la sortie LSDB d'un routeur et construisez votre premier chemin.
 
     [:octicons-arrow-right-24: Construisez votre premier graphe](first-topology.md)
 
 </div>
 
-## La version en 60 secondes
+## Par où commencer
 
 1. **Exécutez Topolograph** localement avec [Docker](quickstart-docker.md).
-2. **Importez votre topologie** — [collez un fichier texte LSDB](../ingestion/text-file.md),
+2. **Ouvrez Graphes** et cliquez sur le graphe de démonstration préchargé, marqué **demo**.
+3. **Analysez le graphe de démonstration** : [construisez des chemins, simulez
+   des pannes, repérez les points faibles](../analysis/index.md).
+
+## Étapes suivantes
+
+1. **Importez votre propre topologie** : [importez un fichier texte LSDB](../ingestion/text-file.md),
    ou diffusez-la en direct via une session Watcher par [GRE](../ingestion/gre.md) ou
    [BGP-LS](../ingestion/bgp-ls.md).
-3. **Analysez-la** — [construisez des chemins, simulez des pannes, repérez les points faibles](../analysis/index.md).
-4. **Surveillez-la** — activez un [Watcher](../monitoring/index.md) pour capturer
-   chaque changement et être alerté.
+2. **Activez la surveillance** : lancez un [Watcher](../monitoring/index.md) pour
+   capturer chaque changement et être alerté.

@@ -4,13 +4,23 @@ description: "Raise Zabbix alarms from OSPF Watcher events: neighbor up/down, ne
 
 # Zabbix Integration
 
+!!! note "Which watcher this applies to"
+    OSPF and IS-IS Watcher **3.x** (Topolograph 2.x), and watcher **4.x**
+    installed as the **Docker compose bundle**, which writes a local event log
+    while it is connected to Topolograph. The one-command watcher writes no local
+    log.
+
+For notifications you need no export: use the
+[alerts built into Topolograph](index.md#alerts) (webhook, Slack / Mattermost,
+Telegram, email).
+
 If Zabbix is your alerting system of record, the Watchers can raise **alarms** on
 topology changes — a neighbor lost, a transit-link cost changed, a network
 withdrawn — right alongside the rest of your monitoring.
 
 !!! note "Requires Logstash"
-    The Zabbix path uses the default (Logstash) profile. It is **not** available
-    with the Fluent Bit profile.
+    The Zabbix path goes through Logstash. It is **not** available with Fluent
+    Bit.
 
 ## What gets alarmed
 

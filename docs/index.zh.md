@@ -14,7 +14,7 @@ hide:
 <p class="tg-hero__tagline">
 Topolograph 通过单台设备的链路状态数据库（LSDB）构建您的 OSPF/IS-IS 拓扑——然后让您
 追踪最短路径和备份路径、模拟链路和节点故障、规划链路开销，并实时监控 IGP 的变化。
-自托管、离线运行，无需登录或密码。
+可自托管，也可在 topolograph.com 使用；一个文本文件即可开始，无需访问您的设备。
 </p>
 
 <div class="tg-hero__buttons" markdown>
@@ -71,8 +71,8 @@ Topolograph 通过单台设备的链路状态数据库（LSDB）构建您的 OSP
 
     ---
 
-    运行 OSPF Watcher 或 IS-IS Watcher，捕获每一次邻接关系、开销和网络变化，并将事件
-    发送到 ELK、Zabbix 或 Slack。
+    运行 OSPF Watcher 或 IS-IS Watcher，捕获每一次邻接关系、开销和网络变化，并通过
+    Webhook、Slack、Telegram 或电子邮件接收告警。
 
     [:octicons-arrow-right-24: 实时监控](monitoring/index.md)
 
@@ -114,12 +114,11 @@ Topolograph 通过单台设备的链路状态数据库（LSDB）构建您的 OSP
 
     Watcher 通过主机接口上的第二个 MAC 地址接入路由器的 L2 网段。无需隧道。
 
-    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md)
+    [:octicons-arrow-right-24: Pure L2 (macvlan)](ingestion/index.md#pure-l2-macvlan)
 
 -   __:material-transit-connection-variant: BGP-LS 会话__
 
-    通过 GoBGP 和 Watcher 转发器，原生地在 BGP-LS 上承载 OSPF 或 IS-IS 链路状态——无需
-    GRE 隧道。
+    路由器通过 BGP-LS 将其 OSPF 或 IS-IS 链路状态数据库导出给 Watcher。无需隧道。
 
     [:octicons-arrow-right-24: BGP-LS 会话](ingestion/bgp-ls.md)
 

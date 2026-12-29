@@ -1,23 +1,24 @@
 ---
-description: OSPF Watcher écoute le plan de contrôle OSPF via GRE ou BGP-LS et consigne les changements d'adjacence, de coût et de réseau vers ELK, Zabbix, WebHooks et Topolograph.
+description: OSPF Watcher écoute le plan de contrôle OSPF via GRE, Pure L2 ou BGP-LS et envoie à Topolograph les changements d'adjacence, de coût et de réseau.
 ---
 
 # OSPF Watcher
 
-**OSPF Watcher** est un outil de surveillance des changements de topologie
-OSPF. Il écoute passivement le plan de contrôle OSPF — via une
-[adjacence GRE](../ingestion/gre.md) ou [BGP-LS](../ingestion/bgp-ls.md) —
-et enregistre chaque changement et/ou l'exporte (via Logstash ou Fluent
-Bit) vers **ELK**, **Zabbix**, les **WebHooks**, et le tableau de bord de
-surveillance de **Topolograph**. Tout est livré sous forme de conteneurs,
-donc le démarrage est rapide.
+**OSPF Watcher** est un outil de surveillance des changements de topologie OSPF.
+Il écoute passivement le plan de contrôle OSPF via une
+[adjacence GRE](../ingestion/gre.md), une
+[adjacence Pure L2](../ingestion/index.md#pure-l2-macvlan) ou
+[BGP-LS](../ingestion/bgp-ls.md), et envoie lui-même chaque changement à
+Topolograph.
+
+Topolograph 3 fonctionne avec les watchers 4.x. Pour Topolograph 2.x, utilisez un
+watcher 3.x ([README](https://github.com/Vadims06/ospfwatcher/blob/v3.3.0/README.md)).
+Voir [où fonctionnent les watchers](index.md#where-watchers-work).
 
 !!! tip "Runbook pratique"
     [Runbook sur OSPF Watcher](https://topolograph.com/fr/docs/rb-ospf) : un changement à la fois sur un lab containerlab, vérifié dans Topolograph.
 
 [:simple-github: vadims06/ospfwatcher](https://github.com/Vadims06/ospfwatcher){ .md-button }
-
-![Architecture OSPF Watcher + Topolograph avec règles XDP](../assets/ospfwatcher_architecture.png)
 
 ## Événements détectés
 
@@ -30,9 +31,10 @@ donc le démarrage est rapide.
   à risque partagé (SRLG)
 - **Changements de rôle de nœud** OSPF : un routeur devenant (ou cessant
   d'être) un **ABR** (Area Border Router), un **ASBR** (AS Boundary
-  Router), ou entrant/sortant du **max-metric** (RFC 3137, routeur stub —
-  tous les liens de transit annoncés à la métrique maximale pour détourner
-  le trafic de transit ; l'équivalent OSPF du bit overload d'IS-IS)
+  Router), ou entrant/sortant du **max-metric**
+  (routeur stub [RFC 6987](https://datatracker.ietf.org/doc/html/rfc6987) : tous les liens de transit sont annoncés à la
+  métrique maximale pour détourner le trafic de transit ; l'équivalent OSPF du
+  bit overload d'IS-IS)
 
 ![Événements sur le graphe et sur la chronologie](../static/ui/events-timeline.png)
 
@@ -42,48 +44,30 @@ donc le démarrage est rapide.
 
 ## Le connecter
 
-La connexion elle-même est mise en place sous
-[Importer la topologie](../ingestion/index.md) :
+Ajoutez le watcher sur **Supervision**
+([installer un watcher](index.md#deployment-sizes)) et choisissez le mode de
+connexion :
 
-- [**Mode GRE**](../ingestion/gre.md) — FRR établit une adjacence OSPF via
-  un tunnel GRE. Un **filtre XDP OSPF** garantit que le Watcher reste en
-  écoute seule.
-- [**Mode BGP-LS**](../ingestion/bgp-ls.md) — le routeur exporte la
-  topologie OSPF via BGP-LS ; GoBGP + le forwarder alimentent le Watcher.
-  Nécessite l'image **`vadims06/ospf-watcher:v3.1.0`** ou plus récente.
-
-!!! note "Compatibilité"
-    Les changements de réseau OSPF apparaissent sur le graphe Topolograph à
-    partir de
-    [topolograph v2.27](https://github.com/Vadims06/topolograph/releases/tag/v2.27)
-    ou ultérieur.
+- [**GRE**](../ingestion/gre.md) : une adjacence OSPF via un tunnel GRE.
+- [**Pure L2 (macvlan)**](../ingestion/index.md#pure-l2-macvlan) : une adjacence
+  OSPF sur un segment de l'hôte du watcher.
+- [**BGP-LS**](../ingestion/bgp-ls.md) : le routeur exporte sa base OSPF vers le
+  watcher.
 
 ## Laboratoire rapide (containerlab) { #quick-lab-containerlab }
 
-Un laboratoire prêt à l'emploi sous `containerlab/ospf01` vous permet
-d'observer les changements OSPF sans aucun matériel réel :
-
-```bash
-sudo ./containerlab/ospf01/prepare.sh
-sudo clab deploy --topo ./containerlab/ospf01/ospf01.clab.yml
-```
-
-![Logs du laboratoire containerlab OSPF Watcher](../assets/ospfwatcher_containerlab.png)
-
-Dans cette configuration minimale, le Watcher imprime les changements de
-topologie dans un fichier texte. Ajoutez Topolograph et/ou ELK pour les
-visualiser et les rechercher — voir la table des
-[tailles de déploiement](index.md#deployment-sizes).
-
-!!! tip "Pas d'équipement ? Mode test"
-    Définissez `TEST_MODE=True` pour rejouer une LSDB de démonstration et
-    des événements d'exemple (perte d'adjacence, changement de métrique) de
-    bout en bout à travers le pipeline.
+Un laboratoire de routeurs FRR sous `containerlab/ospf01` dans le
+[dépôt du watcher](https://github.com/Vadims06/ospfwatcher) permet d'observer les
+changements OSPF sans aucun matériel réel. Le
+[runbook OSPF Watcher](https://topolograph.com/fr/docs/rb-ospf) le parcourt, y
+compris l'ajout de son watcher sur **Supervision**.
 
 ## Format du journal d'événements { #event-log-format }
 
-Les événements du Watcher sont de simples lignes séparées par des virgules.
-Un événement d'hôte (adjacence) :
+Les watchers 3.x, et les watchers 4.x installés en bundle docker compose,
+écrivent aussi chaque événement dans un journal local, sous forme de ligne
+séparée par des virgules. Le watcher en une commande n'écrit pas de journal
+local. Un événement d'hôte (adjacence) :
 
 ```text
 2023-01-01T00:00:00Z,demo-watcher,host,10.10.10.4,down,10.10.10.5,01Jan2023_00h00m00s_7_hosts,0,1234,192.168.145.5
@@ -114,61 +98,41 @@ Un événement de changement d'indicateur de nœud :
 > événement `metric` par lien, puisque le coût de chaque lien de transit
 > saute à son maximum.
 
-Ces enregistrements sont ce que Logstash/Fluent Bit transmettent vers
+Ce sont ces lignes que vous [exportez](index.md#exporting-events) vers
 [ELK](elk-kibana.md), [Zabbix](zabbix.md) et [Webhooks](webhooks.md).
 
-## Mode écoute seule (XDP) { #listen-only-mode-xdp }
+## Mode écoute seule (filtre d'annonces) { #listen-only-mode-xdp }
 
-En mode GRE, le Watcher exécute une véritable instance FRR — il est donc
-essentiel qu'il ne puisse **jamais** injecter de préfixes dans votre
-domaine OSPF. Un **filtre XDP** inspecte chaque message OSPF que FRR tente
-d'envoyer et rejette tout ce qui annonce plus que le réseau du tunnel GRE
-du Watcher lui-même.
+En mode GRE et Pure L2, le Watcher exécute une véritable instance FRR, il ne doit
+donc jamais injecter de préfixes dans votre domaine OSPF. Un filtre eBPF sur
+l'interface du watcher ne laisse sortir que le Router LSA minimal du watcher
+lui-même : un LS Update qui annonce davantage, par exemple un `8.8.8.8/32`
+redistribué en LSA 5 ou un réseau stub supplémentaire dans le LSA 1, est rejeté
+avant de partir. Les messages Hello, Database Description, LS Request et LS Ack
+passent sans changement.
 
-![Wireshark avant/après le filtre XDP](../assets/xdp_lsa5_drop.png)
-
-Par exemple, si `8.8.8.8/32` était accidentellement redistribué sur le
-Watcher, le LSA 5 est rejeté par XDP et n'atteint jamais le réseau. La
-même protection s'applique aux messages Database Description et aux
-réseaux stub supplémentaires dans le LSA 1.
-
-Commandes utiles :
-
-```bash
-# Watch XDP drop logs
-sudo cat /sys/kernel/debug/tracing/trace_pipe
-
-# Confirm the XDP program is attached to the Watcher's interface
-ip l show dev it-vhost1025      # look for "prog/xdp id ..."
-
-# Enable / disable the filter
-sudo docker run -it --rm -v ./:/home/watcher/watcher/ --cap-add=NET_ADMIN \
-  -u root --network host vadims06/ospf-watcher:latest \
-  python3 ./client.py --action enable_xdp --watcher_num <num>
-```
-
-## Dépannage
-
-**Mode GRE** — confirmez l'adjacence :
+Le filtre est toujours actif en mode Pure L2. En mode GRE, il est activé par
+défaut, sous **Avancé** lors de l'ajout du watcher. Au démarrage, le watcher
+affiche l'un de ces messages :
 
 ```text
-show ip ospf neighbor
+Announcement filter is attached to <interface>: only the watcher's own minimal Router LSA can leave
+Announcement filter is off for this watcher
 ```
 
-Votre équipement doit apparaître comme voisin. Sinon, exécutez le script
-de diagnostic du Watcher (voir la section dépannage du dépôt).
+Le mode BGP-LS n'a ni FRR ni filtre.
 
-**Mode BGP-LS** — le Watcher ne publie vers Topolograph qu'une fois la
-session BGP établie. Vérifiez-la :
+## Dépannage { #troubleshooting }
 
-```bash
-docker logs watcher<num>-bgpls-ospf-bgplswatcher
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp neighbor
-docker exec -it watcher<num>-bgpls-ospf-bgplswatcher gobgp global rib -a ls
-```
+Le watcher affiche ce qu'il attend.
 
-Voir [Session BGP-LS](../ingestion/bgp-ls.md#3-verify-the-bgp-ls-session)
-pour le déroulé complet de la vérification.
+- `FRR does not have any neighbors, please set up the GRE tunnel or the L2 segment and build OSPF adjacency first.`
+  Vérifiez le tunnel ou le segment et `show ip ospf neighbor` sur le routeur. En
+  mode GRE, vérifiez que le pare-feu de l'hôte autorise GRE (protocole IP 47).
+- `FRR does not report an OSPF area yet, please enable OSPF on the GRE or L2 interface.`
+  Activez OSPF du côté routeur du tunnel ou du segment.
+- BGP-LS : pas de ligne `BGP-LS session with <router> established`. Voir
+  [vérifier la session](../ingestion/bgp-ls.md#3-verify-the-bgp-ls-session).
 
 ---
 

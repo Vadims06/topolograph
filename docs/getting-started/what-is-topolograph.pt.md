@@ -1,12 +1,12 @@
 ---
-description: "O que é o Topolograph: visualizador offline e auto-hospedado de OSPF e IS-IS que reconstrói toda a topologia a partir do banco de estado de enlace de um roteador."
+description: "O que é o Topolograph: visualizador de OSPF e IS-IS, self-hosted ou no topolograph.com, que reconstrói toda a topologia a partir do banco de estado de enlace de um roteador."
 ---
 
 # O que é o Topolograph?
 
 O **Topolograph** é uma ferramenta baseada na web para visualizar e analisar
-topologias de rede **OSPF** e **IS-IS** — offline, auto-hospedada e sem
-necessidade de logins ou senhas.
+topologias de rede **OSPF** e **IS-IS**, self-hosted ou no topolograph.com. Para
+analisar uma topologia, ele não precisa de acesso aos seus dispositivos.
 
 Como o OSPF e o IS-IS são protocolos de *estado de enlace*, cada roteador em
 uma área mantém uma cópia idêntica do banco de dados de estado de enlace
@@ -36,23 +36,24 @@ transforma a LSDB em algo que você pode explorar e testar:
   (por exemplo, uma redistribuição via route-map), envie o novo estado e veja
   exatamente o que mudou.
 - **Detecte roteamento assimétrico** entre qualquer par de endpoints.
-- **Monitore em tempo real** — receba mudanças da rede ao vivo e seja
-  alertado sobre elas.
+- **Monitore em tempo real**: receba mudanças da rede ao vivo com
+  [watchers](../monitoring/index.md#where-watchers-work) e seja alertado sobre elas.
 
 Tudo isso acontece no **seu** snapshot da topologia, então os experimentos
 nunca afetam a rede em produção.
 
 ## Como uma topologia entra no sistema
 
-O Topolograph aceita os mesmos dados de estado de enlace de três formas
+O Topolograph aceita os mesmos dados de estado de enlace de quatro formas
 diferentes. Veja o panorama completo em
 [Obtendo a topologia](../ingestion/index.md):
 
 | Método | Como funciona | Melhor para |
 | --- | --- | --- |
 | [Arquivo de texto](../ingestion/text-file.md) | Cole/envie a saída de `show ... database` de um roteador | Auditorias, análises pontuais, planejamento offline |
-| [Sessão GRE](../ingestion/gre.md) | Um Watcher forma uma adjacência GRE e encaminha LSAs/LSPs ao vivo | Monitoramento contínuo de uma rede existente |
-| [Sessão BGP-LS](../ingestion/bgp-ls.md) | O estado de enlace é transportado nativamente via BGP-LS usando o GoBGP | Redes modernas, sem túnel, múltiplas áreas/níveis |
+| [Sessão GRE](../ingestion/gre.md) | Um Watcher forma uma adjacência sobre GRE e encaminha LSAs/LSPs ao vivo | Monitoramento contínuo de uma rede existente |
+| [Sessão Pure L2](../ingestion/index.md#pure-l2-macvlan) | Um Watcher forma uma adjacência em um segmento do seu host | Um host de watcher ao lado de um roteador, sem túnel |
+| [Sessão BGP-LS](../ingestion/bgp-ls.md) | O roteador exporta seu banco de dados de estado de enlace a um Watcher | Roteadores com BGP-LS, sem túnel |
 
 Você também pode enviar topologia de forma programática pela
 [API REST e o Python SDK](../automation/python-sdk.md).
@@ -65,12 +66,10 @@ compartilham o mesmo modelo de dados:
 ```mermaid
 flowchart LR
     R[Roteadores<br/>OSPF / IS-IS] -->|arquivo de texto| T
-    R -->|GRE| OW[OSPF / IS-IS Watcher]
-    R -->|BGP-LS| GB[GoBGP + forwarder]
-    GB --> OW
+    R -->|GRE / Pure L2 / BGP-LS| OW[OSPF / IS-IS Watcher]
     OW -->|eventos em tempo real| T[Topolograph]
-    OW -->|eventos| ELK[ELK / Kibana]
-    OW -->|alertas| Z[Zabbix / Slack]
+    T -->|alertas| N[Webhook / Slack /<br/>Telegram / e-mail]
+    OW -.->|exportação própria| ELK[ELK / Zabbix]
     SDK[Python SDK / CLI] -->|REST API| T
     MCP[MCP Server] --> T
     AI[AI Agent] --> MCP
@@ -79,11 +78,11 @@ flowchart LR
 | Componente | Função |
 | --- | --- |
 | **Topolograph** | O aplicativo web — visualização, análise de caminhos, simulação de falhas, comparação, painel em tempo real. |
-| **OSPF Watcher** | Agente containerizado que monitora mudanças OSPF ao vivo (GRE ou BGP-LS) e exporta eventos. |
+| **OSPF Watcher** | Agente que monitora mudanças OSPF ao vivo (GRE, Pure L2 ou BGP-LS) e envia eventos ao Topolograph. |
 | **IS-IS Watcher** | A mesma ideia para o IS-IS, incluindo os níveis L1/L2 e IPv6. |
 | **Python SDK** | Cliente REST orientado a objetos, coletor de LSDB via SSH (baseado em Nornir) e a CLI `topo`. |
 | **MCP Server** | Expõe a API do Topolograph a agentes de LLM via Model Context Protocol. |
-| **AI Agent** | Um assistente em linguagem natural que responde a perguntas sobre o seu IGP. |
+| **AI Agent** | Um assistente de rede em linguagem natural que responde a perguntas sobre a sua rede (não apenas sobre o IGP). |
 
 ## O que o Topolograph *não* é
 

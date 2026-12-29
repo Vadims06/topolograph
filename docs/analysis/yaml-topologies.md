@@ -49,7 +49,7 @@ edges:
 
 requests.post(
     'http://<topolograph-host>/api/diagram',
-    auth=('', ''),
+    headers={'Authorization': 'Bearer <token>'},
     json={'yaml_diagram_str': yaml_diagram},
 )
 ```
@@ -72,18 +72,20 @@ print(f"Diagram uploaded: {graph.graph_time}")
   numbers, dicts, or lists) — for example `location`, `ha_role`, or anything
   meaningful to you.
 
-Tags make nodes **queryable**. Given a 6-node graph, you can select, say, all
-primary nodes in DC1:
+Tags make nodes **queryable**. You can select, say, all primary nodes in DC1:
 
 ```python
 query_params = {'location': 'dc1', 'ha_role': 'primary'}
 r = requests.get(
-    f'http://{HOST}:{PORT}/api/diagram/{graph_time}/nodes',
-    auth=('', ''),
+    f'http://<topolograph-host>/api/diagram/{graph_time}/nodes',
+    headers={'Authorization': 'Bearer <token>'},
     params=query_params,
 )
-# -> [{'ha_role': 'primary', 'id': 1, 'label': '10.10.10.2',
-#      'location': 'dc1', 'name': '10.10.10.2', 'size': 15}]
+print(r.json())
+# {'items': [{'type': 'node', 'node_id': '10.10.10.1', 'display_name': 'Router1',
+#             'router_id': '10.10.10.1', 'systemid': None, 'hostname': None,
+#             'location': 'dc1', 'ha_role': 'primary'}],
+#  'pagination': {'page': 1, 'per_page': 50, 'total': 1, 'total_pages': 1}}
 ```
 
 ## Edge attributes
@@ -145,6 +147,10 @@ lsps:
     dst: 10.10.10.3
     bandwidth: 2G
 ```
+
+On a self-hosted server, adding or changing a tunnel needs an
+[activation code](../getting-started/activation.md), in a YAML diagram as in any
+other graph. Reading, keeping and deleting a stored tunnel does not.
 
 [:octicons-arrow-right-24: MPLS TE Tunnels](mpls-te-tunnels.md)
 

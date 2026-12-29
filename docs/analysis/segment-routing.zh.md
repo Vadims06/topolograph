@@ -70,26 +70,33 @@ SR-MPLS 的值（SRGB、Prefix-SID、Adj-SID）可通过 API 获取。
 所需的 SID 未通告时列表同样为 `null`；若某一跳存在多条等价并行链路，严格列表
 也为 `null`。3.2.2 之前，列表取自路径上每台路由器都有 locator 的最低拓扑。
 
-公共 API 以 `sid_lists` 返回它们，每条路径一项。每个 SID 还带有其行为及所属路由器，下面已省略：
+公共 API 在 `paths` 的每一项上以 `sid_list` 返回它们。每个 SID 还带有其行为及所属路由器，下面已省略：
 
 ```bash
-curl -H "Authorization: Bearer $TOKEN" \
+curl -H "Authorization: Bearer <token>" \
   "https://topolograph.com/api/graph/<graph_time>/path/router1/router6?mt_id=2"
 ```
 
 ```json
 {
-  "spt_path_nodes_name_as_ll_in_ll": [["router1", "router3", "router6"]],
   "cost": 20,
-  "sid_lists": [{
-    "mt_id": 2,
-    "minimal": [{"sid": "fc00:0:6::"}],
-    "strict": [
-      {"sid": "fc00:0:1:1::"},
-      {"sid": "fc00:0:3:4::"},
-      {"sid": "fc00:0:6::"}
-    ]
-  }]
+  "paths_count": 1,
+  "paths": [{
+    "cost": 20,
+    "nodes": ["..."],
+    "links": ["..."],
+    "sid_list": {
+      "mt_id": 2,
+      "minimal": [{"sid": "fc00:0:6::"}],
+      "strict": [
+        {"sid": "fc00:0:1:1::"},
+        {"sid": "fc00:0:3:4::"},
+        {"sid": "fc00:0:6::"}
+      ],
+      "compressed": {"...": "see below"}
+    }
+  }],
+  "...": "..."
 }
 ```
 
@@ -97,8 +104,9 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ```python
 path = graph.paths.shortest("router1", "router6", mt_id=2)
-for sid_list in path.sid_lists or []:
-    print([sid["sid"] for sid in sid_list["minimal"] or []])
+for p in path.paths:
+    sid_list = p.get("sid_list") or {}
+    print([sid["sid"] for sid in sid_list.get("minimal") or []])
 ```
 
 ## SR 路径类型 { #sr-path-type }
@@ -181,7 +189,7 @@ locator 块和压缩方案
 （[RFC 9800 §6.4](https://www.rfc-editor.org/rfc/rfc9800#section-6.4)）。Topolograph
 同样打包、编排并遍历 REPLACE-CSID 序列。
 
-在 API 中，每个 `sid_lists` 条目都有 `compressed`：实际使用的格式（`compression`）、
+在 API 中，每个 `sid_list` 都有 `compressed`：实际使用的格式（`compression`）、
 该路径可以采用的格式（`offered_formats`），以及每个列表中每个地址一项和它承载的
 SID。格式无法表达某个列表时，该列表为 `null`：
 
@@ -189,9 +197,12 @@ SID。格式无法表达某个列表时，该列表为 `null`：
 "compressed": {
   "compression": "next",
   "offered_formats": ["none", "next"],
+  "minimal": [
+    {"sid": "fc00:0:6::", "sids": [{"sid": "fc00:0:6::", "...": "..."}]}
+  ],
   "strict": [
-    {"sid": "fc00:0:1:e000:2:e001:3:e001",
-     "sids": ["fc00:0:1:e000::", "fc00:0:2:e001::", "fc00:0:3:e001::"]}
+    {"sid": "fc00:0:1:1:3:4:6:0",
+     "sids": [{"sid": "fc00:0:1:1::"}, {"sid": "fc00:0:3:4::"}, {"sid": "fc00:0:6::"}]}
   ]
 }
 ```
@@ -222,7 +233,7 @@ R20 行），因此空的第一个位置会给出没有任何路由器拥有的�
 ![在 r3 停止的 SID 列表：下一个 SID 没有路由器通告](../static/ui/sr-sid-list-stop.png)
 
 ```bash
-curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+curl -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
   https://topolograph.com/api/graph/<graph_time>/srv6-path \
   -d '{"head": "r1", "to": "r8", "sid_list": "fc00:0:1:e000:2:e001:3:e001 fc00:0:7::"}'
 ```

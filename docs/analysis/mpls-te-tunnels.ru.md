@@ -13,7 +13,7 @@ affinity и SRLG, что и у реального маршрутизатора, 
 сигнализации - и визуализирует результат.
 
 !!! tip "Практикум"
-    [Практикум по расчёту путей](https://topolograph.com/ru/docs/rb-path) — пути IGP, BGP/VPN, MPLS TE и CSPF, шаг за шагом на встроенном демо-графе.
+    [Практикум по расчёту путей](https://topolograph.com/ru/docs/rb-path): пути IGP, BGP/VPN, MPLS TE и CSPF, шаг за шагом на встроенном демо-графе.
 
 ![Туннели MPLS TE: таблица LSP и размещённые пути на графе](../static/ui/lsp-tunnels.png)
 
@@ -26,28 +26,34 @@ transit или egress, а размещённые пути отрисовываю
     Туннели объявляются в YAML-диаграмме или добавляются через API или SDK
     в любой ваш граф.
 
+!!! info "Активационный код"
+    На своём сервере для добавления или изменения TE-туннеля нужен
+    [активационный код](../getting-started/activation.md), в любом графе, в том
+    числе в YAML-диаграммах. Для чтения, хранения и удаления сохранённого туннеля
+    он не нужен.
+
 ## Туннель в YAML
 
 ```yaml
 lsps:
-  TUN_R1_R3:                    # key = tunnel name
+  TUN_R1_R3:                    # ключ = имя туннеля
     src: 10.10.10.1
     dst: 10.10.10.3
-    metric_type: te             # igp (default) | te
-    bandwidth: 2G                # applies to every path unless overridden
+    metric_type: te             # igp (по умолчанию) | te
+    bandwidth: 2G                # действует для каждого пути, если не переопределено
     setup_priority: 7
     admin_groups:
       exclude-any: [red]
     color: "#ff9900"
-    autoroute: false             # see "autoroute" below
-    paths:                       # = LSPs; omit entirely for one dynamic primary
+    autoroute: false             # см. "autoroute" ниже
+    paths:                       # = LSP; для одного динамического primary секция не нужна
       primary:
         ero:
-          - 10.10.10.2                        # plain string = loose hop
-          - {node: 10.10.10.3, hop: strict}    # explicit form for a strict hop
+          - 10.10.10.2                        # обычная строка = loose hop
+          - {node: 10.10.10.3, hop: strict}    # явная форма для strict hop
       secondary:
         role: standby
-        bandwidth: 1G            # overrides the tunnel-level default
+        bandwidth: 1G            # переопределяет значение туннеля
         srlg_exclude: [1001]
 ```
 
@@ -72,7 +78,7 @@ lsps:
 Путь наследует `bandwidth`, `setup_priority`, `hold_priority` и
 `admin_groups` от туннеля, если не задаёт их сам. `srlg_exclude` и `ero`
 **не** наследуются - указание `srlg_exclude` на уровне туннеля не имеет
-эффекта, задавайте его на каждом пути, которому это нужно.
+эффекта, он задаётся на каждом пути, которому это нужно.
 
 Линки объявляют те же атрибуты TE, что описаны на
 [странице Traffic Engineering](traffic-engineering.md#what-topolograph-parses)
@@ -80,14 +86,19 @@ lsps:
 `unreserved_bw_0`…`unreserved_bw_7`) - отдельного именования для целей MPLS
 нет.
 
+Значения пропускной способности линков задаются в байтах в секунду, как в RFC, а
+`bandwidth` туннеля - в битах в секунду: `unreserved_bw_7: 1250000000` - это
+10 Gbps. Туннель, которому нужна полоса, не размещается на линке без
+`unreserved_bw_N` для его setup priority.
+
 ### `autoroute`
 
 **Сигнализированный LSP не перенаправляет трафик сам по себе** - это
 соответствует реальному поведению RSVP-TE/SR-TE: без `autoroute announce`
 (или явного статического маршрута, указывающего на туннель) туннель - это
 просто зарезервированная пропускная способность, невидимая для вычисления
-пути в стиле IGP. Установите `autoroute: true` на туннеле, чтобы он
-действовал как сокращение пересылки в запросах пути "из конца в конец" (см.
+пути в стиле IGP. С `autoroute: true` туннель
+действует как сокращение пересылки в запросах пути "из конца в конец" (см.
 `with_lsps` ниже) - реальный аналог включения autoroute на headend.
 
 ### Setup и holding priority
@@ -137,28 +148,37 @@ lsps:
 
 `GET /api/graph/{graph_time}/lsps` и `GET /api/graph/{graph_time}/lsps/{name}`
 возвращают результат размещения каждого пути вместе с его объявленной
-конфигурацией:
+конфигурацией. Здесь standby-путь запрашивает больше пропускной способности, чем
+есть у линков:
 
 ```json
 {
   "type": "lsp",
   "name": "TUN_R1_R3",
-  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "10.10.10.1", "systemid": null, "router_id": "10.10.10.1"},
-  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "10.10.10.3", "systemid": null, "router_id": "10.10.10.3"},
+  "bandwidth": "2G",
+  "src": {"type": "node", "node_id": "10.10.10.1", "display_name": "Router1", "systemid": null, "router_id": "10.10.10.1"},
+  "dst": {"type": "node", "node_id": "10.10.10.3", "display_name": "Router3", "systemid": null, "router_id": "10.10.10.3"},
   "paths": {
     "primary": {
       "placed": true,
       "reason": null,
-      "cost": 20
+      "reason_code": null,
+      "binding_constraints": [],
+      "cost": 20,
+      "path": {"cost": 20, "nodes": ["..."], "links": ["..."]}
     },
     "secondary": {
+      "role": "standby",
+      "bandwidth": "20G",
       "placed": false,
-      "reason": "...",
+      "reason": "no path from '10.10.10.1' to '10.10.10.3' satisfies the requested constraints: bandwidth >= 20Gbps at setup priority 7; blocked by '10.10.10.1' -> '10.10.10.3' (1Gbps available), '10.10.10.2' -> '10.10.10.3' (8Gbps available)",
       "reason_code": "constraints_unsatisfiable",
       "binding_constraints": ["bandwidth"],
-      "cost": null
+      "cost": null,
+      "path": null
     }
-  }
+  },
+  "revision": 0
 }
 ```
 
@@ -173,16 +193,16 @@ lsps:
 | `ero_strict_hop_unreachable` | у строгого hop нет линка от предыдущего hop | исправить `ero` |
 | `endpoint_not_found` | `src`/`dst` отсутствует в графе | исправить конечную точку |
 
-Несколько значений в `binding_constraints` означают, что для установления
-LSP достаточно снять любой один из этих атрибутов.
+Несколько значений в `binding_constraints` означают, что они блокируют только в
+комбинации: ослабить одно из них недостаточно.
 
 Полезные фильтры на эндпоинте списка:
 
 ```python
-# Which tunnels failed to place, and why
+# Какие туннели не разместились и почему
 graph.lsps_list(status="unplaced")
 
-# Which tunnels cross a given node or link (pre-maintenance impact check)
+# Какие туннели проходят через узел или линк (проверка влияния перед работами)
 graph.lsps_list(via_node="10.10.10.2")
 graph.lsps_list(via_edge="10.10.10.1,10.10.10.2")
 ```
@@ -192,8 +212,10 @@ graph.lsps_list(via_edge="10.10.10.1,10.10.10.2")
 
 ```python
 graph.edges_list(include=["lsp_left_bw"])
-# -> ..., "lsp_left_bw_7": ..., "lsp_reserved_bw": "7Gbps",
-#    "lsp_left_bw": "3Gbps", "lsp_bandwidth_usage": "7Gbps/3Gbps"
+# {'items': [{'edge_key': '10.10.10.1|10.10.10.2|ord:0', 'unreserved_bw_7': 1250000000,
+#             'lsp_left_bw_7': 1000000000.0, 'lsp_reserved_bw': '2Gbps',
+#             'lsp_left_bw': '8Gbps', 'lsp_bandwidth_usage': '2Gbps/8Gbps', ...}, ...],
+#  'pagination': {...}}
 ```
 
 ## Путь CSPF без объявления туннеля
@@ -209,8 +231,11 @@ result = graph.cspf_path(
     bandwidth="5G",
     admin_exclude_any=["red"],
 )
-# {'cost': 42, 'paths': [...], 'reason': '', ...}
-# or, if nothing fits: {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...'}
+# {'cost': 20, 'paths': [{'cost': 20, 'nodes': [...], 'links': [...]}], 'reason': '',
+#  'from': {...}, 'to': {...}}
+# или, если ничего не подходит:
+# {'cost': None, 'paths': [], 'reason': 'no path ... satisfies the requested constraints: ...',
+#  'reason_code': 'constraints_unsatisfiable', 'binding_constraints': ['bandwidth'], ...}
 ```
 
 Ответ учитывает пропускную способность, которую **удерживают уже
@@ -230,12 +255,12 @@ setup отдельно, так что линк может быть заполн�
 
 По умолчанию `graph.paths.shortest(src, dst)` - это обычный путь IGP, на
 который не влияет ни один туннель в графе, так же как реальная
-IP-пересылка без autoroute. Передайте `with_lsps=True`, чтобы учитывать
-туннели с `autoroute: true` как сокращения пересылки:
+IP-пересылка без autoroute. Чтобы учитывать
+туннели с `autoroute: true` как сокращения пересылки, передаётся `with_lsps=True`:
 
 ```python
-graph.paths.shortest("10.10.10.1", "10.10.10.4")               # plain IGP path
-graph.paths.shortest("10.10.10.1", "10.10.10.4", with_lsps=True) # via active autoroute tunnels
+graph.paths.shortest("10.10.10.1", "10.10.10.4")               # обычный путь IGP
+graph.paths.shortest("10.10.10.1", "10.10.10.4", with_lsps=True) # через активные autoroute-туннели
 ```
 
 ## Что сломается при отказе линка?
@@ -249,7 +274,7 @@ graph.paths.edge_failure_reaction([("10.10.10.1", "10.10.10.2")])
 # {'result': {'connected': True, 'subgraphs': [], 'links': [...], ...}, 'pagination': {...}}
 ```
 
-Чтобы посмотреть на тот же вопрос в разрезе туннелей, объедините это с
+Чтобы посмотреть на тот же вопрос в разрезе туннелей, его можно объединить с
 `lsps_list(via_edge=...)` - так видно, какие туннели проходят через линк,
 прежде чем проверять влияние его отказа.
 

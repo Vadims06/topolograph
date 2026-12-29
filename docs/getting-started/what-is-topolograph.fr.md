@@ -1,12 +1,12 @@
 ---
-description: "Présentation de Topolograph : visualiseur OSPF et IS-IS auto-hébergé et hors ligne, qui reconstruit toute la topologie depuis la base d'états de liens d'un routeur."
+description: "Présentation de Topolograph : visualiseur OSPF et IS-IS, auto-hébergé ou sur topolograph.com, qui reconstruit toute la topologie depuis la base d'états de liens d'un routeur."
 ---
 
 # Qu'est-ce que Topolograph ?
 
 **Topolograph** est un outil web pour visualiser et analyser les topologies
-de réseau **OSPF** et **IS-IS** — hors ligne, auto-hébergé, et sans
-identifiants ni mots de passe requis.
+de réseau **OSPF** et **IS-IS**, auto-hébergé ou sur topolograph.com. Pour
+analyser une topologie, il n'a besoin d'aucun accès à vos équipements.
 
 Comme OSPF et IS-IS sont des protocoles à *état de liens*, chaque routeur
 d'une zone conserve une copie identique de la base de données d'état de
@@ -41,23 +41,25 @@ pouvez explorer et éprouver :
   importez le nouvel état et voyez exactement ce qui a changé.
 - **Détectez le routage asymétrique** entre n'importe quelle paire de
   points d'extrémité.
-- **Surveillez en temps réel** — recevez les changements du réseau en
-  direct et soyez alerté à leur sujet.
+- **Surveillez en temps réel** : recevez les changements du réseau en direct
+  avec des [watchers](../monitoring/index.md#where-watchers-work) et soyez
+  alerté à leur sujet.
 
 Tout cela se produit sur **votre** instantané de la topologie, si bien que
 les expérimentations n'affectent jamais le réseau de production.
 
 ## Comment une topologie est importée
 
-Topolograph accepte les mêmes données d'état de liens de trois façons
+Topolograph accepte les mêmes données d'état de liens de quatre façons
 différentes. Consultez la vue d'ensemble dans
 [Importer une topologie](../ingestion/index.md) :
 
 | Méthode | Fonctionnement | Idéal pour |
 | --- | --- | --- |
 | [Fichier texte](../ingestion/text-file.md) | Collez/importez la sortie `show ... database` d'un routeur | Audits, analyses ponctuelles, planification hors ligne |
-| [Session GRE](../ingestion/gre.md) | Un Watcher forme une adjacence GRE et transmet les LSA/LSP en direct | Surveillance continue d'un réseau existant |
-| [Session BGP-LS](../ingestion/bgp-ls.md) | L'état de liens est transporté nativement via BGP-LS grâce à GoBGP | Réseaux modernes, sans tunnel, multi-zones/niveaux |
+| [Session GRE](../ingestion/gre.md) | Un Watcher forme une adjacence via GRE et transmet les LSA/LSP en direct | Surveillance continue d'un réseau existant |
+| [Session Pure L2](../ingestion/index.md#pure-l2-macvlan) | Un Watcher forme une adjacence sur un segment de son hôte | Un hôte watcher à côté d'un routeur, sans tunnel |
+| [Session BGP-LS](../ingestion/bgp-ls.md) | Le routeur exporte sa base d'états de liens vers un Watcher | Routeurs avec BGP-LS, sans tunnel |
 
 Vous pouvez aussi transmettre la topologie de manière programmatique via
 l'[API REST et le SDK Python](../automation/python-sdk.md).
@@ -70,12 +72,10 @@ partagent le même modèle de données :
 ```mermaid
 flowchart LR
     R[Routeurs<br/>OSPF / IS-IS] -->|fichier texte| T
-    R -->|GRE| OW[OSPF / IS-IS Watcher]
-    R -->|BGP-LS| GB[GoBGP + forwarder]
-    GB --> OW
+    R -->|GRE / Pure L2 / BGP-LS| OW[OSPF / IS-IS Watcher]
     OW -->|événements en direct| T[Topolograph]
-    OW -->|événements| ELK[ELK / Kibana]
-    OW -->|alertes| Z[Zabbix / Slack]
+    T -->|alertes| N[Webhook / Slack /<br/>Telegram / e-mail]
+    OW -.->|export propre| ELK[ELK / Zabbix]
     SDK[Python SDK / CLI] -->|REST API| T
     MCP[MCP Server] --> T
     AI[AI Agent] --> MCP
@@ -84,7 +84,7 @@ flowchart LR
 | Composant | Rôle |
 | --- | --- |
 | **Topolograph** | L'application web — visualisation, analyse de chemins, simulation de pannes, comparaison, tableau de bord en temps réel. |
-| **OSPF Watcher** | Agent conteneurisé qui surveille les changements OSPF en direct (GRE ou BGP-LS) et exporte les événements. |
+| **OSPF Watcher** | Agent qui surveille les changements OSPF en direct (GRE, Pure L2 ou BGP-LS) et envoie les événements à Topolograph. |
 | **IS-IS Watcher** | Le même principe pour IS-IS, y compris les niveaux L1/L2 et IPv6. |
 | **Python SDK** | Client REST orienté objet, collecteur de LSDB par SSH (basé sur Nornir), et la CLI `topo`. |
 | **MCP Server** | Expose l'API Topolograph aux agents LLM via le Model Context Protocol. |
