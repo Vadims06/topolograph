@@ -64,10 +64,12 @@ The collector (watcher) receives routing protocol updates and passes on events a
 
 | Watcher | Protocols | Modes | Available in |
 |---|---|---|---|
-| [ospfwatcher](https://github.com/Vadims06/ospfwatcher) | OSPF | GRE adjacency, Pure L2 (macvlan), BGP-LS | Online |
-| [isiswatcher](https://github.com/Vadims06/isiswatcher) | IS-IS | GRE adjacency, Pure L2 (macvlan), BGP-LS | Online |
+| [ospfwatcher](https://github.com/Vadims06/ospfwatcher) | OSPF | GRE adjacency, Pure L2 (macvlan), BGP-LS | Self-hosted*, Online |
+| [isiswatcher](https://github.com/Vadims06/isiswatcher) | IS-IS | GRE adjacency, Pure L2 (macvlan), BGP-LS | Self-hosted*, Online |
 | [bmpwatcher](https://github.com/Vadims06/bmpwatcher) | BGP, EVPN | BMP, Topology only | Self-hosted, Online |
-| [bmpwatcher](https://github.com/Vadims06/bmpwatcher) | BGP, EVPN | BMP, Topology + events | Online |
+| [bmpwatcher](https://github.com/Vadims06/bmpwatcher) | BGP, EVPN | BMP, Topology + events | Self-hosted*, Online |
+
+\* With an [activation code](https://docs.topolograph.com/getting-started/activation/).
 
 ![Collector events on the graph and on the timeline](docs/static/ui/events.png)
 
@@ -75,7 +77,7 @@ The collector (watcher) receives routing protocol updates and passes on events a
 
 *The 13-router demo network with the BGP sessions layer on (Highlight, BGP sessions): dashed green lines are iBGP sessions learned over BMP, the ringed rr1 and rr2 are route reflectors, grey lines are OSPF links.*
 
-A watcher is added from the Topolograph UI (Add, Watcher): pick the type and the mode, and the wizard issues a watcher token and one install command. The command downloads `install.sh` pinned to a release, checks its SHA-256 and installs.
+A watcher is added in Topolograph (**Monitoring → + Add watcher**): pick the type and the mode, and the wizard issues a watcher token and one install command. The command downloads `install.sh` pinned to a release, checks its SHA-256 and installs.
 
 <img src="docs/static/ui/watcher-mode.png" alt="Watcher wizard: choice of GRE or BGP-LS mode" width="48%"> <img src="docs/static/ui/watcher-install.png" alt="Watcher wizard: one-command install with a token" width="48%">
 
@@ -90,8 +92,8 @@ The engineer asks a question in natural language. Agent 1.0 calls the Topolograp
 | Why did a prefix disappear? | Comparing the graph at different moments shows when the prefix left the network. | Self-hosted, Online |
 | Can a link or a device be taken out of service? | Simulating the failure on the graph shows where the traffic goes and which segments are left without a backup, before the work starts. | Self-hosted, Online |
 | Where will a new MPLS TE LSP with the required bandwidth go? | CSPF over the TE attributes from the LSDB shows the LSP path for the requested bandwidth and how it behaves when a link fails. | Self-hosted, Online |
-| What changed before the incident? | The collector event history and the graph at the time of the incident show what changed and in which order. | Online |
-| Where is the virtual machine with this MAC address now? | An EVPN MAC lookup shows which VTEP or PE advertises it and which path the traffic takes to it. | Online (BMP collector) |
+| What changed before the incident? | The collector event history and the graph at the time of the incident show what changed and in which order. | Self-hosted*, Online |
+| Where is the virtual machine with this MAC address now? | An EVPN MAC lookup shows which VTEP or PE advertises it and which path the traffic takes to it. | Self-hosted, Online (BMP collector) |
 | The interface is up, so why is the adjacency not Full? | The protocol shows that there is no adjacency, and Agent 2.0 checks the cause, for example MTU, with read-only commands from an approved runbook. | Agent |
 
 ## Quick start
@@ -106,9 +108,22 @@ The engineer asks a question in natural language. Agent 1.0 calls the Topolograp
 |---|---|---|
 | LSDB upload, graph, path calculation, failure scenarios | Yes | Yes |
 | API, SDK, MCP server | Yes | Yes |
-| BGP and EVPN over BMP: peers, sessions, routes | Yes, current state from bmpwatcher in Topology only mode; no events | Yes, with change events |
-| Watchers (OSPF / IS-IS) | No, static topology from the LSDB only; demo graph | Yes, added from the UI and installed with one command |
-| Network event history | No, demo graph only | Yes, while the watcher exists |
+| BGP and EVPN over BMP: peers, sessions, routes | Yes, in Topology only mode; change events with an activation code | Yes, with change events |
+| Watchers (OSPF / IS-IS) | With an activation code, up to 3 watchers; added from the UI | Yes, added from the UI and installed with one command |
+| Network event history | With an activation code | Yes, while the watcher exists |
+
+### Signed images
+
+The Docker images of Topolograph from 3.4.0 on, of the OSPF watcher from 4.2.0 on and of the IS-IS watcher from 4.3.0 on are signed with one key:
+
+| | |
+|---|---|
+| Public key | [topolograph.com/static/topolograph-images.pub](https://topolograph.com/static/topolograph-images.pub) |
+| SHA-256 of the key (DER) | `2e3299887681aeab8767ba6b230f4f9dadd3ee3ac45a5b44abde5304ff7f47ff` |
+
+Each image carries its list of components (SBOM) and the assessment of its known vulnerabilities, signed with the same key. How to check: [Topolograph](https://github.com/Vadims06/topolograph-docker#check-the-signature), [OSPF watcher](https://github.com/Vadims06/ospfwatcher#check-the-signature), [IS-IS watcher](https://github.com/Vadims06/isiswatcher#check-the-signature). A vulnerability is reported as [SECURITY.md](SECURITY.md) says.
+
+The images come under the [Topolograph Suite licence](https://topolograph.com/legal), the files of this repository under the [MIT licence](LICENSE).
 
 ## Complements your monitoring
 
@@ -117,11 +132,11 @@ Zabbix, Prometheus, Cacti, etc. watch devices and interfaces. Topolograph shows 
 | Capability | Classic monitoring (SNMP/NMS) | Topolograph |
 |---|---|---|
 | Interface and device state | The main task | Outside the scope: the data stays in the existing monitoring |
-| OSPF / BGP neighbor status | Through SNMP or exporters, device by device | From the protocol, for the whole network at once (Online, collector) |
+| OSPF / BGP neighbor status | Through SNMP or exporters, device by device | From the protocol, for the whole network at once (collector) |
 | Topology from the routing protocol | Needs integration or extra development | From the LSDB or the collector (Self-hosted / Online) |
 | SPF and ECMP paths | Needs separate development | Built in (Self-hosted, Online) |
 | What-if failures and links with no backup | Usually not available | Built in, on the model (Self-hosted, Online) |
-| Routing changes over time | Logs and traps of single devices | Events and the topology at the time of the event (Online) |
+| Routing changes over time | Logs and traps of single devices | Events and the topology at the time of the event (collector) |
 
 ## Integrations
 
